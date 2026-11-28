@@ -1,0 +1,286 @@
+package com.medichannel.backend.service;
+
+import com.medichannel.backend.dto.CreateDoctorRequest;
+import com.medichannel.backend.dto.CreateManagerRequest;
+import com.medichannel.backend.dto.StaffAccountResponse;
+
+import com.medichannel.backend.entity.User;
+import com.medichannel.backend.entity.Doctor;
+import com.medichannel.backend.entity.Specialisation;
+
+import com.medichannel.backend.repository.UserRepository;
+import com.medichannel.backend.repository.DoctorRepository;
+import com.medichannel.backend.repository.SpecialisationRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.dao.DataIntegrityViolationException;
+
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
+import java.sql.SQLException;
+
+import java.time.OffsetDateTime;
+
+@Service
+public class AdminService {
+
+    private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
+    private final SpecialisationRepository specialisationRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final EncryptionService encryptionService;
+    private final LookupHashService lookupHashService;
+    private final AuditLogService auditLogService;
+
+    public AdminService(
+            UserRepository userRepository,
+            DoctorRepository doctorRepository,
+            SpecialisationRepository specialisationRepository,
+            PasswordEncoder passwordEncoder,
+            EncryptionService encryptionService,
+            LookupHashService lookupHashService,
+            AuditLogService auditLogService) {
+
+        this.userRepository = userRepository;
+        this.doctorRepository = doctorRepository;
+        this.specialisationRepository = specialisationRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.encryptionService = encryptionService;
+        this.lookupHashService = lookupHashService;
+        this.auditLogService = auditLogService;
+    }
+        private User createStaffUser(
+            String email,
+            String temporaryPassword,
+            String role) {
+
+        if (!"DOCTOR".equals(role) &&
+                !"MANAGER".equals(role)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid staff role");
+        }
+
+        String normalizedEmail =
+                email.trim().toLowerCase(Locale.ROOT);
+
+        if (temporaryPassword.getBytes(
+                StandardCharsets.UTF_8).length > 72) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password exceeds allowed length");
+        }
+
+        String emailHash =
+                lookupHashService.hashEmail(normalizedEmail);
+
+        if (userRepository.existsByEmailHash(emailHash)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email already exists");
+        }
+
+        User user = new User();
+
+        user.setEmailEncrypted(
+                encryptionService.encrypt(normalizedEmail));
+
+        user.setEmailHash(emailHash);
+
+        user.setPasswordHash(
+                passwordEncoder.encode(temporaryPassword));
+
+        user.setRole(role);
+        user.setActive(true);
+        user.setFailedLoginAttempts(0);
+        user.setLockedUntil(null);
+        user.setMustChangePassword(true);
+
+        try {
+            return userRepository.saveAndFlush(user);
+
+        } catch (DataIntegrityViolationException exception) {
+            throw handleIntegrityViolation(exception);
+        }
+    }
+        @Transactional
+    public StaffAccountResponse createDoctor(
+            Long adminUserId,
+            CreateDoctorRequest request,
+            InetAddress ipAddress) {
+            validateAdmin(adminUserId);
+
+        String slmcNumber =
+                request.slmcRegistrationNumber()
+                        .trim()
+                        .toUpperCase(Locale.ROOT);
+
+        if (slmcNumber.isBlank() ||
+                slmcNumber.length() > 50) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid SLMC registration number");
+        }
+
+        if (doctorRepository
+                .existsBySlmcRegistrationNumber(slmcNumber)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "SLMC registration number already exists");
+        }
+
+        Specialisation specialisation =
+                specialisationRepository
+                        .findById(request.specialisationId())
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Specialisation not found"));
+
+        if (!specialisation.isActive()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Specialisation is inactive");
+        }
+
+        User savedUser = createStaffUser(
+                request.email(),
+                request.temporaryPassword(),
+                "DOCTOR");
+
+        Doctor doctor = new Doctor();
+
+        doctor.setUserId(savedUser.getUserId());
+
+        doctor.setSpecialisationId(
+                specialisation.getSpecialisationId());
+
+        doctor.setFullName(
+                request.fullName().trim());
+
+        doctor.setSlmcRegistrationNumber(slmcNumber);
+
+        doctor.setQualifications(
+                request.qualifications().trim());
+
+        doctor.setConsultationFee(
+                request.consultationFee());
+
+        doctor.setBio(
+                request.bio() == null
+                        ? null
+                        : request.bio().trim());
+
+        doctor.setActive(true);
+
+        Doctor savedDoctor;
+
+        try {
+            savedDoctor =
+                    doctorRepository.saveAndFlush(doctor);
+
+        } catch (DataIntegrityViolationException exception) {
+            throw handleIntegrityViolation(exception);
+        }
+
+        auditLogService.record(
+                adminUserId,
+                "DOCTOR_ACCOUNT_CREATED",
+                "USER",
+                savedUser.getUserId(),
+                "SUCCESS",
+                ipAddress);
+
+        return new StaffAccountResponse(
+                savedUser.getUserId(),
+                savedDoctor.getDoctorId(),
+                savedUser.getRole(),
+                savedUser.isActive(),
+                savedUser.isMustChangePassword(),
+                "Doctor account created successfully");
+    }
+        @Transactional
+    public StaffAccountResponse createManager(
+            Long adminUserId,
+            CreateManagerRequest request,
+            InetAddress ipAddress) {
+
+            validateAdmin(adminUserId);
+        User savedUser = createStaffUser(
+                request.email(),
+                request.temporaryPassword(),
+                "MANAGER");
+
+        auditLogService.record(
+                adminUserId,
+                "MANAGER_ACCOUNT_CREATED",
+                "USER",
+                savedUser.getUserId(),
+                "SUCCESS",
+                ipAddress);
+
+        return new StaffAccountResponse(
+                savedUser.getUserId(),
+                null,
+                savedUser.getRole(),
+                savedUser.isActive(),
+                savedUser.isMustChangePassword(),
+                "Manager account created successfully");
+    }
+        private RuntimeException handleIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        Throwable cause = exception;
+
+        while (cause != null) {
+
+            if (cause instanceof SQLException sqlException) {
+
+                if ("23505".equals(
+                        sqlException.getSQLState())) {
+
+                    return new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "Email or SLMC registration number already exists");
+                }
+            }
+
+            cause = cause.getCause();
+        }
+
+        return exception;
+    }
+        private void validateAdmin(Long adminUserId) {
+
+        User admin = userRepository
+                .findOneByUserId(adminUserId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Admin access denied"));
+
+        if (!"ADMIN".equals(admin.getRole())
+                || !admin.isActive()
+                || admin.isMustChangePassword()
+                || (admin.getLockedUntil() != null
+                    && admin.getLockedUntil()
+                            .isAfter(OffsetDateTime.now()))) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Admin access denied");
+        }
+    }
+}
