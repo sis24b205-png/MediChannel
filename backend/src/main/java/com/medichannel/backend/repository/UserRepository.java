@@ -13,6 +13,8 @@ public interface UserRepository
 
     boolean existsByEmailHash(String emailHash);
 
+    boolean existsByRole(String role);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findOneByEmailHash(String emailHash);
 
