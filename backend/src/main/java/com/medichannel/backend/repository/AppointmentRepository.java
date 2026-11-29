@@ -27,4 +27,16 @@ public interface AppointmentRepository
             Long sessionId,
             List<String> statuses);
 
+
+    List<Appointment>
+        findBySessionIdInOrderBySessionIdAscAppointmentNumberAsc(
+            List<Long> sessionIds);
+
+    @org.springframework.data.jpa.repository.Lock(
+        jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query(
+        "select a from Appointment a where a.appointmentId = :id")
+    java.util.Optional<Appointment> lockAppointmentById(
+        @org.springframework.data.repository.query.Param("id")
+        Long id);
 }
