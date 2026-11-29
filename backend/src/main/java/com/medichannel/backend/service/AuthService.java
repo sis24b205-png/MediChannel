@@ -216,6 +216,7 @@ if (user.getLockedUntil() != null) {
     if (attempts >= 5) {
 
     user.setLockedUntil(now.plusMinutes(15));
+    user.revokeTokens();
 
     // Record automatic account locking
     auditLogService.record(
@@ -250,7 +251,8 @@ if (user.getLockedUntil() != null) {
     // Generate JWT token
     String token = jwtService.issue(
             user.getUserId(),
-            user.getRole());
+            user.getRole(),
+            user.getTokenVersion());
 
     // Record successful login
     auditLogService.record(
@@ -331,6 +333,8 @@ public void changePassword(Long userId,
     user.setPasswordHash(
             passwordEncoder.encode(
                     request.newPassword()));
+
+    user.revokeTokens();
 
     user.setMustChangePassword(false);
     user.setFailedLoginAttempts(0);

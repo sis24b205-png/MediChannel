@@ -42,6 +42,13 @@ public class User {
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword = false;
 
+    @Column(name = "token_version", nullable = false)
+    private long tokenVersion = 0L;
+
+    public void revokeTokens() {
+        tokenVersion = Math.incrementExact(tokenVersion);
+    }
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private OffsetDateTime createdAt;
 

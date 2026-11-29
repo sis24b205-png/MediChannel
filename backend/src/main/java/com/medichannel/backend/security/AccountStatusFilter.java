@@ -54,6 +54,18 @@ public class AccountStatusFilter extends OncePerRequestFilter {
                 return;
             }
 
+            Object versionClaim =
+                    jwt.getToken().getClaims().get("token_version");
+
+            if (!(versionClaim instanceof Integer
+                    || versionClaim instanceof Long)
+                    || ((Number) versionClaim).longValue()
+                            != user.getTokenVersion()) {
+
+                reject(response);
+                return;
+            }
+
             if (user.getLockedUntil() != null
                     && user.getLockedUntil()
                     .isAfter(OffsetDateTime.now())) {

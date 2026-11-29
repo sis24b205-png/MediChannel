@@ -40,7 +40,7 @@ import com.medichannel.backend.dto.UpdateUserStatusRequest;
 
 import com.medichannel.backend.dto.ResetStaffPasswordRequest;
 
-import java.nio.charset.StandardCharsets;
+
 
 @Service
 public class AdminService {
@@ -440,6 +440,10 @@ public AdminUserResponse updateUserStatus(
 
     targetUser.setActive(newStatus);
 
+    if (!newStatus) {
+        targetUser.revokeTokens();
+    }
+
     User savedUser = userRepository.save(targetUser);
 
     String action = newStatus
@@ -504,6 +508,7 @@ public AdminUserResponse updateUserStatus(
                 passwordEncoder.encode(temporaryPassword));
 
         targetUser.setMustChangePassword(true);
+        targetUser.revokeTokens();
 
         targetUser.setFailedLoginAttempts(0);
 

@@ -29,7 +29,10 @@ public class JwtService {
         this.ttl = ttl;
     }
 
-    public String issue(long userId, String role) {
+    public String issue(long userId, String role, long tokenVersion) {
+
+        if (tokenVersion < 0)
+            throw new IllegalArgumentException("Invalid token version");
 
         if (!Set.of("CUSTOMER", "DOCTOR", "MANAGER", "ADMIN").contains(role))
             throw new IllegalArgumentException("Invalid role");
@@ -42,6 +45,7 @@ public class JwtService {
             .issuedAt(now)
             .expiresAt(now.plusSeconds(ttl))
             .claim("roles", List.of(role))
+            .claim("token_version", tokenVersion)
             .build();
 
         var header = JwsHeader.with(MacAlgorithm.HS256).build();
