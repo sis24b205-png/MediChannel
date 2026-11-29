@@ -39,4 +39,15 @@ public interface AppointmentRepository
     java.util.Optional<Appointment> lockAppointmentById(
         @org.springframework.data.repository.query.Param("id")
         Long id);
+
+    @org.springframework.data.jpa.repository.Query(
+        "select a from Appointment a where a.appointmentId = :appointmentId " +
+        "and exists (select s.sessionId from Session s " +
+        "where s.sessionId = a.sessionId and s.doctorId = :doctorId)")
+    java.util.Optional<Appointment> findOwnedAppointment(
+        @org.springframework.data.repository.query.Param("appointmentId")
+        Long appointmentId,
+        @org.springframework.data.repository.query.Param("doctorId")
+        Long doctorId);
+
 }
