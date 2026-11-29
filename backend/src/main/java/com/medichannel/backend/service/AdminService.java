@@ -27,6 +27,15 @@ import java.sql.SQLException;
 
 import java.time.OffsetDateTime;
 
+import com.medichannel.backend.dto.AdminUserResponse;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.util.Set;
+
 @Service
 public class AdminService {
 
@@ -282,5 +291,116 @@ public class AdminService {
                     HttpStatus.FORBIDDEN,
                     "Admin access denied");
         }
+    }
+
+    @Transactional
+    public Page<AdminUserResponse> listUsers(
+            Long adminUserId,
+            String role,
+            Boolean active,
+            String email,
+            int page,
+            int size) {
+
+        validateAdmin(adminUserId);
+
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid pagination parameters");
+        }
+
+        Specification<User> specification =
+                (root, query, cb) -> cb.conjunction();
+
+        if (role != null && !role.isBlank()) {
+
+            String normalizedRole =
+                    role.trim().toUpperCase(Locale.ROOT);
+
+            if (!Set.of("CUSTOMER", "DOCTOR",
+                    "MANAGER", "ADMIN")
+                    .contains(normalizedRole)) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid user role");
+            }
+
+            specification = specification.and(
+                    (root, query, cb) ->
+                            cb.equal(root.get("role"),
+                                    normalizedRole));
+        }
+
+        if (active != null) {
+
+            specification = specification.and(
+                    (root, query, cb) ->
+                            cb.equal(root.get("active"),
+                                    active));
+        }
+
+        if (email != null && !email.isBlank()) {
+
+            String normalizedEmail =
+                    email.trim().toLowerCase(Locale.ROOT);
+
+            if (normalizedEmail.length() > 254) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid email");
+            }
+
+            String emailHash =
+                    lookupHashService.hashEmail(
+                            normalizedEmail);
+
+            specification = specification.and(
+                    (root, query, cb) ->
+                            cb.equal(root.get("emailHash"),
+                                    emailHash));
+        }
+
+        PageRequest pageRequest = PageRequest.of(
+                page,
+                size,
+                Sort.by("userId").ascending());
+
+        return userRepository
+                .findAll(specification, pageRequest)
+                .map(this::toAdminUserResponse);
+    }
+
+    @Transactional
+    public AdminUserResponse getUserById(
+            Long adminUserId,
+            Long userId) {
+
+        validateAdmin(adminUserId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"));
+
+        return toAdminUserResponse(user);
+    }
+
+    private AdminUserResponse toAdminUserResponse(
+            User user) {
+
+        return new AdminUserResponse(
+                user.getUserId(),
+                encryptionService.decrypt(
+                        user.getEmailEncrypted()),
+                user.getRole(),
+                user.isActive(),
+                user.isMustChangePassword(),
+                user.getFailedLoginAttempts(),
+                user.getLockedUntil(),
+                user.getCreatedAt(),
+                user.getUpdatedAt());
     }
 }

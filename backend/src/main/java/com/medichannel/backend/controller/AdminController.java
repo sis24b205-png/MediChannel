@@ -16,6 +16,11 @@ import org.springframework.web.bind.annotation.*;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
+import com.medichannel.backend.dto.AdminUserResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
+
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminController {
@@ -67,5 +72,54 @@ public class AdminController {
                 adminUserId,
                 request,
                 ipAddress);
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<AdminUserResponse>> listUsers(
+            @AuthenticationPrincipal Jwt jwt,
+
+            @RequestParam(name = "role", required = false)
+            String role,
+
+            @RequestParam(name = "active", required = false)
+            Boolean active,
+
+            @RequestParam(name = "email", required = false)
+            String email,
+
+            @RequestParam(name = "page", defaultValue = "0")
+            int page,
+
+            @RequestParam(name = "size", defaultValue = "20")
+            int size) {
+
+        Long adminUserId =
+                Long.valueOf(jwt.getSubject());
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(adminService.listUsers(
+                        adminUserId,
+                        role,
+                        active,
+                        email,
+                        page,
+                        size));
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<AdminUserResponse> getUserById(
+            @AuthenticationPrincipal Jwt jwt,
+
+            @PathVariable("userId") Long userId) {
+
+        Long adminUserId =
+                Long.valueOf(jwt.getSubject());
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(adminService.getUserById(
+                        adminUserId,
+                        userId));
     }
 }
