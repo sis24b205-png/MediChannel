@@ -28,4 +28,7 @@ public interface SessionRepository
             Long roomId,
             Collection<String> statuses);
 
+    Optional<Session> findBySessionIdAndDoctorId(
+            Long sessionId,
+            Long doctorId);
 }
