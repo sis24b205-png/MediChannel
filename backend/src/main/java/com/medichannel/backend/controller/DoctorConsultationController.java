@@ -161,4 +161,45 @@ public class DoctorConsultationController {
         }
     }
 
+
+    @PostMapping("/{appointmentId}/no-show")
+    public ResponseEntity<
+            com.medichannel.backend.dto.DoctorNoShowResponse>
+            markNoShow(
+
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long appointmentId,
+            HttpServletRequest request)
+            throws UnknownHostException {
+
+        Long userId =
+                Long.valueOf(jwt.getSubject());
+
+        InetAddress ipAddress =
+                InetAddress.getByName(
+                    request.getRemoteAddr());
+
+        try {
+
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .body(
+                        doctorConsultationService
+                            .markNoShow(
+                                userId,
+                                appointmentId,
+                                ipAddress));
+
+        } catch (ResponseStatusException ex) {
+
+            auditLogService.recordFailure(
+                    userId,
+                    "DOCTOR_PATIENT_NO_SHOW_FAILED",
+                    "APPOINTMENT",
+                    appointmentId,
+                    ipAddress);
+
+            throw ex;
+        }
+    }
 }

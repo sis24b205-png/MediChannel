@@ -392,4 +392,202 @@ public class DoctorConsultationService {
                 );
     }
 
+
+    @Transactional
+    public com.medichannel.backend.dto.DoctorNoShowResponse
+            markNoShow(
+                Long userId,
+                Long appointmentId,
+                InetAddress ipAddress) {
+
+        if (appointmentId == null || appointmentId <= 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid appointment ID");
+        }
+
+        Doctor doctor =
+                doctorProfileService.requireActiveDoctor(
+                    userId);
+
+        Appointment appointment =
+                appointmentRepository.findOwnedAppointment(
+                    appointmentId,
+                    doctor.getDoctorId())
+                .orElseThrow(() ->
+                    new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Appointment not found"));
+
+        Session session =
+                sessionRepository.lockOwnedSession(
+                    appointment.getSessionId(),
+                    doctor.getDoctorId())
+                .orElseThrow(() ->
+                    new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Appointment not found"));
+
+        entityManager.refresh(
+                appointment,
+                LockModeType.PESSIMISTIC_WRITE);
+
+        if (!session.getSessionId().equals(
+                appointment.getSessionId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Appointment changed");
+        }
+
+        if (!"IN_PROGRESS".equals(session.getStatus())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Session is not in progress");
+        }
+
+        String status = appointment.getStatus();
+
+        boolean booked = "BOOKED".equals(status);
+
+        boolean inConsultation =
+                "IN_CONSULTATION".equals(status);
+
+        if (!booked && !inConsultation) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Appointment cannot be marked as no-show");
+        }
+
+        var consultationOptional =
+                consultationRepository.findByAppointmentId(
+                    appointmentId);
+
+        boolean consultationEnded = false;
+
+        if (inConsultation) {
+
+            if (!java.util.Objects.equals(
+                    session.getNowServingNumber(),
+                    appointment.getAppointmentNumber())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Invalid current queue state");
+            }
+
+            long activeConsultations =
+                    appointmentRepository
+                        .countBySessionIdAndStatusIn(
+                            session.getSessionId(),
+                            java.util.List.of(
+                                "IN_CONSULTATION"));
+
+            if (activeConsultations != 1) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Invalid consultation queue state");
+            }
+
+            Consultation consultation =
+                    consultationOptional.orElseThrow(() ->
+                        new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "Consultation not found"));
+
+            entityManager.refresh(
+                    consultation,
+                    LockModeType.PESSIMISTIC_WRITE);
+
+            if (consultation.getEndedAt() != null) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Consultation has already ended");
+            }
+
+            if (consultation.getDiagnosisEncrypted() != null
+                    || consultation.getAdviceEncrypted() != null
+                    || consultation.getPrescriptionEncrypted() != null) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Medical records already exist");
+            }
+
+            OffsetDateTime endedAt =
+                    OffsetDateTime.now(COLOMBO);
+
+            if (consultation.getStartedAt() == null
+                    || endedAt.isBefore(
+                        consultation.getStartedAt())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Invalid consultation time");
+            }
+
+            consultation.setEndedAt(endedAt);
+
+            consultationRepository.saveAndFlush(
+                    consultation);
+
+            session.setNowServingNumber(null);
+
+            consultationEnded = true;
+
+        } else {
+
+            if (consultationOptional.isPresent()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Unexpected consultation record");
+            }
+
+            if (java.util.Objects.equals(
+                    session.getNowServingNumber(),
+                    appointment.getAppointmentNumber())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Invalid appointment queue state");
+            }
+        }
+
+        appointment.setStatus("NO_SHOW");
+
+        appointmentRepository.saveAndFlush(
+                appointment);
+
+        sessionRepository.saveAndFlush(session);
+
+        auditLogService.record(
+                userId,
+                "DOCTOR_PATIENT_NO_SHOW",
+                "APPOINTMENT",
+                appointmentId,
+                "SUCCESS",
+                ipAddress);
+
+        return new com.medichannel.backend.dto
+                .DoctorNoShowResponse(
+
+                    appointment.getAppointmentId(),
+                    session.getSessionId(),
+                    doctor.getDoctorId(),
+                    appointment.getPatientId(),
+                    appointment.getAppointmentNumber(),
+                    appointment.getStatus(),
+                    session.getStatus(),
+                    appointment.getPaymentStatus(),
+                    session.getNowServingNumber(),
+                    consultationEnded,
+                    "Patient marked as no-show successfully"
+                );
+    }
 }
