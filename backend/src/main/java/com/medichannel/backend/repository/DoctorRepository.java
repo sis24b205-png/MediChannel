@@ -27,4 +27,11 @@ public interface DoctorRepository
             String fullName,
             Pageable pageable);
 
+
+    boolean existsBySpecialisationIdAndActiveTrue(
+            Long specialisationId);
+
+    long countBySpecialisationId(
+            Long specialisationId);
+
 }

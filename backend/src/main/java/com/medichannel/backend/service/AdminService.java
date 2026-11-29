@@ -157,7 +157,7 @@ public class AdminService {
 
         Specialisation specialisation =
                 specialisationRepository
-                        .findById(request.specialisationId())
+                        .findOneBySpecialisationId(request.specialisationId())
                         .orElseThrow(() ->
                                 new ResponseStatusException(
                                         HttpStatus.NOT_FOUND,

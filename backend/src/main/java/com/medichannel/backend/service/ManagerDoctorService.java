@@ -105,7 +105,7 @@ public class ManagerDoctorService {
                         "Doctor not found"));
 
         Specialisation specialisation = specialisationRepository
-                .findById(request.specialisationId())
+                .findOneBySpecialisationId(request.specialisationId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Specialisation not found"));
