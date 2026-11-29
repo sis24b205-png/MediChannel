@@ -4,6 +4,8 @@ import com.medichannel.backend.dto.CreateDoctorRequest;
 import com.medichannel.backend.dto.CreateManagerRequest;
 import com.medichannel.backend.dto.StaffAccountResponse;
 import com.medichannel.backend.service.AdminService;
+import com.medichannel.backend.service.AuditLogService;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,10 +33,14 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final AuditLogService auditLogService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(
+            AdminService adminService,
+            AuditLogService auditLogService) {
 
         this.adminService = adminService;
+        this.auditLogService = auditLogService;
     }
 
     @PostMapping("/doctors")
@@ -52,10 +58,21 @@ public class AdminController {
                 InetAddress.getByName(
                         httpRequest.getRemoteAddr());
 
-        return adminService.createDoctor(
-                adminUserId,
-                request,
-                ipAddress);
+        try {
+            return adminService.createDoctor(
+                    adminUserId, request, ipAddress);
+
+        } catch (ResponseStatusException exception) {
+
+            auditLogService.recordFailure(
+                    adminUserId,
+                    "DOCTOR_ACCOUNT_CREATE_FAILED",
+                    null,
+                    null,
+                    ipAddress);
+
+            throw exception;
+        }
     }
 
     @PostMapping("/managers")
@@ -73,10 +90,21 @@ public class AdminController {
                 InetAddress.getByName(
                         httpRequest.getRemoteAddr());
 
-        return adminService.createManager(
-                adminUserId,
-                request,
-                ipAddress);
+        try {
+            return adminService.createManager(
+                    adminUserId, request, ipAddress);
+
+        } catch (ResponseStatusException exception) {
+
+            auditLogService.recordFailure(
+                    adminUserId,
+                    "MANAGER_ACCOUNT_CREATE_FAILED",
+                    null,
+                    null,
+                    ipAddress);
+
+            throw exception;
+        }
     }
 
     @GetMapping
@@ -147,13 +175,26 @@ public ResponseEntity<AdminUserResponse> updateUserStatus(
             InetAddress.getByName(
                     httpRequest.getRemoteAddr());
 
-    return ResponseEntity.ok()
-            .cacheControl(CacheControl.noStore())
-            .body(adminService.updateUserStatus(
-                    adminUserId,
-                    userId,
-                    request,
-                    ipAddress));
+    try {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(adminService.updateUserStatus(
+                        adminUserId,
+                        userId,
+                        request,
+                        ipAddress));
+
+    } catch (ResponseStatusException exception) {
+
+        auditLogService.recordFailure(
+                adminUserId,
+                "USER_STATUS_UPDATE_FAILED",
+                "USER",
+                userId,
+                ipAddress);
+
+        throw exception;
+    }
 }
     @PostMapping("/{userId}/reset-password")
     public ResponseEntity<Map<String, String>> resetStaffPassword(
@@ -175,11 +216,24 @@ public ResponseEntity<AdminUserResponse> updateUserStatus(
                 InetAddress.getByName(
                         httpRequest.getRemoteAddr());
 
-        adminService.resetStaffPassword(
-                adminUserId,
-                userId,
-                request,
-                ipAddress);
+        try {
+            adminService.resetStaffPassword(
+                    adminUserId,
+                    userId,
+                    request,
+                    ipAddress);
+
+        } catch (ResponseStatusException exception) {
+
+            auditLogService.recordFailure(
+                    adminUserId,
+                    "STAFF_PASSWORD_RESET_FAILED",
+                    "USER",
+                    userId,
+                    ipAddress);
+
+            throw exception;
+        }
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

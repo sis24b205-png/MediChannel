@@ -2,6 +2,8 @@ package com.medichannel.backend.controller;
 
 import com.medichannel.backend.dto.RegisterRequest;
 import com.medichannel.backend.service.AuthService;
+import com.medichannel.backend.service.AuditLogService;
+import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,9 +27,14 @@ import java.net.UnknownHostException;
 public class AuthController {
 
     private final AuthService authService;
+    private final AuditLogService auditLogService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            AuditLogService auditLogService) {
+
         this.authService = authService;
+        this.auditLogService = auditLogService;
     }
 
     @PostMapping("/register")
@@ -85,7 +92,21 @@ public ResponseEntity<Map<String, String>> changePassword(
     InetAddress ipAddress =
             InetAddress.getByName(httpRequest.getRemoteAddr());
 
-    authService.changePassword(userId, request, ipAddress);
+    try {
+        authService.changePassword(
+                userId, request, ipAddress);
+
+    } catch (ResponseStatusException exception) {
+
+        auditLogService.recordFailure(
+                userId,
+                "PASSWORD_CHANGE_FAILED",
+                "USER",
+                userId,
+                ipAddress);
+
+        throw exception;
+    }
 
     return ResponseEntity.ok(
             Map.of("message", "Password changed successfully"));

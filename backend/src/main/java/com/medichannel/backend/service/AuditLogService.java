@@ -76,4 +76,21 @@ public class AuditLogService {
 
         auditLogRepository.save(auditLog);
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordFailure(
+            Long actorUserId,
+            String action,
+            String targetType,
+            Long targetId,
+            InetAddress ipAddress) {
+
+        record(
+                actorUserId,
+                action,
+                targetType,
+                targetId,
+                "FAILURE",
+                ipAddress);
+    }
 }
