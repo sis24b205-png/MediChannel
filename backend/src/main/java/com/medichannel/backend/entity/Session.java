@@ -51,7 +51,7 @@ public class Session {
     @Column (name = "last_issued_number", nullable = false)
     private Integer lastIssuedNumber = 0;
 
-    @Column (name = "now_serving_number", nullable = false)
+    @Column (name = "now_serving_number")
     private Integer nowServingNumber;
 
     @Column (name = "created_at", nullable = false, insertable = false, updatable = false)
