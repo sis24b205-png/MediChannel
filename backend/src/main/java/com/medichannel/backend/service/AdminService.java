@@ -38,6 +38,10 @@ import java.util.Set;
 
 import com.medichannel.backend.dto.UpdateUserStatusRequest;
 
+import com.medichannel.backend.dto.ResetStaffPasswordRequest;
+
+import java.nio.charset.StandardCharsets;
+
 @Service
 public class AdminService {
 
@@ -452,4 +456,68 @@ public AdminUserResponse updateUserStatus(
 
     return toAdminUserResponse(savedUser);
         }
+            @Transactional
+    public void resetStaffPassword(
+            Long adminUserId,
+            Long targetUserId,
+            ResetStaffPasswordRequest request,
+            InetAddress ipAddress) {
+
+        validateAdmin(adminUserId);
+
+        User targetUser = userRepository
+                .findOneByUserId(targetUserId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"));
+
+        if (!"DOCTOR".equals(targetUser.getRole())
+                && !"MANAGER".equals(targetUser.getRole())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only doctor and manager passwords can be reset");
+        }
+
+        String temporaryPassword =
+                request.temporaryPassword();
+
+        if (temporaryPassword
+                .getBytes(StandardCharsets.UTF_8).length > 72) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password exceeds BCrypt byte limit");
+        }
+
+        if (passwordEncoder.matches(
+                temporaryPassword,
+                targetUser.getPasswordHash())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Temporary password must differ from current password");
+        }
+
+        targetUser.setPasswordHash(
+                passwordEncoder.encode(temporaryPassword));
+
+        targetUser.setMustChangePassword(true);
+
+        targetUser.setFailedLoginAttempts(0);
+
+        targetUser.setLockedUntil(null);
+
+        User savedUser =
+                userRepository.save(targetUser);
+
+        auditLogService.record(
+                adminUserId,
+                "STAFF_PASSWORD_RESET",
+                "USER",
+                savedUser.getUserId(),
+                "SUCCESS",
+                ipAddress);
+    }
 }

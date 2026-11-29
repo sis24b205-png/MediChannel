@@ -23,6 +23,9 @@ import org.springframework.http.CacheControl;
 
 import com.medichannel.backend.dto.UpdateUserStatusRequest;
 
+import com.medichannel.backend.dto.ResetStaffPasswordRequest;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminController {
@@ -152,4 +155,36 @@ public ResponseEntity<AdminUserResponse> updateUserStatus(
                     request,
                     ipAddress));
 }
+    @PostMapping("/{userId}/reset-password")
+    public ResponseEntity<Map<String, String>> resetStaffPassword(
+
+            @AuthenticationPrincipal Jwt jwt,
+
+            @PathVariable("userId") Long userId,
+
+            @Valid @RequestBody ResetStaffPasswordRequest request,
+
+            HttpServletRequest httpRequest
+
+    ) throws UnknownHostException {
+
+        Long adminUserId =
+                Long.valueOf(jwt.getSubject());
+
+        InetAddress ipAddress =
+                InetAddress.getByName(
+                        httpRequest.getRemoteAddr());
+
+        adminService.resetStaffPassword(
+                adminUserId,
+                userId,
+                request,
+                ipAddress);
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(Map.of(
+                        "message",
+                        "Staff password reset successfully"));
+    }
 }
