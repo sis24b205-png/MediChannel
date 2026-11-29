@@ -269,4 +269,127 @@ public class DoctorConsultationService {
                 isEditable(context)
         );
     }
+
+
+    @Transactional
+    public com.medichannel.backend.dto.ConsultationCompleteResponse
+            completeConsultation(
+                Long userId,
+                Long appointmentId,
+                InetAddress ipAddress) {
+
+        ConsultationContext context =
+                requireOwnedConsultation(
+                    userId,
+                    appointmentId);
+
+        Session session = context.session();
+
+        Appointment appointment =
+                context.appointment();
+
+        Consultation consultation =
+                context.consultation();
+
+        if (!isEditable(context)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Consultation cannot be completed");
+        }
+
+        if (!java.util.Objects.equals(
+                session.getNowServingNumber(),
+                appointment.getAppointmentNumber())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Appointment is not currently being served");
+        }
+
+        if (consultation.getDiagnosisEncrypted() == null
+                || consultation.getDiagnosisEncrypted().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Diagnosis must be saved before completion");
+        }
+
+        String diagnosis = encryptionService.decrypt(
+                consultation.getDiagnosisEncrypted());
+
+        if (diagnosis == null || diagnosis.isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Diagnosis must be saved before completion");
+        }
+
+        long activeConsultations =
+                appointmentRepository
+                    .countBySessionIdAndStatusIn(
+                        session.getSessionId(),
+                        java.util.List.of("IN_CONSULTATION"));
+
+        if (activeConsultations != 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Invalid consultation queue state");
+        }
+
+        OffsetDateTime endedAt =
+                OffsetDateTime.now(COLOMBO);
+
+        if (consultation.getStartedAt() == null
+                || endedAt.isBefore(
+                    consultation.getStartedAt())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Invalid consultation time");
+        }
+
+        consultation.setEndedAt(endedAt);
+
+        appointment.setStatus("COMPLETED");
+
+        session.setNowServingNumber(null);
+
+        consultationRepository.saveAndFlush(
+                consultation);
+
+        appointmentRepository.saveAndFlush(
+                appointment);
+
+        sessionRepository.saveAndFlush(session);
+
+        auditLogService.record(
+                userId,
+                "DOCTOR_CONSULTATION_COMPLETED",
+                "CONSULTATION",
+                consultation.getConsultationId(),
+                "SUCCESS",
+                ipAddress);
+
+        return new com.medichannel.backend.dto
+                .ConsultationCompleteResponse(
+
+                    consultation.getConsultationId(),
+                    appointment.getAppointmentId(),
+                    session.getSessionId(),
+                    context.doctor().getDoctorId(),
+                    appointment.getPatientId(),
+                    appointment.getAppointmentNumber(),
+                    appointment.getStatus(),
+                    session.getStatus(),
+                    appointment.getPaymentStatus(),
+                    localTime(consultation.getStartedAt()),
+                    localTime(consultation.getEndedAt()),
+                    session.getNowServingNumber(),
+                    false,
+                    "Consultation completed successfully"
+                );
+    }
+
 }

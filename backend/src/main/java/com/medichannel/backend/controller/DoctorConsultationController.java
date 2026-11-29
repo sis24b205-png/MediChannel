@@ -119,4 +119,46 @@ public class DoctorConsultationController {
             throw ex;
         }
     }
+
+
+    @PostMapping("/{appointmentId}/complete")
+    public ResponseEntity<
+            com.medichannel.backend.dto.ConsultationCompleteResponse>
+            completeConsultation(
+
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long appointmentId,
+            HttpServletRequest request)
+            throws UnknownHostException {
+
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        InetAddress ipAddress =
+                InetAddress.getByName(
+                    request.getRemoteAddr());
+
+        try {
+
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .body(
+                        doctorConsultationService
+                            .completeConsultation(
+                                userId,
+                                appointmentId,
+                                ipAddress));
+
+        } catch (ResponseStatusException ex) {
+
+            auditLogService.recordFailure(
+                    userId,
+                    "DOCTOR_CONSULTATION_COMPLETE_FAILED",
+                    "APPOINTMENT",
+                    appointmentId,
+                    ipAddress);
+
+            throw ex;
+        }
+    }
+
 }
