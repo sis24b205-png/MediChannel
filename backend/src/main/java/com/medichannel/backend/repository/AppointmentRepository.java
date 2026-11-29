@@ -50,4 +50,14 @@ public interface AppointmentRepository
         @org.springframework.data.repository.query.Param("doctorId")
         Long doctorId);
 
+
+    @org.springframework.data.jpa.repository.Lock(
+        jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query(
+        "select a from Appointment a " +
+        "where a.sessionId = :sessionId " +
+        "order by a.appointmentNumber asc")
+    List<Appointment> lockSessionAppointments(
+        @org.springframework.data.repository.query.Param("sessionId")
+        Long sessionId);
 }

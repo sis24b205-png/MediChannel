@@ -279,4 +279,199 @@ public class DoctorSessionOperationService {
                 status,
                 message);
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.medichannel.backend.repository.AppointmentRepository
+            appointmentRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.medichannel.backend.repository.ConsultationRepository
+            consultationRepository;
+
+    @Transactional
+    public com.medichannel.backend.dto.DoctorCallNextResponse
+            callNextPatient(
+                Long userId,
+                Long sessionId,
+                InetAddress ipAddress) {
+
+        validateId(sessionId);
+
+        User user = userRepository
+                .findOneByUserId(userId)
+                .orElseThrow(() -> error(
+                    HttpStatus.FORBIDDEN,
+                    "Access denied"));
+
+        validateDoctorAccount(user);
+
+        Doctor doctor = doctorRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> error(
+                    HttpStatus.FORBIDDEN,
+                    "Doctor profile not found"));
+
+        Session session = sessionRepository
+                .lockOwnedSession(
+                    sessionId,
+                    doctor.getDoctorId())
+                .orElseThrow(() -> error(
+                    HttpStatus.NOT_FOUND,
+                    "Session not found"));
+
+        Doctor lockedDoctor = doctorRepository
+                .findOneByDoctorId(doctor.getDoctorId())
+                .orElseThrow(() -> error(
+                    HttpStatus.FORBIDDEN,
+                    "Doctor profile not found"));
+
+        if (!lockedDoctor.isActive()
+                || !userId.equals(
+                    lockedDoctor.getUserId())) {
+
+            throw error(
+                    HttpStatus.FORBIDDEN,
+                    "Doctor is not active");
+        }
+
+        if (!"IN_PROGRESS".equals(
+                session.getStatus())) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "Session is not in progress");
+        }
+
+        validateRoom(session);
+
+        java.util.List<
+            com.medichannel.backend.entity.Appointment>
+                appointments =
+                    appointmentRepository
+                        .lockSessionAppointments(sessionId);
+
+        boolean consultationInProgress =
+                appointments.stream()
+                    .anyMatch(a ->
+                        "IN_CONSULTATION".equals(
+                            a.getStatus()));
+
+        if (consultationInProgress) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "A consultation is already in progress");
+        }
+
+        String eligibleStatus;
+
+        if ("PHYSICAL".equals(
+                session.getSessionType())) {
+
+            eligibleStatus = "ARRIVED";
+
+        } else if ("ONLINE".equals(
+                session.getSessionType())) {
+
+            eligibleStatus = "BOOKED";
+
+        } else {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "Invalid session type");
+        }
+
+        var nextAppointment = appointments.stream()
+                .filter(a ->
+                    eligibleStatus.equals(
+                        a.getStatus()))
+                .findFirst();
+
+        if (nextAppointment.isEmpty()) {
+
+            return new com.medichannel.backend.dto
+                    .DoctorCallNextResponse(
+                        sessionId,
+                        lockedDoctor.getDoctorId(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        session.getSessionType(),
+                        session.getStatus(),
+                        null,
+                        null,
+                        session.getNowServingNumber(),
+                        false,
+                        "No eligible patients in queue");
+        }
+
+        var appointment = nextAppointment.get();
+
+        if (appointment.getAppointmentNumber()
+                > session.getLastIssuedNumber()) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "Invalid appointment queue number");
+        }
+
+        if (consultationRepository
+                .findByAppointmentId(
+                    appointment.getAppointmentId())
+                .isPresent()) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "Consultation already exists");
+        }
+
+        appointment.setStatus("IN_CONSULTATION");
+
+        session.setNowServingNumber(
+                appointment.getAppointmentNumber());
+
+        appointmentRepository.saveAndFlush(
+                appointment);
+
+        sessionRepository.saveAndFlush(session);
+
+        var consultation =
+                new com.medichannel.backend.entity
+                    .Consultation();
+
+        consultation.setAppointmentId(
+                appointment.getAppointmentId());
+
+        var savedConsultation =
+                consultationRepository
+                    .saveAndFlush(consultation);
+
+        auditLogService.record(
+                userId,
+                "DOCTOR_PATIENT_CALLED",
+                "APPOINTMENT",
+                appointment.getAppointmentId(),
+                "SUCCESS",
+                ipAddress);
+
+        return new com.medichannel.backend.dto
+                .DoctorCallNextResponse(
+                    sessionId,
+                    lockedDoctor.getDoctorId(),
+                    appointment.getAppointmentId(),
+                    appointment.getPatientId(),
+                    savedConsultation.getConsultationId(),
+                    appointment.getAppointmentNumber(),
+                    appointment.getBookingReference(),
+                    session.getSessionType(),
+                    session.getStatus(),
+                    appointment.getStatus(),
+                    appointment.getPaymentStatus(),
+                    session.getNowServingNumber(),
+                    true,
+                    "Next patient called successfully");
+    }
 }

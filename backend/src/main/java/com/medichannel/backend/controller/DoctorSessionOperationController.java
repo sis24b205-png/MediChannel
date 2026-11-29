@@ -80,4 +80,47 @@ public class DoctorSessionOperationController {
             throw ex;
         }
     }
+
+    @PostMapping("/{sessionId}/call-next")
+    public ResponseEntity<
+        com.medichannel.backend.dto.DoctorCallNextResponse>
+            callNextPatient(
+
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long sessionId,
+            HttpServletRequest request)
+            throws UnknownHostException {
+
+        Long userId =
+                Long.valueOf(jwt.getSubject());
+
+        InetAddress ipAddress =
+                InetAddress.getByName(
+                    request.getRemoteAddr());
+
+        try {
+
+            var response =
+                    doctorSessionOperationService
+                        .callNextPatient(
+                            userId,
+                            sessionId,
+                            ipAddress);
+
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .body(response);
+
+        } catch (ResponseStatusException ex) {
+
+            auditLogService.recordFailure(
+                    userId,
+                    "DOCTOR_CALL_NEXT_FAILED",
+                    "SESSION",
+                    sessionId,
+                    ipAddress);
+
+            throw ex;
+        }
+    }
 }
