@@ -36,6 +36,8 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Set;
 
+import com.medichannel.backend.dto.UpdateUserStatusRequest;
+
 @Service
 public class AdminService {
 
@@ -403,4 +405,51 @@ public class AdminService {
                 user.getCreatedAt(),
                 user.getUpdatedAt());
     }
+    @Transactional
+public AdminUserResponse updateUserStatus(
+        Long adminUserId,
+        Long targetUserId,
+        UpdateUserStatusRequest request,
+        InetAddress ipAddress) {
+
+    validateAdmin(adminUserId);
+
+    boolean newStatus = request.active();
+
+    if (adminUserId.equals(targetUserId) && !newStatus) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Admin cannot deactivate own account");
+    }
+
+    User targetUser = userRepository
+            .findOneByUserId(targetUserId)
+            .orElseThrow(() ->
+                    new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "User not found"));
+
+    if (targetUser.isActive() == newStatus) {
+        return toAdminUserResponse(targetUser);
+    }
+
+    targetUser.setActive(newStatus);
+
+    User savedUser = userRepository.save(targetUser);
+
+    String action = newStatus
+            ? "USER_ACTIVATED"
+            : "USER_DEACTIVATED";
+
+    auditLogService.record(
+            adminUserId,
+            action,
+            "USER",
+            savedUser.getUserId(),
+            "SUCCESS",
+            ipAddress);
+
+    return toAdminUserResponse(savedUser);
+        }
 }

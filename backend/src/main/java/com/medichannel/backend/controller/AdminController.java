@@ -21,6 +21,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.CacheControl;
 
+import com.medichannel.backend.dto.UpdateUserStatusRequest;
+
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminController {
@@ -122,4 +124,32 @@ public class AdminController {
                         adminUserId,
                         userId));
     }
+    @PatchMapping("/{userId}/status")
+public ResponseEntity<AdminUserResponse> updateUserStatus(
+
+        @AuthenticationPrincipal Jwt jwt,
+
+        @PathVariable("userId") Long userId,
+
+        @Valid @RequestBody UpdateUserStatusRequest request,
+
+        HttpServletRequest httpRequest
+
+) throws UnknownHostException {
+
+    Long adminUserId =
+            Long.valueOf(jwt.getSubject());
+
+    InetAddress ipAddress =
+            InetAddress.getByName(
+                    httpRequest.getRemoteAddr());
+
+    return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(adminService.updateUserStatus(
+                    adminUserId,
+                    userId,
+                    request,
+                    ipAddress));
+}
 }
