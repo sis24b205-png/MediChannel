@@ -123,4 +123,48 @@ public class DoctorSessionOperationController {
             throw ex;
         }
     }
+
+
+    @PostMapping("/{sessionId}/end")
+    public ResponseEntity<
+        com.medichannel.backend.dto.DoctorSessionEndResponse>
+            endSession(
+
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long sessionId,
+            HttpServletRequest request)
+            throws UnknownHostException {
+
+        Long userId =
+                Long.valueOf(jwt.getSubject());
+
+        InetAddress ipAddress =
+                InetAddress.getByName(
+                    request.getRemoteAddr());
+
+        try {
+
+            var response =
+                    doctorSessionOperationService
+                        .endSession(
+                            userId,
+                            sessionId,
+                            ipAddress);
+
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .body(response);
+
+        } catch (ResponseStatusException ex) {
+
+            auditLogService.recordFailure(
+                    userId,
+                    "DOCTOR_SESSION_END_FAILED",
+                    "SESSION",
+                    sessionId,
+                    ipAddress);
+
+            throw ex;
+        }
+    }
 }

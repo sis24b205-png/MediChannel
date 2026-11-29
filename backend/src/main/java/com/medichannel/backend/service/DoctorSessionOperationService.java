@@ -474,4 +474,149 @@ public class DoctorSessionOperationService {
                     true,
                     "Next patient called successfully");
     }
+
+
+    @Transactional
+    public com.medichannel.backend.dto.DoctorSessionEndResponse
+            endSession(
+                Long userId,
+                Long sessionId,
+                InetAddress ipAddress) {
+
+        validateId(sessionId);
+
+        User user = userRepository
+                .findOneByUserId(userId)
+                .orElseThrow(() -> error(
+                    HttpStatus.FORBIDDEN,
+                    "Access denied"));
+
+        validateDoctorAccount(user);
+
+        Doctor doctor = doctorRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> error(
+                    HttpStatus.FORBIDDEN,
+                    "Doctor profile not found"));
+
+        Session session = sessionRepository
+                .lockOwnedSession(
+                    sessionId,
+                    doctor.getDoctorId())
+                .orElseThrow(() -> error(
+                    HttpStatus.NOT_FOUND,
+                    "Session not found"));
+
+        Doctor lockedDoctor = doctorRepository
+                .findOneByDoctorId(doctor.getDoctorId())
+                .orElseThrow(() -> error(
+                    HttpStatus.FORBIDDEN,
+                    "Doctor profile not found"));
+
+        if (!lockedDoctor.isActive()
+                || !userId.equals(
+                    lockedDoctor.getUserId())) {
+
+            throw error(
+                    HttpStatus.FORBIDDEN,
+                    "Doctor is not active");
+        }
+
+        if (!"IN_PROGRESS".equals(session.getStatus())
+                && !"COMPLETED".equals(session.getStatus())) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "Only active sessions can be ended");
+        }
+
+        var appointments = appointmentRepository
+                .lockSessionAppointments(sessionId);
+
+        long completed = appointments.stream()
+                .filter(a -> "COMPLETED".equals(a.getStatus()))
+                .count();
+
+        long noShow = appointments.stream()
+                .filter(a -> "NO_SHOW".equals(a.getStatus()))
+                .count();
+
+        long cancelled = appointments.stream()
+                .filter(a -> "CANCELLED".equals(a.getStatus()))
+                .count();
+
+        if (appointments.size()
+                != completed + noShow + cancelled) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "Unresolved appointments remain");
+        }
+
+        if (session.getNowServingNumber() != null) {
+
+            throw error(
+                    HttpStatus.CONFLICT,
+                    "An active queue number remains");
+        }
+
+        for (var appointment : appointments) {
+
+            var consultation = consultationRepository
+                    .findByAppointmentId(
+                        appointment.getAppointmentId());
+
+            if (consultation.isPresent()
+                    && consultation.get().getEndedAt() == null) {
+
+                throw error(
+                        HttpStatus.CONFLICT,
+                        "An unfinished consultation remains");
+            }
+
+            if ("COMPLETED".equals(appointment.getStatus())
+                    && consultation.isEmpty()) {
+
+                throw error(
+                        HttpStatus.CONFLICT,
+                        "Completed consultation record missing");
+            }
+        }
+
+        boolean alreadyEnded =
+                "COMPLETED".equals(session.getStatus());
+
+        if (!alreadyEnded) {
+
+            session.setStatus("COMPLETED");
+            session.setNowServingNumber(null);
+
+            sessionRepository.saveAndFlush(session);
+
+            auditLogService.record(
+                    userId,
+                    "DOCTOR_SESSION_ENDED",
+                    "SESSION",
+                    sessionId,
+                    "SUCCESS",
+                    ipAddress);
+        }
+
+        return new com.medichannel.backend.dto
+                .DoctorSessionEndResponse(
+                    session.getSessionId(),
+                    lockedDoctor.getDoctorId(),
+                    session.getSessionType(),
+                    session.getStatus(),
+                    session.getNowServingNumber(),
+                    session.getLastIssuedNumber(),
+                    appointments.size(),
+                    completed,
+                    noShow,
+                    cancelled,
+                    alreadyEnded,
+                    alreadyEnded
+                        ? "Session is already completed"
+                        : "Session ended successfully");
+    }
 }
