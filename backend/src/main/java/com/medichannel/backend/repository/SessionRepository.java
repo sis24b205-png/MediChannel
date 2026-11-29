@@ -31,4 +31,17 @@ public interface SessionRepository
     Optional<Session> findBySessionIdAndDoctorId(
             Long sessionId,
             Long doctorId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Session s where s.sessionId = :sessionId " +
+           "and s.doctorId = :doctorId")
+    Optional<Session> lockOwnedSession(
+            @Param("sessionId") Long sessionId,
+            @Param("doctorId") Long doctorId);
+
+    boolean existsByDoctorIdAndStatusAndSessionIdNot(
+            Long doctorId,
+            String status,
+            Long sessionId);
+
 }
