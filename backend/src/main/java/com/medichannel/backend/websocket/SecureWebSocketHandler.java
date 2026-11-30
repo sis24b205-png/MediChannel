@@ -1,11 +1,13 @@
 package com.medichannel.backend.websocket;
 
 import org.springframework.stereotype.Component;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,7 +23,15 @@ public class SecureWebSocketHandler
         Long userId
     ) {}
 
+    private record PendingConnection(
+        WebSocketSession session,
+        Instant deadline
+    ) {}
+
     private final Map<String, Connection> connections =
+        new ConcurrentHashMap<>();
+
+    private final Map<String, PendingConnection> pending =
         new ConcurrentHashMap<>();
 
     public SecureWebSocketHandler(
@@ -36,8 +46,17 @@ public class SecureWebSocketHandler
 
         session.setTextMessageSizeLimit(8192);
 
-        session.sendMessage(new TextMessage(
-            "{\"type\":\"AUTH_REQUIRED\"}"));
+        pending.put(
+            session.getId(),
+            new PendingConnection(
+                session, Instant.now().plusSeconds(10)));
+
+        try {
+            session.sendMessage(new TextMessage(
+                "{\"type\":\"AUTH_REQUIRED\"}"));
+        } catch (Exception ex) {
+            closeConnection(session);
+        }
     }
 
     @Override
@@ -66,6 +85,14 @@ public class SecureWebSocketHandler
                 throw new SecurityException("Invalid command");
             }
 
+            PendingConnection waiting =
+                pending.get(session.getId());
+
+            if (waiting == null ||
+                    !waiting.deadline().isAfter(Instant.now())) {
+                throw new SecurityException("Authentication timeout");
+            }
+
             String payload = message.getPayload();
 
             if (!payload.startsWith("Bearer ")) {
@@ -77,22 +104,28 @@ public class SecureWebSocketHandler
 
             Long userId = authService.validate(jwt);
 
+            if (!waiting.deadline().isAfter(Instant.now()) ||
+                    !pending.remove(session.getId(), waiting)) {
+                throw new SecurityException("Authentication timeout");
+            }
+
             WebSocketSession safeSession =
                 new ConcurrentWebSocketSessionDecorator(
                     session, 5000, 65536);
+
+            safeSession.sendMessage(new TextMessage(
+                "{\"type\":\"AUTH_SUCCESS\"}"));
 
             connections.put(
                 session.getId(),
                 new Connection(safeSession, jwt, userId));
 
-            safeSession.sendMessage(new TextMessage(
-                "{\"type\":\"AUTH_SUCCESS\"}"));
+            if (!session.isOpen()) {
+                connections.remove(session.getId());
+            }
 
         } catch (Exception ex) {
-
-            connections.remove(session.getId());
-
-            session.close(CloseStatus.POLICY_VIOLATION);
+            closeConnection(session);
         }
     }
 
@@ -113,19 +146,68 @@ public class SecureWebSocketHandler
                     connection.session().sendMessage(
                         new TextMessage(
                             "{\"type\":\"DATA_UPDATED\"}"));
+                } else {
+                    closeConnection(connection.session());
                 }
 
             } catch (Exception ex) {
+                closeConnection(connection.session());
+            }
+        }
+    }
 
-                connections.remove(
-                    connection.session().getId());
+    @Scheduled(fixedDelay = 1000)
+    public void cleanupPendingConnections() {
 
-                try {
-                    connection.session().close(
-                        CloseStatus.POLICY_VIOLATION);
-                } catch (Exception ignored) {
+        Instant now = Instant.now();
+
+        pending.forEach((id, waiting) -> {
+
+            if (!waiting.session().isOpen() ||
+                    !waiting.deadline().isAfter(now)) {
+
+                if (pending.remove(id, waiting)) {
+                    closeConnection(waiting.session());
                 }
             }
+        });
+    }
+
+    @Scheduled(fixedDelay = 15000)
+    public void cleanupAuthenticatedConnections() {
+
+        for (Connection connection : connections.values()) {
+
+            try {
+
+                if (!connection.session().isOpen()) {
+                    closeConnection(connection.session());
+                    continue;
+                }
+
+                authService.validate(connection.jwt());
+
+            } catch (Exception ex) {
+                closeConnection(connection.session());
+            }
+        }
+    }
+
+    private void closeConnection(WebSocketSession session) {
+
+        pending.remove(session.getId());
+
+        Connection connection =
+            connections.remove(session.getId());
+
+        WebSocketSession target = connection == null
+            ? session : connection.session();
+
+        try {
+            if (target.isOpen()) {
+                target.close(CloseStatus.POLICY_VIOLATION);
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -134,18 +216,15 @@ public class SecureWebSocketHandler
             WebSocketSession session,
             CloseStatus status) {
 
+        pending.remove(session.getId());
         connections.remove(session.getId());
     }
 
     @Override
     public void handleTransportError(
             WebSocketSession session,
-            Throwable exception) throws Exception {
+            Throwable exception) {
 
-        connections.remove(session.getId());
-
-        if (session.isOpen()) {
-            session.close(CloseStatus.SERVER_ERROR);
-        }
+        closeConnection(session);
     }
 }
