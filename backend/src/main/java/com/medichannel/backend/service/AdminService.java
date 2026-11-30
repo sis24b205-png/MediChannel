@@ -128,6 +128,7 @@ public class AdminService {
         }
     }
         @Transactional
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = {"doctorDirectory", "specialisationDirectory"}, allEntries = true)
     public StaffAccountResponse createDoctor(
             Long adminUserId,
             CreateDoctorRequest request,
@@ -410,6 +411,7 @@ public class AdminService {
                 user.getUpdatedAt());
     }
     @Transactional
+@org.springframework.cache.annotation.CacheEvict(cacheNames = {"doctorDirectory", "specialisationDirectory"}, allEntries = true)
 public AdminUserResponse updateUserStatus(
         Long adminUserId,
         Long targetUserId,

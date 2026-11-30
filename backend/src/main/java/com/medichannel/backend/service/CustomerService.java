@@ -27,6 +27,7 @@ public class CustomerService {
     private final RoomRepository rooms;
     private final EncryptionService encryption;
     private final AuditLogService audit;
+    private final DirectoryCacheService directoryCache;
 
     public CustomerService(
             PatientRepository patients,
@@ -36,7 +37,8 @@ public class CustomerService {
             SessionRepository sessions,
             RoomRepository rooms,
             EncryptionService encryption,
-            AuditLogService audit) {
+            AuditLogService audit,
+            DirectoryCacheService directoryCache) {
 
         this.patients = patients;
         this.users = users;
@@ -46,6 +48,7 @@ public class CustomerService {
         this.rooms = rooms;
         this.encryption = encryption;
         this.audit = audit;
+        this.directoryCache = directoryCache;
     }
 
     private User requireCustomer(Long userId, boolean lock) {
@@ -142,14 +145,7 @@ public class CustomerService {
 
         requireCustomer(userId, false);
 
-        return specialisations
-            .findByActiveTrueOrderByNameAsc()
-            .stream()
-            .map(s -> new CustomerSpecialisationResponse(
-                s.getSpecialisationId(),
-                s.getName(),
-                s.getDescription()))
-            .toList();
+        return directoryCache.getSpecialisations();
     }
 
     private boolean doctorAvailable(Doctor doctor) {
@@ -205,17 +201,13 @@ public class CustomerService {
                 "Invalid search parameters");
         }
 
-        return doctors.findAll().stream()
-            .filter(this::doctorAvailable)
+        return directoryCache.getDoctors().stream()
             .filter(d -> specialisationId == null
                 || specialisationId.equals(
-                    d.getSpecialisationId()))
-            .filter(d -> d.getFullName()
+                    d.specialisationId()))
+            .filter(d -> d.fullName()
                 .toLowerCase(Locale.ROOT)
                 .contains(keyword))
-            .sorted(Comparator.comparing(
-                Doctor::getFullName))
-            .map(this::doctorResponse)
             .toList();
     }
 
@@ -225,13 +217,12 @@ public class CustomerService {
 
         requireCustomer(userId, false);
 
-        Doctor doctor = doctors.findById(doctorId)
-            .filter(this::doctorAvailable)
+        return directoryCache.getDoctors().stream()
+            .filter(d -> d.doctorId().equals(doctorId))
+            .findFirst()
             .orElseThrow(() -> error(
                 HttpStatus.NOT_FOUND,
                 "Doctor not found"));
-
-        return doctorResponse(doctor);
     }
 
     private OffsetDateTime bookingCutoff(Session session) {

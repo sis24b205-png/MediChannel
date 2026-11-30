@@ -90,6 +90,7 @@ public class ManagerDoctorService {
     }
 
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = {"doctorDirectory", "specialisationDirectory"}, allEntries = true)
     public DoctorProfileResponse updateDoctor(
             Long managerUserId,
             Long doctorId,

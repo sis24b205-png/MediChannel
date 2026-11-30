@@ -111,6 +111,7 @@ public class ManagerSpecialisationService {
     }
 
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = {"doctorDirectory", "specialisationDirectory"}, allEntries = true)
     public SpecialisationResponse createSpecialisation(
             Long managerUserId,
             SpecialisationRequest request,
@@ -147,6 +148,7 @@ public class ManagerSpecialisationService {
     }
 
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = {"doctorDirectory", "specialisationDirectory"}, allEntries = true)
     public SpecialisationResponse updateSpecialisation(
             Long managerUserId,
             Long id,
@@ -186,6 +188,7 @@ public class ManagerSpecialisationService {
     }
 
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = {"doctorDirectory", "specialisationDirectory"}, allEntries = true)
     public SpecialisationResponse updateStatus(
             Long managerUserId,
             Long id,
