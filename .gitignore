@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.idea/
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+*.key
+*.p12
+*.jks
+/database/verify_triggers.sql

@@ -34,7 +34,16 @@ public class JwtConfig {
             .macAlgorithm(MacAlgorithm.HS256).build();
 
         decoder.setJwtValidator(
-            JwtValidators.createDefaultWithIssuer(issuer));
+            new org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator<>(
+                new JwtTimestampValidator(java.time.Duration.ZERO),
+                new JwtIssuerValidator(issuer),
+                jwt -> jwt.getExpiresAt() != null
+                    && jwt.getExpiresAt().isAfter(java.time.Instant.now())
+                    ? org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success()
+                    : org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
+                        new org.springframework.security.oauth2.core.OAuth2Error(
+                            "invalid_token", "Token expired or missing expiry", null))
+            ));
 
         return decoder;
     }

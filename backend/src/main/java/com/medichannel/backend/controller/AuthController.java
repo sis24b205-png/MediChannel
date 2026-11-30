@@ -2,6 +2,7 @@ package com.medichannel.backend.controller;
 
 import com.medichannel.backend.dto.RegisterRequest;
 import com.medichannel.backend.service.AuthService;
+import com.medichannel.backend.service.LoginRateLimitService;
 import com.medichannel.backend.service.AuditLogService;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.Valid;
@@ -27,13 +28,16 @@ import java.net.UnknownHostException;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginRateLimitService loginRateLimitService;
     private final AuditLogService auditLogService;
 
     public AuthController(
             AuthService authService,
-            AuditLogService auditLogService) {
+            AuditLogService auditLogService,
+            LoginRateLimitService loginRateLimitService) {
 
         this.authService = authService;
+        this.loginRateLimitService = loginRateLimitService;
         this.auditLogService = auditLogService;
     }
 
@@ -50,7 +54,7 @@ public class AuthController {
     authService.register(request, ipAddress);
 
     return ResponseEntity
-            .status(HttpStatus.CREATED)
+            .status(HttpStatus.CREATED).cacheControl(org.springframework.http.CacheControl.noStore())
             .body(Map.of(
                     "message",
                     "Registration successful"));
@@ -65,16 +69,18 @@ public class AuthController {
     InetAddress ipAddress =
             InetAddress.getByName(httpRequest.getRemoteAddr());
 
+    loginRateLimitService.check(httpRequest.getRemoteAddr());
+
     AuthResponse response =
             authService.login(request, ipAddress);
 
-    return ResponseEntity.ok(response);
+    return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(response);
 }
     @GetMapping("/me")
     public ResponseEntity<Map<String, Object>> me(
         @AuthenticationPrincipal Jwt jwt) {
 
-        return ResponseEntity.ok(Map.of(
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(Map.of(
             "userId", jwt.getSubject(),
             "roles", jwt.getClaimAsStringList("roles")
     ));
@@ -108,7 +114,7 @@ public ResponseEntity<Map<String, String>> changePassword(
         throw exception;
     }
 
-    return ResponseEntity.ok(
+    return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(
             Map.of("message", "Password changed successfully"));
 }
 }
