@@ -59,6 +59,7 @@ public class SecurityConfig {
                     HttpMethod.POST,
                     "/api/auth/change-password"
                 ).authenticated()
+                .requestMatchers(HttpMethod.GET, "/ws/medichannel").permitAll()
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
                 .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
                 .requestMatchers("/api/manager/**").hasRole("MANAGER")

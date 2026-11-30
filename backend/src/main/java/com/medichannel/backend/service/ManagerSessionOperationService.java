@@ -27,6 +27,10 @@ public class ManagerSessionOperationService {
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
 
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private RealtimeNotificationService realtimeNotificationService;
+
     private static final ZoneId COLOMBO =
             ZoneId.of("Asia/Colombo");
 
@@ -123,6 +127,9 @@ public class ManagerSessionOperationService {
                     + estimatedTime);
         }
 
+        realtimeNotificationService.refreshSession(session);
+        realtimeNotificationService.refreshUser(managerId);
+
         auditLogService.record(
                 managerId,
                 "SESSION_DELAYED",
@@ -199,6 +206,9 @@ public class ManagerSessionOperationService {
                     "Your session and appointment have been cancelled.");
         }
 
+        realtimeNotificationService.refreshSession(session);
+        realtimeNotificationService.refreshUser(managerId);
+
         auditLogService.record(
                 managerId,
                 "SESSION_CANCELLED",
@@ -229,6 +239,9 @@ public class ManagerSessionOperationService {
                 appointment.getAppointmentId());
         notification.setNotificationType(type);
         notification.setMessage(message);
+
+        realtimeNotificationService.refreshUser(
+                patient.getUserId());
 
         notificationRepository.save(notification);
     }

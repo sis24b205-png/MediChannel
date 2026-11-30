@@ -27,6 +27,10 @@ import java.time.ZoneId;
 @Service
 public class DoctorConsultationService {
 
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private RealtimeNotificationService realtimeNotificationService;
+
     private static final ZoneId COLOMBO =
             ZoneId.of("Asia/Colombo");
 
@@ -372,6 +376,8 @@ public class DoctorConsultationService {
                 "SUCCESS",
                 ipAddress);
 
+        realtimeNotificationService.refreshSession(session);
+
         return new com.medichannel.backend.dto
                 .ConsultationCompleteResponse(
 
@@ -573,6 +579,8 @@ public class DoctorConsultationService {
                 appointmentId,
                 "SUCCESS",
                 ipAddress);
+
+        realtimeNotificationService.refreshSession(session);
 
         return new com.medichannel.backend.dto
                 .DoctorNoShowResponse(
