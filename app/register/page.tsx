@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { apiRequest, ApiError } from "@/lib/api-client";
+import type { RegisterRequest } from "@/lib/auth-types";
 
 import { useState, type FormEvent } from "react";
 
@@ -42,9 +44,13 @@ export default function Register() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
     setSuccess("");
 
@@ -52,44 +58,71 @@ export default function Register() {
     const data = new FormData(form);
 
     const fullName = String(data.get("fullName") || "").trim();
-    const nic = String(data.get("nic") || "").trim();
+    const nic = String(data.get("nic") || "").trim().toUpperCase();
     const phone = String(data.get("phone") || "").trim();
-    const dob = String(data.get("dob") || "");
+    const dateOfBirth = String(data.get("dob") || "");
+    const gender = String(data.get("gender") || "");
+    const email = String(data.get("email") || "").trim();
+    const address = String(data.get("address") || "").trim();
     const password = String(data.get("password") || "");
     const confirmPassword = String(data.get("confirmPassword") || "");
 
-    if (!fullName) {
-      setError("Please enter your full name.");
+    if (!fullName || fullName.length > 150) {
+      setError("Please enter a valid full name.");
       return;
     }
 
-    const nicPattern = /^([0-9]{9}[VvXx]|[0-9]{12})$/;
-    const phonePattern = /^07[0-9]{8}$/;
-    const passwordPattern =
-      /^(?=.*[A-Za-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/;
-
-    if (!nicPattern.test(nic)) {
+    if (!/^([0-9]{9}[VX]|[0-9]{12})$/.test(nic)) {
       setError("Please enter a valid Sri Lankan NIC number.");
       return;
     }
 
-    if (!phonePattern.test(phone)) {
+    if (!/^07[0-9]{8}$/.test(phone)) {
       setError("Phone number must be in the format 07XXXXXXXX.");
       return;
     }
 
-    const birthDate = new Date(`${dob}T00:00:00`);
+    const birthDate = new Date(`${dateOfBirth}T00:00:00`);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (!dob || Number.isNaN(birthDate.getTime()) || birthDate > today) {
-      setError("Please enter a valid date of birth.");
+    if (
+      !dateOfBirth ||
+      Number.isNaN(birthDate.getTime()) ||
+      birthDate >= today
+    ) {
+      setError("Date of birth must be in the past.");
       return;
     }
 
-    if (!passwordPattern.test(password)) {
+    if (!["MALE", "FEMALE", "OTHER"].includes(gender)) {
+      setError("Please select a valid gender.");
+      return;
+    }
+
+    if (
+      !email ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!address || address.length > 500) {
+      setError("Please enter a valid home address.");
+      return;
+    }
+
+    if (
+      password.length < 8 ||
+      new TextEncoder().encode(password).length > 72 ||
+      !/[A-Za-z]/.test(password) ||
+      !/[0-9]/.test(password) ||
+      !/[^A-Za-z0-9\s]/.test(password)
+    ) {
       setError(
-        "Password must have 8 characters, a letter, a number and a symbol."
+        "Password must have at least 8 characters, a letter, a number and a symbol, with a maximum of 72 bytes."
       );
       return;
     }
@@ -99,9 +132,56 @@ export default function Register() {
       return;
     }
 
-    setSuccess(
-      "Your form is valid! Connect the Spring Boot backend to create your account."
-    );
+    const payload: RegisterRequest = {
+      fullName,
+      nic,
+      dateOfBirth,
+      gender,
+      phone,
+      email,
+      address,
+      password,
+    };
+
+    setLoading(true);
+
+    try {
+      await apiRequest<{ message: string }>(
+        "/api/auth/register",
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+
+      form.reset();
+      setShowPassword(false);
+      setShowConfirm(false);
+
+      setSuccess(
+        "Registration successful! You can now sign in to your MediChannel account."
+      );
+    } catch (err) {
+      if (err instanceof ApiError) {
+        switch (err.status) {
+          case 400:
+            setError("Please check your registration details.");
+            break;
+          case 409:
+            setError("An account with this email or NIC already exists.");
+            break;
+          case 429:
+            setError("Too many requests. Please try again later.");
+            break;
+          default:
+            setError("Registration failed. Please try again.");
+        }
+      } else {
+        setError("Registration failed. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -198,18 +278,18 @@ export default function Register() {
           <div className="relative z-10 grid grid-cols-3 gap-4 border-t border-white/20 pt-8">
 
             <div>
-              <p className="text-3xl font-extrabold">40+</p>
+              <p className="text-3xl font-extrabold">Find</p>
               <p className="mt-1 text-sm text-blue-200">Doctors</p>
             </div>
 
             <div>
-              <p className="text-3xl font-extrabold">15</p>
+              <p className="text-3xl font-extrabold">Explore</p>
               <p className="mt-1 text-sm text-blue-200">Specialities</p>
             </div>
 
             <div>
-              <p className="text-3xl font-extrabold">120+</p>
-              <p className="mt-1 text-sm text-blue-200">Weekly Sessions</p>
+              <p className="text-3xl font-extrabold">Book</p>
+              <p className="mt-1 text-sm text-blue-200">Appointments</p>
             </div>
 
           </div>
@@ -264,6 +344,7 @@ export default function Register() {
             <div className="rounded-3xl border border-blue-100 bg-white p-6 shadow-xl shadow-blue-900/5 md:p-8">
 
               <form onSubmit={handleSubmit} className="space-y-5">
+                <fieldset disabled={loading} className="space-y-5">
 
                 {/* FULL NAME */}
                 <div>
@@ -273,6 +354,7 @@ export default function Register() {
 
                   <input
                     name="fullName"
+                    maxLength={150}
                     type="text"
                     required
                     placeholder="Enter your full name"
@@ -288,6 +370,7 @@ export default function Register() {
 
                   <input
                     name="nic"
+                    maxLength={12}
                     type="text"
                     required
                     placeholder="Enter your NIC number"
@@ -339,6 +422,7 @@ export default function Register() {
 
                   <input
                     name="phone"
+                    maxLength={10}
                     type="tel"
                     required
                     placeholder="07XXXXXXXX"
@@ -354,6 +438,7 @@ export default function Register() {
 
                   <input
                     name="email"
+                    maxLength={254}
                     type="email"
                     required
                     placeholder="example@gmail.com"
@@ -369,6 +454,7 @@ export default function Register() {
 
                   <textarea
                     name="address"
+                    maxLength={500}
                     required
                     rows={3}
                     placeholder="Enter your home address"
@@ -385,6 +471,8 @@ export default function Register() {
                   <div className="relative">
                     <input
                       name="password"
+                      autoComplete="new-password"
+                      maxLength={72}
                       type={showPassword ? "text" : "password"}
                       required
                       placeholder="Create a strong password"
@@ -414,6 +502,8 @@ export default function Register() {
                   <div className="relative">
                     <input
                       name="confirmPassword"
+                      autoComplete="new-password"
+                      maxLength={72}
                       type={showConfirm ? "text" : "password"}
                       required
                       placeholder="Re-enter your password"
@@ -432,24 +522,32 @@ export default function Register() {
 
                 {/* ERROR */}
                 {error && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                  <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
                     {error}
                   </div>
                 )}
 
                 {/* SUCCESS */}
                 {success && (
-                  <div className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                  <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
                     {success}
+                    <Link
+                      href="/login"
+                      className="mt-3 block font-bold text-blue-700 hover:underline"
+                    >
+                      Sign In Now
+                    </Link>
                   </div>
                 )}
 
                 {/* SUBMIT */}
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-gradient-to-r from-[#102A56] to-blue-700 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-blue-900/20 transition duration-300 hover:-translate-y-0.5 hover:from-[#0B1D3A] hover:to-blue-800 hover:shadow-xl"
+                  disabled={loading}
+                  aria-busy={loading}
+                  className="w-full rounded-xl bg-gradient-to-r from-[#102A56] to-blue-700 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-blue-900/20 transition duration-300 hover:-translate-y-0.5 hover:from-[#0B1D3A] hover:to-blue-800 hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Create My Account →
+                  {loading ? "Creating account..." : "Create My Account"}
                 </button>
 
                 <p className="text-center text-xs leading-5 text-slate-400">
@@ -467,6 +565,7 @@ export default function Register() {
                   </a>
                 </p>
 
+              </fieldset>
               </form>
 
             </div>
