@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const specialities = [
   "Cardiology", "Neurology", "Paediatrics", "Dermatology",
   "Orthopaedics", "Dentistry", "Pulmonology", "Ophthalmology",
@@ -78,7 +80,7 @@ export default function Home() {
       {/* HEADER */}
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3">
             <svg viewBox="0 0 100 100" className="h-12 w-12 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M50 87 C40 78 9 55 9 33 C9 15 31 7 50 29 C69 7 91 15 91 33 C91 55 60 78 50 87Z" stroke="#102A56" strokeWidth="7" strokeLinejoin="round" />
               <path d="M12 51 H31 L40 39 L49 67 L58 32 L66 51 H77" stroke="#2563EB" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
@@ -88,10 +90,10 @@ export default function Home() {
               <span className="text-[#102A56]">Medi</span>
               <span className="text-blue-500">Channel</span>
             </span>
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
-            <a href="/" className="text-[#102A56]">Home</a>
+            <Link href="/" className="text-[#102A56]">Home</Link>
             <a href="/doctors" className="transition hover:text-blue-600">Find Doctors</a>
             <a href="#specialities" className="transition hover:text-blue-600">Specialities</a>
             <a href="#services" className="transition hover:text-blue-600">Services</a>
@@ -313,7 +315,7 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-5 text-sm text-blue-200">
-            <a href="/" className="transition hover:text-white">Home</a>
+            <Link href="/" className="transition hover:text-white">Home</Link>
             <a href="/doctors" className="transition hover:text-white">Doctors</a>
             <a href="/login" className="transition hover:text-white">Login</a>
             <a href="/register" className="transition hover:text-white">Register</a>

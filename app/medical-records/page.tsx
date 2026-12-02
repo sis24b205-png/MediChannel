@@ -207,7 +207,7 @@ export default function MedicalRecordsPage() {
                 {/* Diagnosis */}
                 <section>
                   <h4 className="mb-3 flex items-center gap-2 text-lg font-bold text-[#102A56]">
-                    <span>🩺</span> Doctor's Diagnosis
+                    <span>🩺</span> Doctor&apos;s Diagnosis
                   </h4>
                   <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
                     <p className="font-bold text-blue-900">
@@ -297,7 +297,7 @@ export default function MedicalRecordsPage() {
                 {/* Doctor Advice */}
                 <section>
                   <h4 className="mb-3 flex items-center gap-2 text-lg font-bold text-[#102A56]">
-                    <span>📝</span> Doctor's Advice
+                    <span>📝</span> Doctor&apos;s Advice
                   </h4>
 
                   <ul className="space-y-2 rounded-xl bg-green-50 p-5 text-sm text-gray-700">

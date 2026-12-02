@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState, type FormEvent } from "react";
 
 /* MEDICHANNEL HEART LOGO */
@@ -108,14 +110,14 @@ export default function Register() {
       {/* HEADER */}
       <header className="flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4 shadow-sm md:px-12">
 
-        <a href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3">
           <MediChannelLogo />
 
           <span className="text-2xl font-extrabold tracking-tight">
             <span className="text-[#102A56]">Medi</span>
             <span className="text-blue-500">Channel</span>
           </span>
-        </a>
+        </Link>
 
         <p className="text-xs font-medium text-slate-600 sm:text-sm">
           Already a member?{" "}
@@ -248,7 +250,7 @@ export default function Register() {
               </p>
 
               <h2 className="mt-2 text-3xl font-extrabold text-[#102A56] md:text-4xl">
-                Let's Get You Started
+                Let&apos;s Get You Started
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-slate-500">

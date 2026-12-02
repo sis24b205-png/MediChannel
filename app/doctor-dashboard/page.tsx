@@ -167,7 +167,7 @@ export default function DoctorDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-blue-200">
-                  Today's Session
+                  Today&apos;s Session
                 </p>
                 <h3 className="mt-1 text-2xl font-extrabold">
                   Cardiology Consultation
@@ -264,7 +264,7 @@ export default function DoctorDashboard() {
                 Patient Queue
               </h3>
               <p className="mt-1 text-sm text-slate-500">
-                Today's scheduled patients
+                Today&apos;s scheduled patients
               </p>
             </div>
             <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700">

@@ -120,7 +120,7 @@ export default function FeedbackPage() {
               </h3>
 
               <p className="mt-1 text-sm text-slate-500">
-                How was your doctor's service?
+                How was your doctor&apos;s service?
               </p>
 
               <div className="mt-3 flex gap-2">

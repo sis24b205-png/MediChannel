@@ -258,7 +258,7 @@ export default function ManagerDashboard() {
               <div className="mt-6 grid gap-6 xl:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                   <h3 className="text-lg font-bold text-[#102A56]">
-                    Today's Hospital Activity
+                    Today&apos;s Hospital Activity
                   </h3>
                   <div className="mt-5 space-y-5">
                     {[
