@@ -3,6 +3,12 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { apiRequest, ApiError } from "@/lib/api-client";
+import {
+  dashboardRoutes,
+  isUserRole,
+  type LoginResult,
+} from "@/lib/auth-types";
 
 function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   return (
@@ -35,20 +41,23 @@ function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   );
 }
 
-type UserRole = "Patient" | "Doctor" | "Manager" | "Admin";
+
 
 export default function LoginPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole>("Patient");
+
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function handleLogin(e: FormEvent<HTMLFormElement>) {
+  async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
 
     if (!email.trim() || !password.trim()) {
@@ -56,17 +65,61 @@ export default function LoginPage() {
       return;
     }
 
-    // FRONTEND DEMO ONLY.
-    // Real authentication and role verification will be handled by Spring Boot.
+    setLoading(true);
 
-    const dashboardRoutes: Record<UserRole, string> = {
-      Patient: "/dashboard",
-      Doctor: "/doctor-dashboard",
-      Manager: "/manager-dashboard",
-      Admin: "/admin-dashboard",
-    };
+    try {
+      const result = await apiRequest<LoginResult>(
+        "/api/auth/login",
+        {
+          method: "POST",
+          body: {
+            email: email.trim(),
+            password,
+          },
+        }
+      );
 
-    router.push(dashboardRoutes[role]);
+      if (
+        !isUserRole(result.role) ||
+        typeof result.mustChangePassword !== "boolean"
+      ) {
+        throw new Error("Invalid authentication response");
+      }
+
+      setPassword("");
+
+      if (result.mustChangePassword) {
+        router.replace("/change-password");
+      } else {
+        router.replace(dashboardRoutes[result.role]);
+      }
+
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        switch (err.status) {
+          case 400:
+            setError("Please check your email and password.");
+            break;
+          case 401:
+            setError("Invalid email or password.");
+            break;
+          case 403:
+            setError("Unable to access this account.");
+            break;
+          case 429:
+            setError("Too many attempts. Please try again later.");
+            break;
+          default:
+            setError("Unable to sign in. Please try again.");
+        }
+      } else {
+        setError("Unable to sign in. Please try again.");
+      }
+
+      setPassword("");
+      setLoading(false);
+    }
   }
 
   return (
@@ -200,6 +253,9 @@ export default function LoginPage() {
                   <input
                     type="email"
                     required
+                    autoComplete="username"
+                    maxLength={254}
+                    disabled={loading}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
@@ -224,6 +280,9 @@ export default function LoginPage() {
                   <input
                     type={showPassword ? "text" : "password"}
                     required
+                    autoComplete="current-password"
+                    maxLength={72}
+                    disabled={loading}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
@@ -232,51 +291,13 @@ export default function LoginPage() {
 
                   <button
                     type="button"
+                    disabled={loading}
                     onClick={() => setShowPassword(!showPassword)}
                     className="shrink-0 text-sm font-bold text-blue-600 hover:text-blue-800"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
                 </div>
-              </div>
-
-              {/* Account Type */}
-              <div>
-                <label className="mb-2 block text-sm font-bold text-[#102A56]">
-                  Account Type
-                </label>
-
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="h-14 w-full rounded-xl border border-blue-200 bg-white px-4 font-medium text-slate-700 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
-                >
-                  <option value="Patient">Patient</option>
-                  <option value="Doctor">Doctor</option>
-                  <option value="Manager">Manager</option>
-                  <option value="Admin">Admin</option>
-                </select>
-              </div>
-
-              {/* Remember & Forgot */}
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <label className="flex cursor-pointer items-center gap-2 text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 accent-blue-600"
-                  />
-                  Remember me
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => setError("Forgot Password feature will be added later.")}
-                  className="font-semibold text-blue-600 hover:underline"
-                >
-                  Forgot Password?
-                </button>
               </div>
 
               {/* Error message */}
@@ -286,19 +307,15 @@ export default function LoginPage() {
                 </p>
               )}
 
-              {/* Demo Notice */}
-              <p className="rounded-lg bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
-                Demo mode: Account type selection is for frontend testing only.
-                Real login verification will be connected to the backend.
-              </p>
-
               {/* Login Button */}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#082D69] py-4 text-lg font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#061F4B] hover:shadow-xl"
+                disabled={loading}
+                aria-busy={loading}
+                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#082D69] py-4 text-lg font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#061F4B] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>↪</span>
-                Login
+                {loading ? "Signing in..." : "Login"}
               </button>
 
             </form>
