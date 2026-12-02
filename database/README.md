@@ -19,6 +19,7 @@ PostgreSQL database scripts for the MediChannel system.
    2. triggers.sql
    3. security.sql
    4. seed.sql
+   5. migration_001_token_version.sql
 
 4. Set a strong password for medichannel_app separately
    using pgAdmin role properties.
@@ -139,3 +140,109 @@ and payment-date grouping need additional verification.
 - Extend report verification to cover the limitations above
   and confirm the actual queries in reports.sql.
 - Validate setup on the hosted PostgreSQL database.
+
+---
+
+## Backend Integration and Database Migration
+
+### Required Fresh Database Setup Order
+
+Execute the following SQL files once, in this exact order,
+using the database owner account:
+
+1. schema.sql
+2. triggers.sql
+3. security.sql
+4. seed.sql
+5. migration_001_token_version.sql
+
+The token version migration is required for JWT revocation
+and backend schema validation.
+
+Do not rerun schema or trigger creation scripts against an
+already initialized database.
+
+For existing databases, apply only missing migrations.
+
+### Application Database Account
+
+The Spring Boot backend uses the medichannel_app database role.
+
+Configure its password securely through the DB_PASSWORD
+environment variable.
+
+The security script creates the role if it does not exist.
+An existing role retains its current password.
+Configure the role password separately through PostgreSQL.
+
+Do not commit database passwords or encryption keys.
+
+### Backend Security Configuration
+
+Required environment variables:
+
+- DB_PASSWORD
+- MEDICHANNEL_AES_KEY
+- MEDICHANNEL_HMAC_KEY
+- MEDICHANNEL_JWT_KEY
+
+Each security key must contain a Base64-encoded 32-byte key.
+
+Existing encrypted databases require their corresponding
+AES and HMAC keys. Do not regenerate these keys for an
+existing database without a proper migration procedure.
+
+### Initial Administrator Setup
+
+For a fresh database, temporarily configure:
+
+- MEDICHANNEL_BOOTSTRAP_ADMIN_ENABLED=true
+- MEDICHANNEL_ADMIN_EMAIL
+- MEDICHANNEL_ADMIN_PASSWORD
+
+The initial administrator password must contain at least
+12 characters, including uppercase, lowercase, a number
+and a special character, and must not exceed 72 UTF-8 bytes.
+
+Start the backend to create the initial administrator.
+
+The administrator must change the initial password before
+accessing protected administrator functions.
+
+After initialization, disable bootstrap mode and remove
+the administrator email and password environment variables.
+
+Bootstrap is not an existing administrator password
+recovery mechanism.
+
+### Local Fresh Database Verification
+
+Verified on 2026-12-02 using PostgreSQL 18.6,
+Java 21 and Spring Boot 4.2.0.
+
+- All five SQL setup files executed successfully.
+- All 13 database tables available.
+- Five specialisations and five rooms seeded.
+- Application database role connection successful.
+- Hibernate schema validation successful.
+- All 13 JPA repositories initialized.
+- Initial administrator creation successful.
+- Mandatory password change enforced.
+- Old password rejected.
+- Old JWT revoked after password change.
+- Administrator login successful after backend restart.
+- Administrator audit records verified.
+- Exactly one administrator created during bootstrap testing.
+
+Fresh database testing was isolated from the original
+application database.
+
+### Backup and Deployment Notes
+
+A PostgreSQL custom-format backup and schema-only export
+were created locally. The backup archive listing was verified.
+
+Database backups and security keys must remain outside Git.
+
+Actual backup restoration and cloud deployment verification
+are separate pending activities.
