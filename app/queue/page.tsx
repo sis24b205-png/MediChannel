@@ -1,408 +1,494 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useState } from "react";
+import { apiRequest } from "@/lib/api";
 
-const queueUpdates = [
-  {
-    number: "A021",
-    message: "Consultation completed",
-    time: "09:15 AM",
-    status: "Completed",
-  },
-  {
-    number: "A022",
-    message: "Consultation completed",
-    time: "09:30 AM",
-    status: "Completed",
-  },
-  {
-    number: "A023",
-    message: "Patient is currently consulting",
-    time: "09:45 AM",
-    status: "In Progress",
-  },
-  {
-    number: "A024",
-    message: "You are next in the queue",
-    time: "10:00 AM",
-    status: "Waiting",
-  },
+type Appointment = {
+  appointmentId: number;
+  sessionId: number;
+  doctorId: number;
+  doctorName: string;
+  roomId: number | null;
+  sessionType: string;
+  appointmentNumber: number;
+  bookingReference: string;
+  status: string;
+  estimatedTime: string | null;
+  sessionStartsAt: string;
+};
+
+type QueueData = {
+  appointmentId: number;
+  sessionId: number;
+  appointmentNumber: number;
+  nowServingNumber: number;
+  patientsAhead: number;
+  delayMinutes: number;
+  appointmentStatus: string;
+  sessionStatus: string;
+  estimatedTime: string | null;
+};
+
+const ACTIVE_STATUSES = [
+  "BOOKED",
+  "ARRIVED",
+  "IN_CONSULTATION",
 ];
 
-function MediChannelLogo() {
-  return (
-    <svg viewBox="0 0 100 100" className="h-11 w-11" fill="none">
-      <path
-        d="M50 87 C40 78 9 55 9 33 C9 15 31 7 50 29 C69 7 91 15 91 33 C91 55 60 78 50 87Z"
-        stroke="#102A56"
-        strokeWidth="7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 51 H31 L40 39 L49 67 L58 32 L66 51 H77"
-        stroke="#2563EB"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M75 15 V31 M67 23 H83"
-        stroke="#2563EB"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+function formatDate(value: string | null) {
+  if (!value) return "Not available";
+
+  return new Date(value).toLocaleString("en-LK", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
-function QueueIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
-      <path
-        d="M4 6H20M4 12H20M4 18H20"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle cx="2" cy="6" r="1" fill="currentColor" />
-      <circle cx="2" cy="12" r="1" fill="currentColor" />
-      <circle cx="2" cy="18" r="1" fill="currentColor" />
-    </svg>
-  );
+function readableStatus(value: string) {
+  return value.replaceAll("_", " ");
 }
 
-export default function LiveQueuePage() {
-  const [showNotification, setShowNotification] = useState(true);
+export default function QueuePage() {
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [queue, setQueue] = useState<QueueData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
 
-  const currentQueue = 23;
-  const patientQueue = 24;
-  const patientsAhead = patientQueue - currentQueue - 1;
-  const estimatedMinutes = patientsAhead * 15;
+  const loadAppointments = useCallback(async () => {
+    setError("");
+
+    try {
+      const data = await apiRequest<Appointment[]>(
+        "/api/customer/appointments"
+      );
+
+      const active = data.filter((appointment) =>
+        ACTIVE_STATUSES.includes(appointment.status)
+      );
+
+      setAppointments(active);
+
+      if (active.length === 0) {
+        setSelectedId(null);
+        setQueue(null);
+        return;
+      }
+
+      setSelectedId((previous) => {
+        if (
+          previous !== null &&
+          active.some((appointment) =>
+            appointment.appointmentId === previous
+          )
+        ) {
+          return previous;
+        }
+
+        return active[0].appointmentId;
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load appointments."
+      );
+    }
+  }, []);
+
+  const loadQueue = useCallback(async (appointmentId: number) => {
+    try {
+      const data = await apiRequest<QueueData>(
+        `/api/customer/appointments/${appointmentId}/queue`
+      );
+
+      setQueue(data);
+      setError("");
+    } catch (err) {
+      setQueue(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load queue information."
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function initialLoad() {
+      setLoading(true);
+
+      try {
+        const data = await apiRequest<Appointment[]>(
+          "/api/customer/appointments"
+        );
+
+        if (!mounted) return;
+
+        const active = data.filter((appointment) =>
+          ACTIVE_STATUSES.includes(appointment.status)
+        );
+
+        setAppointments(active);
+
+        if (active.length > 0) {
+          const firstId = active[0].appointmentId;
+          setSelectedId(firstId);
+
+          const queueData = await apiRequest<QueueData>(
+            `/api/customer/appointments/${firstId}/queue`
+          );
+
+          if (mounted) setQueue(queueData);
+        } else {
+          setSelectedId(null);
+          setQueue(null);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load queue information."
+          );
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+
+    initialLoad();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (selectedId === null) return;
+
+    loadQueue(selectedId);
+  }, [selectedId, loadQueue]);
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    await loadAppointments();
+
+    if (selectedId !== null) {
+      await loadQueue(selectedId);
+    }
+
+    setRefreshing(false);
+  }
+
+  const selectedAppointment = appointments.find(
+    (appointment) => appointment.appointmentId === selectedId
+  );
+
+  const progress =
+    queue && queue.appointmentNumber > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            (queue.nowServingNumber / queue.appointmentNumber) * 100
+          )
+        )
+      : 0;
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
+        <p className="font-semibold text-[#102A56]">
+          Loading your live queue...
+        </p>
+      </main>
+    );
+  }
 
   return (
-    <main className="min-h-screen bg-slate-50 font-sans text-slate-800">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-100 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <MediChannelLogo />
-            <span className="text-xl font-extrabold sm:text-2xl">
-              <span className="text-[#102A56]">Medi</span>
-              <span className="text-blue-600">Channel</span>
+    <main className="min-h-screen bg-slate-50 text-slate-800">
+      <header className="bg-[#061C48] px-5 py-5 text-white shadow-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+          <Link href="/dashboard" className="text-xl font-bold">
+            MediChannel
+            <span className="block text-xs font-normal text-blue-200">
+              Lanka Care Hospital
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-6 text-sm font-bold text-[#102A56] md:flex">
-            <Link href="/" className="hover:text-blue-600">Home</Link>
-            <Link href="/doctors" className="hover:text-blue-600">Find Doctors</Link>
-            <Link href="/appointments" className="hover:text-blue-600">My Appointments</Link>
-            <Link href="/dashboard" className="hover:text-blue-600">Dashboard</Link>
-            <Link href="/queue" className="text-blue-600">Live Queue</Link>
+          <nav className="flex flex-wrap gap-4 text-sm text-blue-100">
+            <Link href="/dashboard" className="hover:text-white">
+              Dashboard
+            </Link>
+            <Link href="/doctors" className="hover:text-white">
+              Find Doctors
+            </Link>
+            <Link href="/appointments" className="hover:text-white">
+              My Appointments
+            </Link>
+            <Link href="/profile" className="hover:text-white">
+              My Profile
+            </Link>
           </nav>
-
-          <Link
-            href="/login"
-            className="rounded-xl bg-[#102A56] px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
-          >
-            Login
-          </Link>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#061C48] via-[#102A56] to-[#07549A] px-6 py-12 text-white md:py-16">
-        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-300/20 blur-3xl" />
+      <section className="mx-auto max-w-5xl px-5 py-10">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-blue-700">
+              PATIENT SERVICES
+            </p>
+            <h1 className="text-3xl font-bold text-[#102A56]">
+              Live Queue Status
+            </h1>
+            <p className="mt-2 text-slate-600">
+              Check your appointment queue information.
+            </p>
+          </div>
 
-        <div className="relative mx-auto max-w-7xl">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-cyan-200">
-            MediChannel Patient Services
-          </p>
-
-          <h1 className="text-4xl font-extrabold md:text-5xl">
-            Live Queue Status
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-lg text-blue-100">
-            Track your appointment queue in real time and know when your
-            consultation is approaching.
-          </p>
+          <button
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="rounded-lg bg-[#102A56] px-5 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60"
+          >
+            {refreshing ? "Refreshing..." : "Refresh Queue"}
+          </button>
         </div>
-      </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-10">
-        {/* Notification */}
-        {showNotification && (
-          <div className="mb-7 flex items-start justify-between gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-4">
-            <div className="flex gap-3">
-              <span className="text-2xl">🔔</span>
-              <div>
-                <h3 className="font-extrabold text-[#102A56]">
-                  Queue Update
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Your appointment number A024 is approaching. Please stay
-                  ready for your consultation.
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setShowNotification(false)}
-              className="text-xl font-bold text-slate-500 hover:text-slate-800"
-              aria-label="Close notification"
-            >
-              ×
-            </button>
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
           </div>
         )}
 
-        {/* Appointment information */}
-        <div className="mb-7 grid gap-6 lg:grid-cols-3">
-          <div className="rounded-3xl bg-gradient-to-br from-[#061C48] to-[#174B91] p-7 text-white shadow-lg lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-blue-200">
-                  YOUR APPOINTMENT NUMBER
-                </p>
-                <h2 className="mt-3 text-6xl font-extrabold tracking-wider">
-                  A024
-                </h2>
-              </div>
-
-              <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-center">
-                <span className="text-3xl">🎫</span>
-                <p className="mt-1 text-xs font-bold text-blue-100">
-                  Booking Reference
-                </p>
-                <p className="mt-1 font-extrabold">MC102458</p>
-              </div>
-            </div>
-
-            <div className="mt-7 border-t border-white/20 pt-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-sm text-blue-200">Doctor</p>
-                  <p className="mt-1 font-bold">Dr. Sarah Williams</p>
-                </div>
-                <div>
-                  <p className="text-sm text-blue-200">Speciality</p>
-                  <p className="mt-1 font-bold">Cardiology</p>
-                </div>
-                <div>
-                  <p className="text-sm text-blue-200">Date</p>
-                  <p className="mt-1 font-bold">25 November 2026</p>
-                </div>
-                <div>
-                  <p className="text-sm text-blue-200">Consultation Type</p>
-                  <p className="mt-1 font-bold">Physical Consultation</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Waiting time */}
-          <div className="flex flex-col justify-center rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-3xl">
-              ⏱️
-            </div>
-
-            <p className="mt-5 font-semibold text-slate-500">
-              Estimated Waiting Time
-            </p>
-
-            <h2 className="mt-2 text-5xl font-extrabold text-[#102A56]">
-              {estimatedMinutes}
-              <span className="ml-2 text-xl">min</span>
+        {appointments.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+            <div className="mb-4 text-5xl">🩺</div>
+            <h2 className="text-xl font-bold text-[#102A56]">
+              No Active Appointment
             </h2>
-
-            <p className="mt-3 text-sm text-slate-500">
-              Based on the current queue progress. Actual waiting time may
-              change.
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600">
+              You do not have an active appointment with a queue number.
+              Book an appointment to view your queue status here.
             </p>
+            <Link
+              href="/book-appointment"
+              className="mt-6 inline-block rounded-lg bg-[#102A56] px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
+            >
+              Book an Appointment
+            </Link>
           </div>
-        </div>
+        ) : (
+          <>
+            {appointments.length > 1 && (
+              <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <label
+                  htmlFor="appointment"
+                  className="mb-2 block text-sm font-bold text-[#102A56]"
+                >
+                  Select Appointment
+                </label>
 
-        {/* Queue stats */}
-        <div className="mb-8 grid gap-5 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-semibold text-slate-500">
-              Currently Calling
-            </p>
-            <h3 className="mt-3 text-4xl font-extrabold text-blue-700">
-              A023
-            </h3>
-            <p className="mt-2 text-xs text-slate-500">Current patient</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-semibold text-slate-500">
-              Patients Ahead
-            </p>
-            <h3 className="mt-3 text-4xl font-extrabold text-amber-600">
-              {patientsAhead}
-            </h3>
-            <p className="mt-2 text-xs text-slate-500">
-              Patients before your turn
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-semibold text-slate-500">
-              Total Queue
-            </p>
-            <h3 className="mt-3 text-4xl font-extrabold text-green-600">
-              35
-            </h3>
-            <p className="mt-2 text-xs text-slate-500">
-              Registered appointments
-            </p>
-          </div>
-        </div>
-
-        {/* Queue progress */}
-        <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-extrabold text-[#102A56]">
-                Your Queue Progress
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Follow your position in the consultation queue.
-              </p>
-            </div>
-
-            <span className="rounded-full bg-green-100 px-4 py-2 text-sm font-bold text-green-700">
-              Waiting
-            </span>
-          </div>
-
-          <div className="mt-8">
-            <div className="relative flex items-center justify-between">
-              <div className="absolute left-0 right-0 top-5 h-2 rounded-full bg-slate-200" />
-              <div className="absolute left-0 top-5 h-2 w-2/3 rounded-full bg-blue-600" />
-
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500 text-xl text-white">
-                  ✓
-                </div>
-                <p className="mt-3 text-xs font-bold text-slate-600">
-                  Booked
-                </p>
+                <select
+                  id="appointment"
+                  value={selectedId ?? ""}
+                  onChange={(event) =>
+                    setSelectedId(Number(event.target.value))
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-600"
+                >
+                  {appointments.map((appointment) => (
+                    <option
+                      key={appointment.appointmentId}
+                      value={appointment.appointmentId}
+                    >
+                      Appointment #{appointment.appointmentNumber} -{" "}
+                      {appointment.doctorName}
+                    </option>
+                  ))}
+                </select>
               </div>
+            )}
 
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-xl text-white">
-                  <QueueIcon />
-                </div>
-                <p className="mt-3 text-xs font-bold text-blue-700">
-                  In Queue
-                </p>
-              </div>
-
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-slate-200 bg-white text-xl text-slate-400">
-                  3
-                </div>
-                <p className="mt-3 text-xs font-bold text-slate-500">
-                  Your Turn
-                </p>
-              </div>
-
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-slate-200 bg-white text-xl text-slate-400">
-                  ✓
-                </div>
-                <p className="mt-3 text-xs font-bold text-slate-500">
-                  Completed
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Queue activity */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#061C48] to-[#102A56] px-6 py-5 text-white">
-            <div>
-              <h2 className="text-xl font-extrabold">
-                Recent Queue Activity
-              </h2>
-              <p className="mt-1 text-sm text-blue-200">
-                Latest consultation updates
-              </p>
-            </div>
-            <QueueIcon />
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {queueUpdates.map((item) => (
-              <div
-                key={item.number}
-                className="flex flex-wrap items-center justify-between gap-4 p-5"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 font-extrabold text-[#102A56]">
-                    {item.number.slice(1)}
+            {selectedAppointment && queue && (
+              <>
+                <div className="grid gap-5 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-[#102A56] p-6 text-white shadow-sm">
+                    <p className="text-sm text-blue-200">
+                      Your Queue Number
+                    </p>
+                    <p className="mt-3 text-5xl font-bold">
+                      {queue.appointmentNumber}
+                    </p>
+                    <p className="mt-2 text-sm text-blue-200">
+                      Appointment Number
+                    </p>
                   </div>
 
-                  <div>
-                    <p className="font-extrabold text-[#102A56]">
-                      Queue {item.number}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p className="text-sm text-slate-500">
+                      Now Serving
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      {item.message}
+                    <p className="mt-3 text-5xl font-bold text-[#102A56]">
+                      {queue.nowServingNumber}
+                    </p>
+                    <p className="mt-2 text-sm text-slate-500">
+                      Current queue number
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p className="text-sm text-slate-500">
+                      Patients Ahead
+                    </p>
+                    <p className="mt-3 text-5xl font-bold text-blue-700">
+                      {queue.patientsAhead}
+                    </p>
+                    <p className="mt-2 text-sm text-slate-500">
+                      Before your turn
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-                      item.status === "Completed"
-                        ? "bg-green-100 text-green-700"
-                        : item.status === "In Progress"
-                        ? "bg-blue-100 text-blue-700"
-                        : "bg-amber-100 text-amber-700"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-400">
-                    {item.time}
-                  </span>
+                <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-[#102A56]">
+                    Queue Progress
+                  </h2>
+
+                  <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className="h-full rounded-full bg-blue-600 transition-all"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex justify-between text-xs text-slate-500">
+                    <span>Now serving: {queue.nowServingNumber}</span>
+                    <span>Your number: {queue.appointmentNumber}</span>
+                  </div>
                 </div>
+
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 className="mb-4 text-lg font-bold text-[#102A56]">
+                      Appointment Details
+                    </h2>
+
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">Doctor</span>
+                        <span className="text-right font-semibold">
+                          {selectedAppointment.doctorName}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">
+                          Consultation Type
+                        </span>
+                        <span className="font-semibold">
+                          {selectedAppointment.sessionType}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">Room</span>
+                        <span className="font-semibold">
+                          {selectedAppointment.roomId ?? "Online"}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">
+                          Booking Reference
+                        </span>
+                        <span className="max-w-[60%] break-all text-right font-semibold">
+                          {selectedAppointment.bookingReference}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">
+                          Session Starts
+                        </span>
+                        <span className="text-right font-semibold">
+                          {formatDate(selectedAppointment.sessionStartsAt)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 className="mb-4 text-lg font-bold text-[#102A56]">
+                      Queue Information
+                    </h2>
+
+                    <div className="space-y-4 text-sm">
+                      <div>
+                        <p className="text-slate-500">
+                          Estimated Appointment Time
+                        </p>
+                        <p className="mt-1 text-xl font-bold text-[#102A56]">
+                          {formatDate(queue.estimatedTime)}
+                        </p>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">
+                          Session Delay
+                        </span>
+                        <span className="font-semibold">
+                          {queue.delayMinutes} minutes
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">
+                          Appointment Status
+                        </span>
+                        <span className="font-semibold text-blue-700">
+                          {readableStatus(queue.appointmentStatus)}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-3">
+                        <span className="text-slate-500">
+                          Session Status
+                        </span>
+                        <span className="font-semibold">
+                          {readableStatus(queue.sessionStatus)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-6 rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+                  Queue information is loaded from the MediChannel server.
+                  Press Refresh Queue to retrieve the latest available status.
+                </p>
+              </>
+            )}
+
+            {selectedAppointment && !queue && !error && (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+                <p className="font-semibold text-[#102A56]">
+                  Loading queue information...
+                </p>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Help section */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl bg-blue-50 p-6 sm:flex-row">
-          <div>
-            <h3 className="font-extrabold text-[#102A56]">
-              Need Assistance?
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Contact the hospital reception if you need help with your queue.
-            </p>
-          </div>
-
-          <Link
-            href="/appointments"
-            className="rounded-xl bg-[#102A56] px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
-          >
-            My Appointments
-          </Link>
-        </div>
+            )}
+          </>
+        )}
       </section>
 
-      <footer className="bg-[#081B38] px-6 py-8 text-center text-sm text-blue-200">
-        <p className="text-xl font-extrabold text-white">
-          Medi<span className="text-blue-400">Channel</span>
-        </p>
-        <p className="mt-2">Better Healthcare. Easier Appointments.</p>
-        <p className="mt-4">© 2026 MediChannel. All rights reserved.</p>
+      <footer className="mt-10 bg-[#061C48] px-5 py-6 text-center text-sm text-blue-100">
+        © 2026 MediChannel - Lanka Care Hospital. All rights reserved.
       </footer>
     </main>
   );

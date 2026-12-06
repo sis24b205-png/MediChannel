@@ -3,6 +3,12 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  apiRequest,
+  saveAccessToken,
+  clearAccessToken,
+  type AuthResponse,
+} from "@/lib/api";
 
 function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   return (
@@ -35,43 +41,76 @@ function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   );
 }
 
-type UserRole = "Patient" | "Doctor" | "Manager" | "Admin";
+const dashboardRoutes: Record<AuthResponse["role"], string> = {
+  CUSTOMER: "/dashboard",
+  DOCTOR: "/doctor-dashboard",
+  MANAGER: "/manager-dashboard",
+  ADMIN: "/admin-dashboard",
+};
 
 export default function LoginPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole>("Patient");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function handleLogin(e: FormEvent<HTMLFormElement>) {
+  async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
 
-    if (!email.trim() || !password.trim()) {
+    if (!email.trim() || !password) {
       setError("Please enter your email and password.");
       return;
     }
 
-    // FRONTEND DEMO ONLY.
-    // Real authentication and role verification will be handled by Spring Boot.
+    setLoading(true);
+    clearAccessToken();
 
-    const dashboardRoutes: Record<UserRole, string> = {
-      Patient: "/dashboard",
-      Doctor: "/doctor-dashboard",
-      Manager: "/manager-dashboard",
-      Admin: "/admin-dashboard",
-    };
+    try {
+      const result = await apiRequest<AuthResponse>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
+      });
 
-    router.push(dashboardRoutes[role]);
+      if (!result.accessToken) {
+        throw new Error("Login failed: Backend did not return an access token.");
+      }
+
+      const destination = dashboardRoutes[result.role];
+
+      if (!destination) {
+        throw new Error("Your account has an unsupported role.");
+      }
+
+      if (result.mustChangePassword) {
+        throw new Error(
+          "Your password must be changed before continuing. Please contact the administrator."
+        );
+      }
+
+      saveAccessToken(result.accessToken);
+      router.push(destination);
+    } catch (err) {
+      clearAccessToken();
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to login. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <main className="min-h-screen bg-[#F1F6FF]">
-
       {/* Header */}
       <header className="flex items-center justify-between bg-white px-5 py-4 shadow-sm md:px-10">
         <Link href="/" className="flex items-center gap-2">
@@ -92,10 +131,8 @@ export default function LoginPage() {
 
       {/* Main Section */}
       <section className="grid min-h-[calc(100vh-88px)] lg:grid-cols-2">
-
         {/* Left Side */}
         <div className="relative flex min-h-[620px] flex-col overflow-hidden bg-gradient-to-br from-[#061C48] via-[#063879] to-[#0877D8] px-7 py-12 text-white md:px-12 lg:min-h-[calc(100vh-88px)]">
-
           <div className="absolute -right-24 top-10 h-72 w-72 rounded-full bg-blue-400/10 blur-3xl" />
           <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-cyan-300/20 blur-3xl" />
 
@@ -154,9 +191,7 @@ export default function LoginPage() {
 
         {/* Right Side */}
         <div className="flex items-center justify-center px-5 py-12 md:px-10 lg:px-12">
-
           <div className="w-full max-w-xl rounded-[30px] border border-blue-100 bg-white px-6 py-9 shadow-[0_15px_50px_rgba(37,99,235,0.12)] md:px-12 md:py-10">
-
             {/* Logo */}
             <div className="mb-7 text-center">
               <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-blue-50">
@@ -184,7 +219,6 @@ export default function LoginPage() {
 
             {/* Login Form */}
             <form onSubmit={handleLogin} className="space-y-5">
-
               {/* Email */}
               <div>
                 <label className="mb-2 block text-sm font-bold text-[#102A56]">
@@ -192,7 +226,13 @@ export default function LoginPage() {
                 </label>
 
                 <div className="flex items-center gap-3 rounded-xl border border-blue-200 px-4 transition focus-within:border-blue-600 focus-within:ring-4 focus-within:ring-blue-100">
-                  <svg className="h-6 w-6 shrink-0 text-[#102A56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <svg
+                    className="h-6 w-6 shrink-0 text-[#102A56]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m3 7 9 6 9-6" />
                   </svg>
@@ -203,6 +243,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
+                    autoComplete="email"
                     className="h-14 w-full bg-transparent text-slate-800 outline-none placeholder:text-slate-400"
                   />
                 </div>
@@ -215,7 +256,13 @@ export default function LoginPage() {
                 </label>
 
                 <div className="flex items-center gap-3 rounded-xl border border-blue-200 px-4 transition focus-within:border-blue-600 focus-within:ring-4 focus-within:ring-blue-100">
-                  <svg className="h-6 w-6 shrink-0 text-[#102A56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <svg
+                    className="h-6 w-6 shrink-0 text-[#102A56]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
                     <rect x="4" y="10" width="16" height="11" rx="2" />
                     <path d="M8 10V7a4 4 0 0 1 8 0v3" />
                     <path d="M12 14v3" />
@@ -227,6 +274,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
+                    autoComplete="current-password"
                     className="h-14 w-full bg-transparent text-slate-800 outline-none placeholder:text-slate-400"
                   />
 
@@ -240,67 +288,35 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Account Type */}
-              <div>
-                <label className="mb-2 block text-sm font-bold text-[#102A56]">
-                  Account Type
-                </label>
-
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="h-14 w-full rounded-xl border border-blue-200 bg-white px-4 font-medium text-slate-700 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
-                >
-                  <option value="Patient">Patient</option>
-                  <option value="Doctor">Doctor</option>
-                  <option value="Manager">Manager</option>
-                  <option value="Admin">Admin</option>
-                </select>
-              </div>
-
-              {/* Remember & Forgot */}
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <label className="flex cursor-pointer items-center gap-2 text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 accent-blue-600"
-                  />
-                  Remember me
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => setError("Forgot Password feature will be added later.")}
-                  className="font-semibold text-blue-600 hover:underline"
-                >
-                  Forgot Password?
-                </button>
+              {/* Backend role information */}
+              <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3">
+                <p className="text-sm font-semibold text-[#102A56]">
+                  Account access
+                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">
+                  Your account type and dashboard will be identified
+                  automatically by the MediChannel server.
+                </p>
               </div>
 
               {/* Error message */}
               {error && (
-                <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+                <p
+                  role="alert"
+                  className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+                >
                   {error}
                 </p>
               )}
 
-              {/* Demo Notice */}
-              <p className="rounded-lg bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
-                Demo mode: Account type selection is for frontend testing only.
-                Real login verification will be connected to the backend.
-              </p>
-
               {/* Login Button */}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#082D69] py-4 text-lg font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#061F4B] hover:shadow-xl"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#082D69] py-4 text-lg font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#061F4B] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span>↪</span>
-                Login
+                {loading ? "Signing In..." : "↪ Login"}
               </button>
-
             </form>
 
             {/* Create Account */}
@@ -313,7 +329,6 @@ export default function LoginPage() {
                 Create Account
               </Link>
             </p>
-
           </div>
         </div>
       </section>

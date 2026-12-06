@@ -1,7 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { apiRequest } from "@/lib/api";
+
+type ApiNotification = {
+  notificationId: number;
+  sessionId: number | null;
+  appointmentId: number | null;
+  notificationType: string;
+  message: string;
+  read: boolean;
+  readAt: string | null;
+  createdAt: string;
+};
 
 type Notification = {
   id: number;
@@ -14,80 +26,96 @@ type Notification = {
   color: string;
 };
 
-const initialNotifications: Notification[] = [
-  {
-    id: 1,
-    title: "Your Queue Is Approaching!",
-    description:
-      "Only 3 patients are ahead of you. Please be ready for your consultation with Dr. Sarah Williams.",
-    time: "5 minutes ago",
-    category: "Queue",
-    read: false,
-    icon: "🔔",
-    color: "bg-blue-100",
-  },
-  {
-    id: 2,
-    title: "Doctor Is Calling You",
-    description:
-      "Dr. Sarah Williams is ready to see you. Please proceed to Room 02.",
-    time: "20 minutes ago",
-    category: "Consultation",
-    read: false,
-    icon: "👩‍⚕️",
-    color: "bg-green-100",
-  },
-  {
-    id: 3,
-    title: "Online Consultation Waiting",
-    description:
-      "Your online consultation with Dr. Michael Fernando will be available when the doctor starts the session.",
-    time: "1 hour ago",
-    category: "Consultation",
-    read: false,
-    icon: "💻",
-    color: "bg-indigo-100",
-  },
-  {
-    id: 4,
-    title: "Appointment Confirmed",
-    description:
-      "Your appointment MC002 with Dr. Michael Fernando has been confirmed for 28 November 2026 at 10:30 AM.",
-    time: "Yesterday",
-    category: "Appointment",
-    read: true,
-    icon: "📅",
-    color: "bg-purple-100",
-  },
-  {
-    id: 5,
-    title: "Session Delayed",
-    description:
-      "Your scheduled consultation has been delayed. Please check the Live Queue Status page for updates.",
-    time: "Yesterday",
-    category: "Queue",
-    read: true,
-    icon: "⏰",
-    color: "bg-amber-100",
-  },
-  {
-    id: 6,
-    title: "Hospital Notice",
-    description:
-      "Welcome to MediChannel. Thank you for choosing Lanka Care Hospital for your healthcare needs.",
-    time: "2 days ago",
-    category: "System",
-    read: true,
-    icon: "🏥",
-    color: "bg-slate-100",
-  },
-];
+function getCategory(type: string): Notification["category"] {
+  const value = type.toUpperCase();
+
+  if (value.includes("QUEUE") || value.includes("DELAY")) return "Queue";
+  if (value.includes("CONSULT")) return "Consultation";
+  if (value.includes("APPOINT") || value.includes("BOOK") || value.includes("CANCEL")) {
+    return "Appointment";
+  }
+
+  return "System";
+}
+
+function getIcon(category: Notification["category"]) {
+  switch (category) {
+    case "Queue":
+      return { icon: "🔔", color: "bg-blue-100" };
+    case "Consultation":
+      return { icon: "👩‍⚕️", color: "bg-green-100" };
+    case "Appointment":
+      return { icon: "📅", color: "bg-purple-100" };
+    default:
+      return { icon: "🏥", color: "bg-slate-100" };
+  }
+}
+
+function formatTime(date: string) {
+  const value = new Date(date);
+
+  if (Number.isNaN(value.getTime())) return date;
+
+  return value.toLocaleString("en-LK", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function mapNotification(item: ApiNotification): Notification {
+  const category = getCategory(item.notificationType);
+  const visual = getIcon(category);
+
+  return {
+    id: item.notificationId,
+    title: item.notificationType
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+    description: item.message,
+    time: formatTime(item.createdAt),
+    category,
+    read: item.read,
+    icon: visual.icon,
+    color: visual.color,
+  };
+}
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] =
-    useState<Notification[]>(initialNotifications);
-
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [activeFilter, setActiveFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [updating, setUpdating] = useState(false);
+
+  const loadNotifications = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await apiRequest<
+        ApiNotification[] | { content: ApiNotification[] }
+      >("/api/customer/notifications?page=0&size=100");
+
+      const records = Array.isArray(response)
+        ? response
+        : response.content;
+
+      setNotifications(records.map(mapNotification));
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load notifications."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
 
   const unreadCount = notifications.filter((item) => !item.read).length;
 
@@ -95,32 +123,55 @@ export default function NotificationsPage() {
     activeFilter === "All"
       ? notifications
       : activeFilter === "Unread"
-      ? notifications.filter((item) => !item.read)
-      : notifications.filter((item) => item.category === activeFilter);
+        ? notifications.filter((item) => !item.read)
+        : notifications.filter((item) => item.category === activeFilter);
 
-  function markAsRead(id: number) {
-    setNotifications((previous) =>
-      previous.map((item) =>
-        item.id === id ? { ...item, read: true } : item
-      )
-    );
+  async function markAsRead(id: number) {
+    setUpdating(true);
+    setError("");
+
+    try {
+      await apiRequest(
+        `/api/customer/notifications/${id}/read`,
+        { method: "PATCH" }
+      );
+
+      setNotifications((previous) =>
+        previous.map((item) =>
+          item.id === id ? { ...item, read: true } : item
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to mark as read.");
+    } finally {
+      setUpdating(false);
+    }
   }
 
-  function markAllAsRead() {
-    setNotifications((previous) =>
-      previous.map((item) => ({ ...item, read: true }))
-    );
-  }
+  async function markAllAsRead() {
+    if (unreadCount === 0) return;
 
-  function deleteNotification(id: number) {
-    setNotifications((previous) =>
-      previous.filter((item) => item.id !== id)
-    );
+    setUpdating(true);
+    setError("");
+
+    try {
+      await apiRequest(
+        "/api/customer/notifications/read-all",
+        { method: "PATCH" }
+      );
+
+      setNotifications((previous) =>
+        previous.map((item) => ({ ...item, read: true }))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update notifications.");
+    } finally {
+      setUpdating(false);
+    }
   }
 
   return (
     <main className="min-h-screen bg-slate-50">
-      {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
           <Link href="/" className="flex items-center gap-2">
@@ -151,9 +202,7 @@ export default function NotificationsPage() {
               <h1 className="text-xl font-extrabold text-[#102A56]">
                 MediChannel
               </h1>
-              <p className="text-xs text-slate-500">
-                Lanka Care Hospital
-              </p>
+              <p className="text-xs text-slate-500">Lanka Care Hospital</p>
             </div>
           </Link>
 
@@ -175,7 +224,6 @@ export default function NotificationsPage() {
       </header>
 
       <div className="mx-auto max-w-5xl px-5 py-10">
-        {/* Page Heading */}
         <div className="mb-8">
           <p className="mb-2 text-sm font-bold uppercase tracking-widest text-blue-600">
             Patient Portal
@@ -198,7 +246,12 @@ export default function NotificationsPage() {
           </div>
         </div>
 
-        {/* Notification Summary */}
+        {error && (
+          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
         <div className="mb-7 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
             <p className="text-sm text-slate-500">Total Notifications</p>
@@ -222,7 +275,6 @@ export default function NotificationsPage() {
           </div>
         </div>
 
-        {/* Notifications Section */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -234,16 +286,25 @@ export default function NotificationsPage() {
               </p>
             </div>
 
-            <button
-              onClick={markAllAsRead}
-              disabled={unreadCount === 0}
-              className="w-fit rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Mark All as Read
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={loadNotifications}
+                disabled={loading}
+                className="w-fit rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Refresh
+              </button>
+
+              <button
+                onClick={markAllAsRead}
+                disabled={unreadCount === 0 || updating}
+                className="w-fit rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Mark All as Read
+              </button>
+            </div>
           </div>
 
-          {/* Filters */}
           <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-100 pb-4">
             {["All", "Unread", "Queue", "Consultation", "Appointment", "System"].map(
               (filter) => (
@@ -262,16 +323,19 @@ export default function NotificationsPage() {
             )}
           </div>
 
-          {/* Notification List */}
           <div className="space-y-4">
-            {filteredNotifications.length === 0 ? (
+            {loading ? (
+              <div className="py-12 text-center text-slate-500">
+                Loading notifications...
+              </div>
+            ) : filteredNotifications.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 py-12 text-center">
                 <div className="text-4xl">🔔</div>
                 <p className="mt-3 font-bold text-slate-600">
                   No notifications found
                 </p>
                 <p className="mt-1 text-sm text-slate-400">
-                  You are all caught up!
+                  New hospital updates will appear here.
                 </p>
               </div>
             ) : (
@@ -316,23 +380,15 @@ export default function NotificationsPage() {
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-3">
-                          {!notification.read && (
-                            <button
-                              onClick={() => markAsRead(notification.id)}
-                              className="text-xs font-bold text-blue-700 hover:underline"
-                            >
-                              Mark as Read
-                            </button>
-                          )}
-
+                        {!notification.read && (
                           <button
-                            onClick={() => deleteNotification(notification.id)}
-                            className="text-xs font-bold text-red-500 hover:underline"
+                            onClick={() => markAsRead(notification.id)}
+                            disabled={updating}
+                            className="text-xs font-bold text-blue-700 hover:underline disabled:opacity-50"
                           >
-                            Delete
+                            Mark as Read
                           </button>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>

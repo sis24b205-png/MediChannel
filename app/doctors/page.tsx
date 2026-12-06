@@ -1,29 +1,78 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { apiRequest } from "@/lib/api";
+
+type ApiDoctor = {
+  doctorId: number;
+  fullName: string;
+  specialisationId: number;
+  specialisationName: string;
+  slmcRegistrationNumber: string;
+  qualifications: string;
+  consultationFee: number;
+  bio: string;
+};
+
+type ApiSession = {
+  sessionId: number;
+  doctorId: number;
+  doctorName: string;
+  roomId: number | null;
+  sessionType: "PHYSICAL" | "ONLINE";
+  startsAt: string;
+  endsAt: string;
+  effectiveStartsAt: string;
+  effectiveEndsAt: string;
+  bookingClosesAt: string;
+  maxPatients: number;
+  availableSlots: number;
+  minutesPerPatient: number;
+  delayMinutes: number;
+  fee: number;
+  status: string;
+};
 
 type Doctor = {
   id: number;
   name: string;
   speciality: string;
   qualification: string;
-  experience: string;
   slmc: string;
   fee: number;
   image: string;
   about: string;
-  sessions: {
-    id: string;
-    date: string;
-    time: string;
-    type: "PHYSICAL" | "ONLINE";
-    room: string;
-    available: number;
-  }[];
+  sessions: ApiSession[];
 };
 
-function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
+const doctorImages: Record<string, string> = {
+  cardiology:
+    "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=700&q=85",
+  neurology:
+    "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=700&q=85",
+  paediatrics:
+    "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=700&q=85",
+  dermatology:
+    "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700&q=85",
+  orthopaedics:
+    "https://images.unsplash.com/photo-1591604021695-0c69b7c05981?w=700&q=85",
+  "general medicine":
+    "https://images.unsplash.com/photo-1622902046580-2b47f47f5471?w=700&q=85",
+};
+
+function getDoctorImage(speciality: string) {
+  return (
+    doctorImages[speciality.toLowerCase()] ||
+    "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=700&q=85"
+  );
+}
+
+function MediChannelLogo({
+  size = "h-16 w-16",
+}: {
+  size?: string;
+}) {
   return (
     <svg
       viewBox="0 0 100 100"
@@ -54,178 +103,106 @@ function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   );
 }
 
-const doctors: Doctor[] = [
-  {
-    id: 1,
-    name: "Dr. Sarah Williams",
-    speciality: "Cardiology",
-    qualification: "MBBS, MD (Cardiology)",
-    experience: "12 Years",
-    slmc: "SLMC 12345",
-    fee: 3500,
-    image:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=700&q=85",
-    about:
-      "Experienced cardiologist providing professional care for heart-related conditions and preventive heart health.",
-    sessions: [
-      {
-        id: "S101",
-        date: "2026-12-01",
-        time: "09:00 AM - 12:00 PM",
-        type: "PHYSICAL",
-        room: "Room 01",
-        available: 12,
-      },
-      {
-        id: "S102",
-        date: "2026-12-03",
-        time: "02:00 PM - 05:00 PM",
-        type: "ONLINE",
-        room: "Online",
-        available: 8,
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Dr. Michael Fernando",
-    speciality: "Neurology",
-    qualification: "MBBS, MD (Neurology)",
-    experience: "10 Years",
-    slmc: "SLMC 23456",
-    fee: 4000,
-    image:
-      "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=700&q=85",
-    about:
-      "Neurology specialist offering consultations for headaches, nerve conditions and neurological health.",
-    sessions: [
-      {
-        id: "S201",
-        date: "2026-12-02",
-        time: "10:00 AM - 01:00 PM",
-        type: "PHYSICAL",
-        room: "Room 02",
-        available: 10,
-      },
-      {
-        id: "S202",
-        date: "2026-12-05",
-        time: "03:00 PM - 06:00 PM",
-        type: "ONLINE",
-        room: "Online",
-        available: 6,
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: "Dr. Emily Perera",
-    speciality: "Paediatrics",
-    qualification: "MBBS, DCH, MD",
-    experience: "8 Years",
-    slmc: "SLMC 34567",
-    fee: 3000,
-    image:
-      "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=700&q=85",
-    about:
-      "Dedicated paediatrician providing friendly healthcare and medical guidance for children.",
-    sessions: [
-      {
-        id: "S301",
-        date: "2026-12-04",
-        time: "09:00 AM - 12:00 PM",
-        type: "PHYSICAL",
-        room: "Room 03",
-        available: 15,
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: "Dr. James Peris",
-    speciality: "Dermatology",
-    qualification: "MBBS, MD (Dermatology)",
-    experience: "9 Years",
-    slmc: "SLMC 45678",
-    fee: 3200,
-    image:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700&q=85",
-    about:
-      "Dermatologist providing consultations for skin, hair and related conditions.",
-    sessions: [
-      {
-        id: "S401",
-        date: "2026-12-06",
-        time: "01:00 PM - 04:00 PM",
-        type: "ONLINE",
-        room: "Online",
-        available: 9,
-      },
-    ],
-  },
-  {
-    id: 5,
-    name: "Dr. Olivia Silva",
-    speciality: "Orthopaedics",
-    qualification: "MBBS, MS (Orthopaedics)",
-    experience: "14 Years",
-    slmc: "SLMC 56789",
-    fee: 4500,
-    image:
-      "https://images.unsplash.com/photo-1591604021695-0c69b7c05981?w=700&q=85",
-    about:
-      "Orthopaedic specialist focusing on bone, joint and muscle health.",
-    sessions: [
-      {
-        id: "S501",
-        date: "2026-12-08",
-        time: "10:00 AM - 01:00 PM",
-        type: "PHYSICAL",
-        room: "Room 04",
-        available: 11,
-      },
-    ],
-  },
-  {
-    id: 6,
-    name: "Dr. Daniel Fernando",
-    speciality: "General Medicine",
-    qualification: "MBBS, MD",
-    experience: "11 Years",
-    slmc: "SLMC 67890",
-    fee: 2800,
-    image:
-      "https://images.unsplash.com/photo-1622902046580-2b47f47f5471?w=700&q=85",
-    about:
-      "General physician providing primary healthcare and medical consultations for adults.",
-    sessions: [
-      {
-        id: "S601",
-        date: "2026-12-10",
-        time: "08:00 AM - 11:00 AM",
-        type: "PHYSICAL",
-        room: "Room 05",
-        available: 14,
-      },
-    ],
-  },
-];
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("en-GB", {
+    timeZone: "Asia/Colombo",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
-const specialities = [
-  "All Specialisations",
-  "Cardiology",
-  "Neurology",
-  "Paediatrics",
-  "Dermatology",
-  "Orthopaedics",
-  "General Medicine",
-];
+function formatTime(value: string) {
+  return new Date(value).toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Colombo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatFee(value: number) {
+  return `Rs. ${Number(value).toLocaleString("en-LK")}`;
+}
 
 export default function FindDoctorsPage() {
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [search, setSearch] = useState("");
   const [speciality, setSpeciality] = useState("All Specialisations");
   const [consultationType, setConsultationType] = useState("ALL");
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadDoctors() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const apiDoctors = await apiRequest<ApiDoctor[]>(
+          "/api/customer/doctors"
+        );
+
+        const doctorList = await Promise.all(
+          apiDoctors.map(async (item) => {
+            const sessions = await apiRequest<ApiSession[]>(
+              `/api/customer/sessions?doctorId=${item.doctorId}`
+            );
+
+            return {
+              id: item.doctorId,
+              name: item.fullName,
+              speciality: item.specialisationName,
+              qualification: item.qualifications || "Qualification not available",
+              slmc: item.slmcRegistrationNumber || "Not available",
+              fee: Number(item.consultationFee || 0),
+              image: getDoctorImage(item.specialisationName),
+              about: item.bio || "Doctor profile information is not available.",
+              sessions: sessions || [],
+            };
+          })
+        );
+
+        if (active) {
+          console.log("API Doctors Response:", apiDoctors);
+          console.log("Doctors Count:", apiDoctors.length);
+          console.log("Mapped Doctors:", doctorList);
+          
+          setDoctors(doctorList);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load doctors. Please try again."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadDoctors();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const specialities = useMemo(() => {
+    return [
+      "All Specialisations",
+      ...Array.from(
+        new Set(doctors.map((doctor) => doctor.speciality).filter(Boolean))
+      ),
+    ];
+  }, [doctors]);
 
   const filteredDoctors = useMemo(() => {
     return doctors.filter((doctor) => {
@@ -240,16 +217,18 @@ export default function FindDoctorsPage() {
       const matchesType =
         consultationType === "ALL" ||
         doctor.sessions.some(
-          (session) => session.type === consultationType
+          (session) =>
+            session.sessionType === consultationType &&
+            session.status === "OPEN" &&
+            session.availableSlots > 0
         );
 
       return matchesSearch && matchesSpeciality && matchesType;
     });
-  }, [search, speciality, consultationType]);
+  }, [doctors, search, speciality, consultationType]);
 
   return (
     <main className="min-h-screen bg-[#F1F6FF]">
-      {/* Header */}
       <header className="sticky top-0 z-40 border-b border-blue-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-10">
           <Link href="/" className="flex items-center gap-2">
@@ -260,15 +239,11 @@ export default function FindDoctorsPage() {
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex">
-            <Link href="/" className="transition hover:text-blue-600">
-              Home
-            </Link>
+            <Link href="/">Home</Link>
             <Link href="/doctors" className="text-blue-700">
               Find Doctors
             </Link>
-            <Link href="/dashboard" className="transition hover:text-blue-600">
-              Dashboard
-            </Link>
+            <Link href="/dashboard">Dashboard</Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -280,7 +255,7 @@ export default function FindDoctorsPage() {
             </Link>
             <Link
               href="/register"
-              className="rounded-lg bg-[#082D69] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-blue-800"
+              className="rounded-lg bg-[#082D69] px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-blue-800"
             >
               Register
             </Link>
@@ -288,39 +263,30 @@ export default function FindDoctorsPage() {
         </div>
       </header>
 
-      {/* Compact Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-r from-[#061C48] via-[#063879] to-[#0877D8] px-5 py-8 text-white md:py-10">
         <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-blue-300/10 blur-3xl" />
         <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl">
-          <div className="max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-blue-100">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-           
-            </div>
+          <h1 className="text-3xl font-extrabold leading-tight md:text-4xl">
+            Find the Right Doctor,
+            <br />
+            Feel Better, <span className="text-cyan-300">Live Better.</span>
+          </h1>
 
-            <h1 className="text-3xl font-extrabold leading-tight md:text-4xl">
-              Find the Right Doctor,
-              <br />
-              Feel Better, <span className="text-cyan-300">Live Better.</span>
-            </h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 md:text-base">
+            Discover experienced doctors and book your hospital or online
+            consultation with ease.
+          </p>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 md:text-base">
-              Discover experienced doctors and book your hospital or online
-              consultation with ease.
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-5 text-xs font-semibold text-blue-100 md:text-sm">
-              <span>✓ Experienced Doctors</span>
-              <span>✓ Easy Appointments</span>
-              <span>✓ Online Consultations</span>
-            </div>
+          <div className="mt-5 flex flex-wrap gap-5 text-xs font-semibold text-blue-100 md:text-sm">
+            <span>✓ Experienced Doctors</span>
+            <span>✓ Easy Appointments</span>
+            <span>✓ Online Consultations</span>
           </div>
         </div>
       </section>
 
-      {/* Search Section */}
       <section className="relative z-10 mx-auto -mt-5 max-w-7xl px-5">
         <div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-lg shadow-blue-900/10 md:p-5">
           <div className="mb-4">
@@ -355,7 +321,7 @@ export default function FindDoctorsPage() {
               <select
                 value={speciality}
                 onChange={(e) => setSpeciality(e.target.value)}
-                className="h-11 w-full rounded-xl border border-blue-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="h-11 w-full rounded-xl border border-blue-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600"
               >
                 {specialities.map((item) => (
                   <option key={item} value={item}>
@@ -372,7 +338,7 @@ export default function FindDoctorsPage() {
               <select
                 value={consultationType}
                 onChange={(e) => setConsultationType(e.target.value)}
-                className="h-11 w-full rounded-xl border border-blue-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="h-11 w-full rounded-xl border border-blue-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600"
               >
                 <option value="ALL">All Types</option>
                 <option value="PHYSICAL">Physical Consultation</option>
@@ -383,7 +349,6 @@ export default function FindDoctorsPage() {
         </div>
       </section>
 
-      {/* Doctors List */}
       <section className="mx-auto max-w-7xl px-5 py-10">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -395,19 +360,44 @@ export default function FindDoctorsPage() {
             </p>
           </div>
 
-          <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-bold text-blue-800">
-            {filteredDoctors.length} Doctors Found
-          </span>
+          {!loading && !error && (
+            <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-bold text-blue-800">
+              {filteredDoctors.length} Doctors Found
+            </span>
+          )}
         </div>
 
-        {filteredDoctors.length === 0 ? (
+        {loading ? (
+          <div className="rounded-2xl bg-white px-5 py-16 text-center">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-700" />
+            <p className="mt-4 font-semibold text-[#102A56]">
+              Loading doctors and sessions...
+            </p>
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-200 bg-white px-5 py-12 text-center">
+            <h3 className="text-xl font-bold text-red-700">
+              Unable to Load Doctors
+            </h3>
+            <p className="mt-3 text-sm text-slate-600">{error}</p>
+            <p className="mt-2 text-xs text-slate-500">
+              Please make sure you are logged in and the backend is running.
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-5 rounded-lg bg-[#082D69] px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : filteredDoctors.length === 0 ? (
           <div className="rounded-2xl border border-blue-100 bg-white px-5 py-16 text-center">
             <div className="text-5xl">🔍</div>
             <h3 className="mt-4 text-xl font-bold text-[#102A56]">
               No Doctors Found
             </h3>
             <p className="mt-2 text-sm text-slate-500">
-              Try another doctor name or specialisation.
+              No doctors match your search or filter.
             </p>
             <button
               onClick={() => {
@@ -415,98 +405,110 @@ export default function FindDoctorsPage() {
                 setSpeciality("All Specialisations");
                 setConsultationType("ALL");
               }}
-              className="mt-5 rounded-lg bg-[#082D69] px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+              className="mt-5 rounded-lg bg-[#082D69] px-5 py-2.5 text-sm font-bold text-white"
             >
               Clear Filters
             </button>
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredDoctors.map((doctor) => (
-              <article
-                key={doctor.id}
-                className="group overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-              >
-                <div className="relative h-52 overflow-hidden bg-blue-50">
-                  <img
-                    src={doctor.image}
-                    alt={doctor.name}
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-blue-800 shadow">
-                    {doctor.speciality}
-                  </span>
-                </div>
+            {filteredDoctors.map((doctor) => {
+              const openSessions = doctor.sessions.filter(
+                (session) =>
+                  session.status === "OPEN" &&
+                  session.availableSlots > 0 &&
+                  new Date(session.bookingClosesAt).getTime() > Date.now()
+              );
 
-                <div className="p-5">
-                  <h3 className="text-lg font-extrabold text-[#102A56]">
-                    {doctor.name}
-                  </h3>
-                  <p className="mt-1 text-sm font-medium text-blue-700">
-                    {doctor.qualification}
-                  </p>
-
-                  <div className="mt-4 space-y-2 text-sm text-slate-600">
-                    <div className="flex justify-between gap-2">
-                      <span>Experience</span>
-                      <span className="font-bold text-[#102A56]">
-                        {doctor.experience}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span>Registration</span>
-                      <span className="font-semibold text-[#102A56]">
-                        {doctor.slmc}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span>Consultation Fee</span>
-                      <span className="font-extrabold text-blue-700">
-                        Rs. {doctor.fee.toLocaleString("en-LK")}
-                      </span>
-                    </div>
+              return (
+                <article
+                  key={doctor.id}
+                  className="group overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="relative h-52 overflow-hidden bg-blue-50">
+                    <img
+                      src={doctor.image}
+                      alt={doctor.name}
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-blue-800 shadow">
+                      {doctor.speciality}
+                    </span>
                   </div>
 
-                  <div className="mt-4 rounded-xl bg-blue-50 p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#102A56]">
-                        Available Sessions
-                      </span>
-                      <span className="text-xs font-bold text-emerald-700">
-                        {doctor.sessions.length} Sessions
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {doctor.sessions.reduce(
-                        (total, session) => total + session.available,
-                        0
-                      )}{" "}
-                      appointment slots available
+                  <div className="p-5">
+                    <h3 className="text-lg font-extrabold text-[#102A56]">
+                      {doctor.name}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-blue-700">
+                      {doctor.qualification}
                     </p>
-                  </div>
 
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <button
-                      onClick={() => setSelectedDoctor(doctor)}
-                      className="rounded-xl border border-blue-200 py-3 text-sm font-bold text-[#102A56] transition hover:bg-blue-50"
-                    >
-                      View Details
-                    </button>
-                    <Link
-                      href={`/book-appointment?sessionId=${doctor.sessions[0].id}`}
-                      className="rounded-xl bg-[#082D69] py-3 text-center text-sm font-bold text-white transition hover:bg-blue-800"
-                    >
-                      Book Now
-                    </Link>
+                    <div className="mt-4 space-y-2 text-sm text-slate-600">
+                      <div className="flex justify-between gap-2">
+                        <span>Registration</span>
+                        <span className="text-right font-semibold text-[#102A56]">
+                          {doctor.slmc}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span>Consultation Fee</span>
+                        <span className="font-extrabold text-blue-700">
+                          {formatFee(doctor.fee)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 rounded-xl bg-blue-50 p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#102A56]">
+                          Available Sessions
+                        </span>
+                        <span className="text-xs font-bold text-emerald-700">
+                          {openSessions.length} Sessions
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {openSessions.reduce(
+                          (total, session) =>
+                            total + session.availableSlots,
+                          0
+                        )}{" "}
+                        appointment slots available
+                      </p>
+                    </div>
+
+                    <div className="mt-5 grid grid-cols-2 gap-3">
+                      <button
+                        onClick={() => setSelectedDoctor(doctor)}
+                        className="rounded-xl border border-blue-200 py-3 text-sm font-bold text-[#102A56] transition hover:bg-blue-50"
+                      >
+                        View Details
+                      </button>
+                      {openSessions.length > 0 ? (
+                        <Link
+                          href={`/book-appointment?sessionId=${openSessions[0].sessionId}`}
+                          className="rounded-xl bg-[#082D69] py-3 text-center text-sm font-bold text-white transition hover:bg-blue-800"
+                        >
+                          Book Now
+                        </Link>
+                      ) : (
+                        <button
+                          disabled
+                          className="cursor-not-allowed rounded-xl bg-slate-300 py-3 text-sm font-bold text-slate-600"
+                        >
+                          No Sessions
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* Doctor Details Modal */}
       {selectedDoctor && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#061C48]/70 p-4 backdrop-blur-sm"
@@ -520,7 +522,7 @@ export default function FindDoctorsPage() {
               <h2 className="text-lg font-extrabold">Doctor Details</h2>
               <button
                 onClick={() => setSelectedDoctor(null)}
-                className="text-2xl leading-none hover:text-cyan-200"
+                className="text-2xl leading-none"
                 aria-label="Close"
               >
                 ×
@@ -551,19 +553,11 @@ export default function FindDoctorsPage() {
                 {selectedDoctor.about}
               </p>
 
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-blue-50 p-3">
-                  <p className="text-xs text-slate-500">Experience</p>
-                  <p className="mt-1 font-bold text-[#102A56]">
-                    {selectedDoctor.experience}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-blue-50 p-3">
-                  <p className="text-xs text-slate-500">Consultation Fee</p>
-                  <p className="mt-1 font-bold text-blue-700">
-                    Rs. {selectedDoctor.fee.toLocaleString("en-LK")}
-                  </p>
-                </div>
+              <div className="mt-5 rounded-xl bg-blue-50 p-3">
+                <p className="text-xs text-slate-500">Consultation Fee</p>
+                <p className="mt-1 font-bold text-blue-700">
+                  {formatFee(selectedDoctor.fee)}
+                </p>
               </div>
 
               <h4 className="mt-6 font-extrabold text-[#102A56]">
@@ -571,46 +565,69 @@ export default function FindDoctorsPage() {
               </h4>
 
               <div className="mt-3 space-y-3">
-                {selectedDoctor.sessions.map((session) => (
-                  <div
-                    key={session.id}
-                    className="rounded-xl border border-blue-100 p-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#102A56]">
-                        {new Date(
-                          `${session.date}T00:00:00`
-                        ).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">
-                        {session.type}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-slate-600">
-                      {session.time}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {session.room} · {session.available} slots available
-                    </p>
-                    <Link
-                      href={`/book-appointment?sessionId=${session.id}`}
-                      className="mt-3 block rounded-lg bg-[#082D69] py-2.5 text-center text-sm font-bold text-white hover:bg-blue-800"
-                    >
-                      Book This Session
-                    </Link>
-                  </div>
-                ))}
+                {selectedDoctor.sessions.length === 0 ? (
+                  <p className="text-sm text-slate-500">
+                    No sessions are currently listed.
+                  </p>
+                ) : (
+                  selectedDoctor.sessions.map((session) => {
+                    const canBook =
+                      session.status === "OPEN" &&
+                      session.availableSlots > 0 &&
+                      new Date(session.bookingClosesAt).getTime() > Date.now();
+
+                    return (
+                      <div
+                        key={session.sessionId}
+                        className="rounded-xl border border-blue-100 p-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-[#102A56]">
+                            {formatDate(session.startsAt)}
+                          </span>
+                          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">
+                            {session.sessionType}
+                          </span>
+                        </div>
+
+                        <p className="mt-2 text-sm text-slate-600">
+                          {formatTime(session.startsAt)} –{" "}
+                          {formatTime(session.endsAt)}
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-500">
+                          {session.roomId
+                            ? `Room ID: ${session.roomId}`
+                            : "Online consultation"}{" "}
+                          · {session.availableSlots} slots available
+                        </p>
+
+                        <p className="mt-1 text-sm font-bold text-blue-700">
+                          {formatFee(session.fee)}
+                        </p>
+
+                        {canBook ? (
+                          <Link
+                            href={`/book-appointment?sessionId=${session.sessionId}`}
+                            className="mt-3 block rounded-lg bg-[#082D69] py-2.5 text-center text-sm font-bold text-white hover:bg-blue-800"
+                          >
+                            Book This Session
+                          </Link>
+                        ) : (
+                          <p className="mt-3 text-xs font-semibold text-red-600">
+                            This session is not currently available for booking.
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Footer */}
       <footer className="bg-[#061C48] px-5 py-8 text-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 md:flex-row">
           <Link href="/" className="flex items-center gap-2">
