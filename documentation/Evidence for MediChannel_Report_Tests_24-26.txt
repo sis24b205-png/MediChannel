@@ -1,0 +1,1 @@
+The populated report tests (24–26) ran successfully in medichannel_verify_db as postgres. All checks passed, and the test data was rolled back. I’ve attached the screenshot as evidence.
