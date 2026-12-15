@@ -35,6 +35,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Set;
+import java.util.List;
+import com.medichannel.backend.dto.CustomerSpecialisationResponse;
 
 import com.medichannel.backend.dto.UpdateUserStatusRequest;
 
@@ -52,6 +54,7 @@ public class AdminService {
     private final EncryptionService encryptionService;
     private final LookupHashService lookupHashService;
     private final AuditLogService auditLogService;
+    private final DirectoryCacheService directoryCache;
 
     public AdminService(
             UserRepository userRepository,
@@ -60,7 +63,8 @@ public class AdminService {
             PasswordEncoder passwordEncoder,
             EncryptionService encryptionService,
             LookupHashService lookupHashService,
-            AuditLogService auditLogService) {
+            AuditLogService auditLogService,
+            DirectoryCacheService directoryCache) {
 
         this.userRepository = userRepository;
         this.doctorRepository = doctorRepository;
@@ -69,6 +73,7 @@ public class AdminService {
         this.encryptionService = encryptionService;
         this.lookupHashService = lookupHashService;
         this.auditLogService = auditLogService;
+        this.directoryCache = directoryCache;
     }
         private User createStaffUser(
             String email,
@@ -526,5 +531,14 @@ public AdminUserResponse updateUserStatus(
                 savedUser.getUserId(),
                 "SUCCESS",
                 ipAddress);
+    }
+
+    @Transactional
+    public List<CustomerSpecialisationResponse>
+            getActiveSpecialisations(Long adminUserId) {
+
+        validateAdmin(adminUserId);
+
+        return directoryCache.getSpecialisations();
     }
 }
