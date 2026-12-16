@@ -36,7 +36,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-            "https://medichannel-frontend.netlify.app"
+            "https://medichannel-frontend.netlify.app",
+            "https://medichannel-sis.netlify.app"
         ));
 
         configuration.setAllowedMethods(List.of(
