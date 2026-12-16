@@ -1,0 +1,2 @@
+export const date = (v: string) => new Date(v).toLocaleString("en-GB", { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" });
+export const message = (e: unknown) => e instanceof Error ? e.message : "Request failed";

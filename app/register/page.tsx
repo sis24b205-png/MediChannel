@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import { apiRequest, ApiError } from "@/lib/api-client";
@@ -246,7 +247,7 @@ export default function Register() {
           <div className="relative z-10 my-10">
 
             <div className="overflow-hidden rounded-[2rem] border-4 border-white/10 shadow-2xl">
-              <img
+              <Image width={1100} height={825}
                 src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1100&q=90"
                 alt="Doctor at MediChannel"
                 className="h-[280px] w-full object-cover object-center xl:h-[330px]"

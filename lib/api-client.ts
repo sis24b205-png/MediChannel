@@ -98,12 +98,26 @@ export async function apiRequest<T>(
   return result as T;
 }
 
-export function protectedRequest<T>(
+export async function protectedRequest<T>(
   path: string,
   options: ApiOptions = {}
 ): Promise<T> {
-  return apiRequest<T>(
-    `/api/gateway/${path}`,
-    options
-  );
+  try {
+    return await apiRequest<T>(
+      `/api/gateway/${path}`,
+      options
+    );
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.status === 401 &&
+      !options.signal?.aborted
+    ) {
+      if (window.location.pathname !== "/login") {
+        window.location.replace("/login?reason=session-expired");
+      }
+    }
+
+    throw error;
+  }
 }

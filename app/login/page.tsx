@@ -1,6 +1,7 @@
 "use client";
+import Image from "next/image";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest, ApiError } from "@/lib/api-client";
@@ -41,10 +42,31 @@ function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   );
 }
 
+function subscribeToLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
 
+  return () => {
+    window.removeEventListener("popstate", callback);
+  };
+}
+
+function getSessionExpired() {
+  return new URLSearchParams(window.location.search)
+    .get("reason") === "session-expired";
+}
+
+function getServerSessionExpired() {
+  return false;
+}
 
 export default function LoginPage() {
   const router = useRouter();
+
+  const sessionExpired = useSyncExternalStore(
+    subscribeToLocation,
+    getSessionExpired,
+    getServerSessionExpired
+  );
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -195,7 +217,7 @@ export default function LoginPage() {
           {/* Doctor Image */}
           <div className="pointer-events-none absolute bottom-0 right-0 h-[48%] w-[75%] overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-[#0877D8]/30 to-transparent" />
-            <img
+            <Image width={900} height={675}
               src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=900&auto=format&fit=crop"
               alt="Doctor"
               className="h-full w-full object-cover object-top opacity-95"
@@ -235,6 +257,17 @@ export default function LoginPage() {
               </p>
             </div>
 
+            {sessionExpired && (
+              <div
+                role="alert"
+                className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+              >
+                <p className="font-bold">Session Expired</p>
+                <p className="mt-1">
+                  Your session has expired. Please log in again to continue.
+                </p>
+              </div>
+            )}
             {/* Login Form */}
             <form onSubmit={handleLogin} className="space-y-5">
 

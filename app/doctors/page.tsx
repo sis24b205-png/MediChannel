@@ -1,7 +1,44 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ApiError, protectedRequest } from "@/lib/api-client";
+
+interface BackendDoctor {
+  doctorId: number;
+  fullName: string;
+  specialisationId: number;
+  specialisationName: string;
+  slmcRegistrationNumber: string;
+  qualifications: string | null;
+  consultationFee: number;
+  bio: string | null;
+}
+
+interface BackendSpecialisation {
+  specialisationId: number;
+  name: string;
+  description: string | null;
+}
+
+interface BackendSession {
+  sessionId: number;
+  doctorId: number;
+  doctorName: string;
+  roomId: number | null;
+  sessionType: "PHYSICAL" | "ONLINE";
+  startsAt: string;
+  endsAt: string;
+  effectiveStartsAt: string;
+  effectiveEndsAt: string;
+  bookingClosesAt: string;
+  maxPatients: number;
+  availableSlots: number;
+  minutesPerPatient: number;
+  delayMinutes: number;
+  fee: number;
+  status: string;
+}
 
 type Doctor = {
   id: number;
@@ -54,178 +91,148 @@ function MediChannelLogo({ size = "h-16 w-16" }: { size?: string }) {
   );
 }
 
-const doctors: Doctor[] = [
-  {
-    id: 1,
-    name: "Dr. Sarah Williams",
-    speciality: "Cardiology",
-    qualification: "MBBS, MD (Cardiology)",
-    experience: "12 Years",
-    slmc: "SLMC 12345",
-    fee: 3500,
-    image:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=700&q=85",
-    about:
-      "Experienced cardiologist providing professional care for heart-related conditions and preventive heart health.",
-    sessions: [
-      {
-        id: "S101",
-        date: "2026-12-01",
-        time: "09:00 AM - 12:00 PM",
-        type: "PHYSICAL",
-        room: "Room 01",
-        available: 12,
-      },
-      {
-        id: "S102",
-        date: "2026-12-03",
-        time: "02:00 PM - 05:00 PM",
-        type: "ONLINE",
-        room: "Online",
-        available: 8,
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Dr. Michael Fernando",
-    speciality: "Neurology",
-    qualification: "MBBS, MD (Neurology)",
-    experience: "10 Years",
-    slmc: "SLMC 23456",
-    fee: 4000,
-    image:
-      "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=700&q=85",
-    about:
-      "Neurology specialist offering consultations for headaches, nerve conditions and neurological health.",
-    sessions: [
-      {
-        id: "S201",
-        date: "2026-12-02",
-        time: "10:00 AM - 01:00 PM",
-        type: "PHYSICAL",
-        room: "Room 02",
-        available: 10,
-      },
-      {
-        id: "S202",
-        date: "2026-12-05",
-        time: "03:00 PM - 06:00 PM",
-        type: "ONLINE",
-        room: "Online",
-        available: 6,
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: "Dr. Emily Perera",
-    speciality: "Paediatrics",
-    qualification: "MBBS, DCH, MD",
-    experience: "8 Years",
-    slmc: "SLMC 34567",
-    fee: 3000,
-    image:
-      "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=700&q=85",
-    about:
-      "Dedicated paediatrician providing friendly healthcare and medical guidance for children.",
-    sessions: [
-      {
-        id: "S301",
-        date: "2026-12-04",
-        time: "09:00 AM - 12:00 PM",
-        type: "PHYSICAL",
-        room: "Room 03",
-        available: 15,
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: "Dr. James Peris",
-    speciality: "Dermatology",
-    qualification: "MBBS, MD (Dermatology)",
-    experience: "9 Years",
-    slmc: "SLMC 45678",
-    fee: 3200,
-    image:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700&q=85",
-    about:
-      "Dermatologist providing consultations for skin, hair and related conditions.",
-    sessions: [
-      {
-        id: "S401",
-        date: "2026-12-06",
-        time: "01:00 PM - 04:00 PM",
-        type: "ONLINE",
-        room: "Online",
-        available: 9,
-      },
-    ],
-  },
-  {
-    id: 5,
-    name: "Dr. Olivia Silva",
-    speciality: "Orthopaedics",
-    qualification: "MBBS, MS (Orthopaedics)",
-    experience: "14 Years",
-    slmc: "SLMC 56789",
-    fee: 4500,
-    image:
-      "https://images.unsplash.com/photo-1591604021695-0c69b7c05981?w=700&q=85",
-    about:
-      "Orthopaedic specialist focusing on bone, joint and muscle health.",
-    sessions: [
-      {
-        id: "S501",
-        date: "2026-12-08",
-        time: "10:00 AM - 01:00 PM",
-        type: "PHYSICAL",
-        room: "Room 04",
-        available: 11,
-      },
-    ],
-  },
-  {
-    id: 6,
-    name: "Dr. Daniel Fernando",
-    speciality: "General Medicine",
-    qualification: "MBBS, MD",
-    experience: "11 Years",
-    slmc: "SLMC 67890",
-    fee: 2800,
-    image:
-      "https://images.unsplash.com/photo-1622902046580-2b47f47f5471?w=700&q=85",
-    about:
-      "General physician providing primary healthcare and medical consultations for adults.",
-    sessions: [
-      {
-        id: "S601",
-        date: "2026-12-10",
-        time: "08:00 AM - 11:00 AM",
-        type: "PHYSICAL",
-        room: "Room 05",
-        available: 14,
-      },
-    ],
-  },
-];
-
-const specialities = [
-  "All Specialisations",
-  "Cardiology",
-  "Neurology",
-  "Paediatrics",
-  "Dermatology",
-  "Orthopaedics",
-  "General Medicine",
-];
-
 export default function FindDoctorsPage() {
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [specialities, setSpecialities] = useState<string[]>([
+    "All Specialisations",
+  ]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [loginRequired, setLoginRequired] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [search, setSearch] = useState("");
   const [speciality, setSpeciality] = useState("All Specialisations");
   const [consultationType, setConsultationType] = useState("ALL");
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
+
+    useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadDoctors() {
+      try {
+        setLoading(true);
+        setError("");
+        setLoginRequired(false);
+
+        const [doctorData, specialisationData, sessionData] =
+          await Promise.all([
+            protectedRequest<BackendDoctor[]>(
+              "customer/doctors",
+              { signal: controller.signal }
+            ),
+            protectedRequest<BackendSpecialisation[]>(
+              "customer/specialisations",
+              { signal: controller.signal }
+            ),
+            protectedRequest<BackendSession[]>(
+              "customer/sessions",
+              { signal: controller.signal }
+            ),
+          ]);
+
+        if (controller.signal.aborted) return;
+
+        const now = Date.now();
+
+        const mappedDoctors: Doctor[] = doctorData.map(
+          (doctor) => ({
+            id: doctor.doctorId,
+            name: doctor.fullName,
+            speciality: doctor.specialisationName,
+            qualification:
+              doctor.qualifications || "Not available",
+            experience: "Not available",
+            slmc: doctor.slmcRegistrationNumber,
+            fee: doctor.consultationFee,
+            image: "",
+            about: doctor.bio || "No description available.",
+
+            sessions: sessionData
+              .filter(
+                (session) =>
+                  session.doctorId === doctor.doctorId &&
+                  session.status === "OPEN" &&
+                  session.availableSlots > 0 &&
+                  new Date(session.bookingClosesAt).getTime() > now
+              )
+              .sort(
+                (a, b) =>
+                  new Date(a.effectiveStartsAt).getTime() -
+                  new Date(b.effectiveStartsAt).getTime()
+              )
+              .map((session) => ({
+                id: String(session.sessionId),
+
+                date: new Date(
+                  session.effectiveStartsAt
+                ).toLocaleDateString("en-CA", {
+                  timeZone: "Asia/Colombo",
+                }),
+
+                time:
+                  new Date(
+                    session.effectiveStartsAt
+                  ).toLocaleTimeString("en-LK", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                    timeZone: "Asia/Colombo",
+                  }) +
+                  " - " +
+                  new Date(
+                    session.effectiveEndsAt
+                  ).toLocaleTimeString("en-LK", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                    timeZone: "Asia/Colombo",
+                  }),
+
+                type: session.sessionType,
+
+                room:
+                  session.sessionType === "ONLINE"
+                    ? "Online"
+                    : session.roomId !== null
+                    ? `Room ID: ${session.roomId}`
+                    : "Room not assigned",
+
+                available: session.availableSlots,
+              })),
+          })
+        );
+
+        setDoctors(mappedDoctors);
+        setIsAuthenticated(true);
+
+        setSpecialities([
+          "All Specialisations",
+          ...specialisationData.map((item) => item.name),
+        ]);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        if (err instanceof ApiError && err.status === 401) {
+          setIsAuthenticated(false);
+          setLoginRequired(true);
+        } else {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load doctors."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadDoctors();
+
+    return () => controller.abort();
+  }, []);
 
   const filteredDoctors = useMemo(() => {
     return doctors.filter((doctor) => {
@@ -245,7 +252,7 @@ export default function FindDoctorsPage() {
 
       return matchesSearch && matchesSpeciality && matchesType;
     });
-  }, [search, speciality, consultationType]);
+  }, [doctors, search, speciality, consultationType]);
 
   return (
     <main className="min-h-screen bg-[#F1F6FF]">
@@ -272,19 +279,31 @@ export default function FindDoctorsPage() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="hidden rounded-lg px-4 py-2 text-sm font-bold text-[#102A56] hover:bg-blue-50 sm:block"
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-lg bg-[#082D69] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-blue-800"
-            >
-              Register
-            </Link>
-          </div>
+  {loading ? null : isAuthenticated ? (
+    <Link
+      href="/dashboard"
+      className="rounded-lg bg-[#082D69] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-blue-800"
+    >
+      My Dashboard
+    </Link>
+  ) : loginRequired ? (
+    <>
+      <Link
+        href="/login"
+        className="hidden rounded-lg px-4 py-2 text-sm font-bold text-[#102A56] hover:bg-blue-50 sm:block"
+      >
+        Login
+      </Link>
+
+      <Link
+        href="/register"
+        className="rounded-lg bg-[#082D69] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-blue-800"
+      >
+        Register
+      </Link>
+    </>
+  ) : null}
+</div>
         </div>
       </header>
 
@@ -396,11 +415,70 @@ export default function FindDoctorsPage() {
           </div>
 
           <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-bold text-blue-800">
-            {filteredDoctors.length} Doctors Found
+            {loading
+              ? "Loading..."
+              : loginRequired || error
+              ? "— Doctors Found"
+              : `${filteredDoctors.length} ${
+                filteredDoctors.length === 1 ? "Doctor" : "Doctors"
+              } Found`}
           </span>
         </div>
 
-        {filteredDoctors.length === 0 ? (
+        {loading ? (
+  <div
+    role="status"
+    className="rounded-2xl border border-blue-100 bg-white px-5 py-16 text-center"
+  >
+    <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+
+    <h3 className="mt-4 text-xl font-bold text-[#102A56]">
+      Loading Doctors...
+    </h3>
+
+    <p className="mt-2 text-sm text-slate-500">
+      Please wait while we load available doctors.
+    </p>
+  </div>
+) : loginRequired ? (
+  <div className="rounded-2xl border border-blue-100 bg-white px-5 py-16 text-center">
+    <h3 className="text-xl font-bold text-[#102A56]">
+      Login Required
+    </h3>
+
+    <p className="mt-2 text-sm text-slate-500">
+      Please login to view doctors and available sessions.
+    </p>
+
+    <Link
+      href="/login"
+      className="mt-5 inline-block rounded-lg bg-[#082D69] px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+    >
+      Login Now
+    </Link>
+  </div>
+) : error ? (
+  <div
+    role="alert"
+    className="rounded-2xl border border-red-200 bg-red-50 px-5 py-16 text-center"
+  >
+    <h3 className="text-xl font-bold text-red-700">
+      Unable to Load Doctors
+    </h3>
+
+    <p className="mt-2 text-sm text-red-600">
+      {error}
+    </p>
+
+    <button
+      type="button"
+      onClick={() => window.location.reload()}
+      className="mt-5 rounded-lg bg-[#082D69] px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+    >
+      Try Again
+    </button>
+  </div>
+) : filteredDoctors.length === 0 ? (
           <div className="rounded-2xl border border-blue-100 bg-white px-5 py-16 text-center">
             <div className="text-5xl">🔍</div>
             <h3 className="mt-4 text-xl font-bold text-[#102A56]">
@@ -428,11 +506,19 @@ export default function FindDoctorsPage() {
                 className="group overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div className="relative h-52 overflow-hidden bg-blue-50">
-                  <img
-                    src={doctor.image}
-                    alt={doctor.name}
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                  />
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 to-blue-200">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      className="h-24 w-24 text-blue-400"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 22v-2a8 8 0 0 1 16 0v2" />
+                    </svg>
+                  </div>
                   <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-blue-800 shadow">
                     {doctor.speciality}
                   </span>
@@ -492,12 +578,32 @@ export default function FindDoctorsPage() {
                     >
                       View Details
                     </button>
-                    <Link
-                      href={`/book-appointment?sessionId=${doctor.sessions[0].id}`}
-                      className="rounded-xl bg-[#082D69] py-3 text-center text-sm font-bold text-white transition hover:bg-blue-800"
-                    >
-                      Book Now
-                    </Link>
+                    {doctor.sessions.some(
+  (session) =>
+    consultationType === "ALL" ||
+    session.type === consultationType
+) ? (
+  <Link
+    href={`/book-appointment?sessionId=${
+      doctor.sessions.find(
+        (session) =>
+          consultationType === "ALL" ||
+          session.type === consultationType
+      )?.id
+    }`}
+    className="rounded-xl bg-[#082D69] py-3 text-center text-sm font-bold text-white transition hover:bg-blue-800"
+  >
+    Book Now
+  </Link>
+) : (
+  <button
+    type="button"
+    disabled
+    className="cursor-not-allowed rounded-xl bg-slate-200 py-3 text-center text-sm font-bold text-slate-500"
+  >
+    Unavailable
+  </button>
+)}
                   </div>
                 </div>
               </article>
@@ -529,11 +635,19 @@ export default function FindDoctorsPage() {
 
             <div className="p-6">
               <div className="flex items-center gap-4">
-                <img
-                  src={selectedDoctor.image}
-                  alt={selectedDoctor.name}
-                  className="h-24 w-24 rounded-xl object-cover object-top"
-                />
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-blue-100">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="h-14 w-14 text-blue-400"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 22v-2a8 8 0 0 1 16 0v2" />
+                </svg>
+              </div>
                 <div>
                   <h3 className="text-xl font-extrabold text-[#102A56]">
                     {selectedDoctor.name}
@@ -571,6 +685,11 @@ export default function FindDoctorsPage() {
               </h4>
 
               <div className="mt-3 space-y-3">
+                {selectedDoctor.sessions.length === 0 && (
+                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-center text-sm text-slate-600">
+                    No available sessions at the moment.
+                  </div>
+                )}
                 {selectedDoctor.sessions.map((session) => (
                   <div
                     key={session.id}
