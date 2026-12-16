@@ -25,7 +25,6 @@ public class CustomerAppointmentService {
         List.of("BOOKED", "ARRIVED", "IN_CONSULTATION");
 
     private final AppointmentRepository appointments;
-    private final ConsultationRepository consultations;
     private final SessionRepository sessions;
     private final PatientRepository patients;
     private final UserRepository users;
@@ -46,11 +45,9 @@ public class CustomerAppointmentService {
             SpecialisationRepository specialisations,
             EncryptionService encryption,
             AuditLogService audit,
-            RealtimeNotificationService realtime,
-            ConsultationRepository consultations) {
+            RealtimeNotificationService realtime) {
 
         this.appointments = appointments;
-        this.consultations = consultations;
         this.sessions = sessions;
         this.patients = patients;
         this.users = users;
@@ -443,13 +440,7 @@ public class CustomerAppointmentService {
             estimatedTime(appointment, session),
             local(session.getStartsAt()),
             local(appointment.getCancelledAt()),
-            canCancel(appointment, session),
-            "ONLINE".equals(session.getSessionType())
-                ? consultations.findByAppointmentId(
-                    appointment.getAppointmentId())
-                    .map(Consultation::getConsultationId)
-                    .orElse(null)
-                : null
+            canCancel(appointment, session)
         );
     }
 

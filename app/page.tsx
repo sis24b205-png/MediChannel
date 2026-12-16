@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 const specialities = [
@@ -167,7 +166,7 @@ export default function Home() {
             <div className="absolute -bottom-8 -right-8 h-48 w-48 rounded-full bg-cyan-300/20 blur-3xl" />
 
             <div className="relative overflow-hidden rounded-[2rem] border-8 border-white/10 shadow-2xl">
-              <Image width={1100} height={825}
+              <img
                 src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1100&q=90"
                 alt="Doctor"
                 className="h-[420px] w-full object-cover"

@@ -1,2 +1,0 @@
-export function errorText(e:unknown){return e instanceof Error ? e.message : "Request failed";}
-export function validPassword(p:string){return p.length>=12 && new TextEncoder().encode(p).length<=72 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9\s]/.test(p);}

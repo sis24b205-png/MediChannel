@@ -20,8 +20,7 @@ public record CustomerAppointmentResponse(
     OffsetDateTime estimatedTime,
     OffsetDateTime sessionStartsAt,
     OffsetDateTime cancelledAt,
-    boolean canCancel,
-    Long consultationId
+    boolean canCancel
 ) {
     @Override
     public String toString() {
