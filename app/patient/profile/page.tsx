@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { apiRequest } from "@/lib/api";
+
 type UserProfile = {
   name?: string;
   fullName?: string;
@@ -19,30 +21,7 @@ export default function ProfilePage() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const token =
-          localStorage.getItem("accessToken") ||
-          localStorage.getItem("token");
-
-        if (!token) {
-          setError("Please login to view your profile.");
-          return;
-        }
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Unable to load profile.");
-        }
-
-        const data = await response.json();
+        const data = await apiRequest<UserProfile>("/api/auth/me");
         setProfile(data);
       } catch {
         setError("Could not load your profile. Please try again.");
@@ -67,7 +46,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-[#102A56] font-semibold">
+        <p className="font-semibold text-[#102A56]">
           Loading profile...
         </p>
       </div>
@@ -77,7 +56,7 @@ export default function ProfilePage() {
   if (error) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-5">
-        <p className="text-red-600 mb-4">{error}</p>
+        <p className="mb-4 text-red-600">{error}</p>
         <Link
           href="/login"
           className="rounded-xl bg-[#102A56] px-6 py-3 text-white"
@@ -95,7 +74,7 @@ export default function ProfilePage() {
         {/* Header */}
         <div className="mb-8">
           <Link
-            href="/dashboard"
+            href="/patient/dashboard"
             className="text-sm font-medium text-[#526783] hover:text-[#102A56]"
           >
             ← Back to Dashboard
@@ -113,7 +92,6 @@ export default function ProfilePage() {
         {/* Profile Card */}
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
 
-          {/* Navy Banner */}
           <div className="h-36 bg-gradient-to-r from-[#102A56] to-[#28518A]" />
 
           <div className="px-6 pb-8 md:px-10">
@@ -140,14 +118,13 @@ export default function ProfilePage() {
               </span>
             </div>
 
-            {/* Information */}
+            {/* Personal Information */}
             <div className="mt-10">
               <h3 className="text-lg font-bold text-[#102A56]">
                 Personal Information
               </h3>
 
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
-
                 <div className="rounded-2xl bg-slate-50 p-5">
                   <p className="text-sm text-slate-500">Full Name</p>
                   <p className="mt-2 font-semibold text-[#102A56]">
@@ -175,11 +152,10 @@ export default function ProfilePage() {
                     {profile?.role || "CUSTOMER"}
                   </p>
                 </div>
-
               </div>
             </div>
 
-            {/* Account Section */}
+            {/* Account Information */}
             <div className="mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-5">
               <h3 className="font-bold text-[#102A56]">
                 Account Information
@@ -193,7 +169,7 @@ export default function ProfilePage() {
             {/* Actions */}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/appointments"
+                href="/patient/appointments"
                 className="rounded-xl bg-[#102A56] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1C4075]"
               >
                 My Appointments

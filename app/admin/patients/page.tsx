@@ -20,6 +20,51 @@ type PatientPage = {
   number: number;
 };
 
+function MediChannelLogo() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+        <svg viewBox="0 0 100 100" className="h-10 w-10">
+          <path
+            d="M50 87 L13 52 C-4 33 13 7 35 14 C43 16 48 23 50 28 C55 17 67 10 80 16 C100 25 98 44 83 59 Z"
+            fill="#102A56"
+          />
+          <path
+            d="M40 33H60M50 23V43"
+            stroke="white"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M12 49H34L43 34L53 65L64 43L71 50H91"
+            stroke="#60C7F2"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <path
+            d="M20 75C30 83 41 90 50 96C61 87 73 78 82 68"
+            stroke="#2563EB"
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <h1 className="text-xl font-extrabold tracking-tight text-white">
+          Medi<span className="text-[#60C7F2]">Channel</span>
+        </h1>
+        <p className="text-[9px] font-semibold tracking-[2px] text-blue-200">
+          LANKA CARE HOSPITAL
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPatientsPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,29 +107,17 @@ export default function AdminPatientsPage() {
 
   return (
     <div className="min-h-screen bg-[#F3F6FC] text-slate-800">
-
       <div className="flex min-h-screen">
 
         {/* SIDEBAR */}
         <aside className="hidden w-64 flex-shrink-0 flex-col bg-[#102A56] text-white md:flex">
 
-          <div className="flex items-center gap-3 border-b border-white/10 px-6 py-7">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#102A56] shadow-lg">
-              <svg viewBox="0 0 48 48" className="h-8 w-8" fill="none">
-                <rect x="18" y="5" width="12" height="38" rx="3" fill="#102A56"/>
-                <rect x="5" y="18" width="38" height="12" rx="3" fill="#102A56"/>
-              </svg>
-            </div>
-
-            <div>
-              <h1 className="text-xl font-extrabold tracking-wide">
-                MediChannel
-              </h1>
-              <p className="text-[9px] font-semibold tracking-[3px] text-blue-200">
-                HOSPITAL MANAGEMENT
-              </p>
-            </div>
-          </div>
+          <Link
+            href="/admin/dashboard"
+            className="border-b border-white/10 px-6 py-7"
+          >
+            <MediChannelLogo />
+          </Link>
 
           <div className="px-6 pb-3 pt-8 text-[10px] font-bold tracking-[3px] text-blue-300">
             ADMIN WORKSPACE
@@ -149,7 +182,6 @@ export default function AdminPatientsPage() {
 
           {/* TOP HEADER */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 shadow-sm md:px-9">
-
             <div>
               <p className="text-[11px] font-bold tracking-[3px] text-blue-700">
                 LANKA CARE HOSPITAL
@@ -233,15 +265,23 @@ export default function AdminPatientsPage() {
 
               <div className="absolute right-12 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-3xl border border-white/20 bg-white/10 p-8 backdrop-blur-sm lg:flex">
                 <svg viewBox="0 0 100 100" className="h-24 w-24" fill="none">
-                  <path d="M50 87S12 65 12 35C12 16 35 8 50 29C65 8 88 16 88 35C88 65 50 87 50 87Z" stroke="white" strokeWidth="5"/>
-                  <path d="M50 30V62M34 46H66" stroke="white" strokeWidth="7" strokeLinecap="round"/>
+                  <path
+                    d="M50 87S12 65 12 35C12 16 35 8 50 29C65 8 88 16 88 35C88 65 50 87 50 87Z"
+                    stroke="white"
+                    strokeWidth="5"
+                  />
+                  <path
+                    d="M50 30V62M34 46H66"
+                    stroke="white"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </div>
             </section>
 
             {/* STATISTICS */}
             <section className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
               <div className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div>
@@ -285,7 +325,6 @@ export default function AdminPatientsPage() {
 
             {/* PATIENT TABLE */}
             <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-6 md:p-7">
                 <div>
                   <h2 className="text-xl font-bold text-[#102A56]">
@@ -323,15 +362,15 @@ export default function AdminPatientsPage() {
                   <p className="mt-2 font-semibold text-red-700">
                     Unable to load patients
                   </p>
-                  <p className="mt-2 text-sm text-red-600">
-                    {error}
-                  </p>
+                  <p className="mt-2 text-sm text-red-600">{error}</p>
+
                   <button
                     onClick={loadPatients}
                     className="mt-4 rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700"
                   >
                     Try Again
                   </button>
+
                   <p className="mt-3 text-xs text-red-500">
                     If you see 401, sign in again using your Admin account.
                   </p>
@@ -382,14 +421,20 @@ export default function AdminPatientsPage() {
                           </td>
 
                           <td className="px-6 py-5">
-                            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${
-                              patient.active
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-red-50 text-red-700"
-                            }`}>
-                              <span className={`h-2 w-2 rounded-full ${
-                                patient.active ? "bg-emerald-500" : "bg-red-500"
-                              }`} />
+                            <span
+                              className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${
+                                patient.active
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-red-50 text-red-700"
+                              }`}
+                            >
+                              <span
+                                className={`h-2 w-2 rounded-full ${
+                                  patient.active
+                                    ? "bg-emerald-500"
+                                    : "bg-red-500"
+                                }`}
+                              />
                               {patient.active ? "Active" : "Inactive"}
                             </span>
                           </td>
@@ -409,7 +454,8 @@ export default function AdminPatientsPage() {
               {/* PAGINATION */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-5">
                 <p className="text-xs text-slate-500">
-                  Total patients: <strong className="text-[#102A56]">{total}</strong>
+                  Total patients:{" "}
+                  <strong className="text-[#102A56]">{total}</strong>
                 </p>
 
                 <div className="flex items-center gap-3">
@@ -439,7 +485,6 @@ export default function AdminPatientsPage() {
             <footer className="pb-5 text-center text-xs text-slate-400">
               © 2026 MediChannel · Lanka Care Hospital
             </footer>
-
           </div>
         </main>
       </div>

@@ -15,30 +15,49 @@ type LoginResponse = {
   };
 };
 
+// Same logo used in Patient Dashboard
 function MediChannelLogo() {
   return (
-    <svg viewBox="0 0 100 100" className="h-14 w-14" fill="none">
-      <path
-        d="M50 87 C40 78 9 55 9 33 C9 15 31 7 50 29 C69 7 91 15 91 33 C91 55 60 78 50 87Z"
-        stroke="#102A56"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 51 H31 L40 39 L49 67 L58 32 L66 51 H77"
-        stroke="#2563EB"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M75 15 V31 M67 23 H83"
-        stroke="#2563EB"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <Link href="/doctor/login" className="flex items-center gap-3">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+        <svg viewBox="0 0 100 100" className="h-12 w-12">
+          <path
+            d="M50 87 L13 52 C-4 33 13 7 35 14 C43 16 48 23 50 28 C55 17 67 10 80 16 C100 25 98 44 83 59 Z"
+            fill="#102A56"
+          />
+          <path
+            d="M40 33H60M50 23V43"
+            stroke="white"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M12 49H34L43 34L53 65L64 43L71 50H91"
+            stroke="#60C7F2"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <path
+            d="M20 75C30 83 41 90 50 96C61 87 73 78 82 68"
+            stroke="#2563EB"
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <p className="text-2xl font-extrabold tracking-tight text-white">
+          Medi<span className="text-[#60C7F2]">Channel</span>
+        </p>
+        <p className="text-[9px] font-semibold tracking-[2px] text-blue-200">
+          LANKA CARE HOSPITAL
+        </p>
+      </div>
+    </Link>
   );
 }
 
@@ -123,7 +142,6 @@ export default function DoctorLoginPage() {
         throw new Error("This account is not registered as a Doctor.");
       }
 
-      // Save token so the authenticated password-change API can use it.
       localStorage.setItem("accessToken", token);
       localStorage.setItem("role", "DOCTOR");
 
@@ -221,24 +239,14 @@ export default function DoctorLoginPage() {
 
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl">
 
-        {/* Left Section */}
         <div className="grid md:grid-cols-2">
 
+          {/* LEFT SECTION */}
           <div className="flex flex-col justify-center bg-gradient-to-br from-[#061C48] to-[#164A91] p-9 text-white md:p-12">
 
-            <div className="mb-10 flex items-center gap-3">
-              <div className="rounded-2xl bg-white p-2">
-                <MediChannelLogo />
-              </div>
-
-              <div>
-                <h1 className="text-2xl font-extrabold">
-                  MediChannel
-                </h1>
-                <p className="text-sm text-blue-200">
-                  Lanka Care Hospital
-                </p>
-              </div>
+            {/* Dashboard Logo */}
+            <div className="mb-10">
+              <MediChannelLogo />
             </div>
 
             <p className="text-sm font-bold uppercase tracking-widest text-blue-300">
@@ -269,7 +277,7 @@ export default function DoctorLoginPage() {
             </div>
           </div>
 
-          {/* Right Section */}
+          {/* RIGHT SECTION */}
           <div className="flex flex-col justify-center p-8 md:p-12">
 
             <div className="mb-8">
