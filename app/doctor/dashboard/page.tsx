@@ -61,30 +61,49 @@ type PageResponse<T> = {
   totalElements?: number;
 };
 
+// Same MediChannel logo used in Doctor Login
 function MediChannelLogo() {
   return (
-    <svg viewBox="0 0 100 100" className="h-11 w-11 shrink-0" fill="none">
-      <path
-        d="M50 87 C40 78 9 55 9 33 C9 15 31 7 50 29 C69 7 91 15 91 33 C91 55 60 78 50 87Z"
-        stroke="#102A56"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 51 H31 L40 39 L49 67 L58 32 L66 51 H77"
-        stroke="#2563EB"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M75 15 V31 M67 23 H83"
-        stroke="#2563EB"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <div className="flex items-center gap-3">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+        <svg viewBox="0 0 100 100" className="h-10 w-10">
+          <path
+            d="M50 87 L13 52 C-4 33 13 7 35 14 C43 16 48 23 50 28 C55 17 67 10 80 16 C100 25 98 44 83 59 Z"
+            fill="#102A56"
+          />
+          <path
+            d="M40 33H60M50 23V43"
+            stroke="white"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M12 49H34L43 34L53 65L64 43L71 50H91"
+            stroke="#60C7F2"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <path
+            d="M20 75C30 83 41 90 50 96C61 87 73 78 82 68"
+            stroke="#2563EB"
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <h1 className="text-xl font-extrabold tracking-tight text-[#102A56]">
+          Medi<span className="text-[#2563EB]">Channel</span>
+        </h1>
+        <p className="text-[9px] font-semibold tracking-[2px] text-slate-500">
+          LANKA CARE HOSPITAL
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -136,10 +155,9 @@ export default function DoctorDashboard() {
     try {
       setError("");
 
-      // Load the doctor's sessions.
       const sessionResponse = await apiRequest<
         PageResponse<Session> | Session[]
-      >("/api/doctor/sessions?page=0&size=20");
+      >("/api/doctor/sessions/today?page=0&size=20");
 
       const sessions = getSessions(sessionResponse);
 
@@ -150,16 +168,36 @@ export default function DoctorDashboard() {
         return;
       }
 
-      // Prefer active session, then open, then scheduled.
-      const selected =
-        sessions.find((item) => item.status === "IN_PROGRESS") ||
-        sessions.find((item) => item.status === "OPEN") ||
-        sessions.find((item) => item.status === "SCHEDULED") ||
-        sessions[0];
+      const now = new Date();
+
+      const activeSession = sessions.find(
+        (item) => item.status === "IN_PROGRESS"
+      );
+
+      const upcomingSession = sessions
+        .filter(
+          (item) =>
+            (item.status === "OPEN" ||
+              item.status === "SCHEDULED") &&
+            new Date(item.endsAt).getTime() > now.getTime()
+        )
+        .sort(
+          (a, b) =>
+            new Date(a.startsAt).getTime() -
+            new Date(b.startsAt).getTime()
+        )[0];
+
+      const selected = activeSession || upcomingSession;
+
+      if (!selected) {
+        setSession(null);
+        setQueue(null);
+        setAppointments([]);
+        return;
+      }
 
       setSession(selected);
 
-      // Load queue and all appointments for the selected session.
       const [queueData, appointmentData] = await Promise.all([
         apiRequest<Queue>(
           `/api/doctor/sessions/${selected.sessionId}/queue`
@@ -290,19 +328,11 @@ export default function DoctorDashboard() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      {/* Header */}
+      {/* HEADER */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/doctor/dashboard" className="flex items-center">
             <MediChannelLogo />
-            <div>
-              <h1 className="text-xl font-extrabold text-[#102A56]">
-                MediChannel
-              </h1>
-              <p className="text-xs text-slate-500">
-                Lanka Care Hospital
-              </p>
-            </div>
           </Link>
 
           <div className="flex items-center gap-3">
@@ -321,7 +351,7 @@ export default function DoctorDashboard() {
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-9">
-        {/* Welcome */}
+        {/* WELCOME */}
         <div className="mb-8">
           <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
             Doctor Workspace
@@ -350,7 +380,7 @@ export default function DoctorDashboard() {
           </div>
         ) : (
           <>
-            {/* Statistics */}
+            {/* SUMMARY CARDS */}
             <div className="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
@@ -392,9 +422,8 @@ export default function DoctorDashboard() {
               ))}
             </div>
 
-            {/* Session and Current Patient */}
+            {/* SESSION AND CURRENT PATIENT */}
             <div className="mb-7 grid gap-6 lg:grid-cols-3">
-              {/* Session */}
               <section className="rounded-2xl bg-gradient-to-br from-[#061C48] to-[#164A91] p-6 text-white shadow-sm lg:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -482,7 +511,7 @@ export default function DoctorDashboard() {
                 </div>
               </section>
 
-              {/* Current Patient */}
+              {/* CURRENT PATIENT */}
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h3 className="text-lg font-bold text-[#102A56]">
                   Current Patient
@@ -526,7 +555,7 @@ export default function DoctorDashboard() {
               </section>
             </div>
 
-            {/* Patient Queue */}
+            {/* PATIENT QUEUE */}
             <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
                 <div>
@@ -598,9 +627,18 @@ export default function DoctorDashboard() {
                           </td>
 
                           <td className="px-5 py-4">
-                            <span className="text-xs text-slate-400">
-                              —
-                            </span>
+                            {patient.status === "IN_CONSULTATION" ? (
+                              <Link
+                                href={`/doctor/consultation?appointmentId=${patient.appointmentId}`}
+                                className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                              >
+                                Open Consultation
+                              </Link>
+                            ) : (
+                              <span className="text-xs text-slate-400">
+                                —
+                              </span>
+                            )}
                           </td>
                         </tr>
                       ))
@@ -621,37 +659,36 @@ export default function DoctorDashboard() {
           </>
         )}
 
-        {/* Quick Links */}
+        {/* QUICK ACTION */}
         <div className="mt-7 grid gap-4 sm:grid-cols-2">
-          <Link
-            href="/consultation"
-            className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm hover:border-blue-300"
-          >
-            <p className="text-2xl">💻</p>
+          {currentPatient ? (
+            <Link
+              href={`/doctor/consultation?appointmentId=${currentPatient.appointmentId}`}
+              className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm hover:border-blue-300"
+            >
+              <p className="text-2xl">💻</p>
 
-            <h3 className="mt-2 font-bold text-[#102A56]">
-              Online Consultation
-            </h3>
+              <h3 className="mt-2 font-bold text-[#102A56]">
+                Online Consultation
+              </h3>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Open the online consultation page.
-            </p>
-          </Link>
+              <p className="mt-1 text-sm text-slate-500">
+                Open the current patient's consultation page.
+              </p>
+            </Link>
+          ) : (
+            <div className="rounded-2xl border border-slate-200 bg-slate-100 p-5">
+              <p className="text-2xl">💻</p>
 
-          <Link
-            href="/patient/medical-records"
-            className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm hover:border-blue-300"
-          >
-            <p className="text-2xl">📋</p>
+              <h3 className="mt-2 font-bold text-slate-500">
+                Online Consultation
+              </h3>
 
-            <h3 className="mt-2 font-bold text-[#102A56]">
-              Patient Medical Records
-            </h3>
-
-            <p className="mt-1 text-sm text-slate-500">
-              View patient medical records.
-            </p>
-          </Link>
+              <p className="mt-1 text-sm text-slate-500">
+                Call a patient first to start consultation.
+              </p>
+            </div>
+          )}
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">

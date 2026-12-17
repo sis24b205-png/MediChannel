@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/api";
 type Specialisation = {
   specialisationId: number;
   name: string;
+  description?: string;
 };
 
 export default function AdminDoctorsPage() {
@@ -31,7 +32,7 @@ export default function AdminDoctorsPage() {
   useEffect(() => {
     async function loadSpecialisations() {
       try {
-        const data = await apiRequest<any>("/api/customer/specialisations");
+        const data = await apiRequest<any>("/api/admin/specialisations");
         setSpecialisations(Array.isArray(data) ? data : data.content ?? []);
       } catch {
         setMessage("Could not load specialisations. Please check the API.");

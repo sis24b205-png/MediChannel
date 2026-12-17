@@ -5,6 +5,65 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 
+/* PATIENT LOGIN SAME MEDICHANNEL LOGO */
+
+function MedicalLogo() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-lg">
+        <svg
+          viewBox="0 0 100 100"
+          className="h-14 w-14"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="MediChannel Heart Medical Logo"
+        >
+          <path
+            d="M50 87 L13 52 C-4 33 13 7 35 14 C43 16 48 23 50 28 C55 17 67 10 80 16 C100 25 98 44 83 59 Z"
+            fill="#102A56"
+          />
+
+          <path
+            d="M40 33H60M50 23V43"
+            stroke="white"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+
+          <path
+            d="M12 49H34L43 34L53 65L64 43L71 50H91"
+            stroke="#60C7F2"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+
+          <path
+            d="M20 75C30 83 41 90 50 96C61 87 73 78 82 68"
+            stroke="#2563EB"
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          Medi<span className="text-[#60C7F2]">Channel</span>
+        </h1>
+
+        <p className="text-xs font-semibold tracking-[1.5px] text-blue-100">
+          LANKA CARE HOSPITAL
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ICONS */
+
 function Icon({ name, size = 22 }: { name: string; size?: number }) {
   const paths: Record<string, ReactNode> = {
     dashboard: <><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></>,
@@ -163,21 +222,15 @@ export default function AdminDashboardPage() {
 
       {/* SIDEBAR */}
       <aside className="flex w-full flex-col bg-[#0B2D55] text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-[255px]">
-        <div className="flex items-center gap-3 border-b border-white/10 px-6 py-7">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#0B4C91] shadow">
-            <svg viewBox="0 0 48 48" className="h-9 w-9">
-              <rect x="3" y="3" width="42" height="42" rx="12" fill="currentColor"/>
-              <path d="M20 10h8v10h10v8H28v10h-8V28H10v-8h10V10Z" fill="white"/>
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight">MediChannel</h1>
-            <p className="mt-1 text-[10px] font-semibold tracking-[2px] text-blue-200">HOSPITAL MANAGEMENT</p>
-          </div>
+
+        {/* UPDATED PATIENT LOGIN LOGO */}
+        <div className="flex items-center border-b border-white/10 px-5 py-5">
+          <MedicalLogo />
         </div>
 
         <div className="px-4 py-7">
           <p className="mb-5 px-3 text-xs font-bold tracking-[2px] text-blue-300">WORKSPACE</p>
+
           <nav className="space-y-2">
             {navItems.map(([label, icon, href]) => (
               <a
@@ -202,6 +255,7 @@ export default function AdminDashboardPage() {
             <p className="text-sm font-bold">Lanka Care Hospital</p>
             <p className="mt-1 text-xs text-blue-200">Administration Portal</p>
           </div>
+
           <button onClick={logout} className="mt-4 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-blue-100 hover:bg-white/10">
             ↪ Sign Out
           </button>
@@ -223,7 +277,9 @@ export default function AdminDashboardPage() {
               <Icon name="notification" size={24}/>
               <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"/>
             </button>
+
             <div className="h-9 w-px bg-slate-200"/>
+
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0B2D55] text-lg font-bold text-white">A</div>
               <div className="hidden sm:block">
@@ -231,7 +287,10 @@ export default function AdminDashboardPage() {
                 <p className="text-xs text-slate-500">System Admin</p>
               </div>
             </div>
-            <button onClick={logout} className="hidden rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 sm:block">Logout</button>
+
+            <button onClick={logout} className="hidden rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 sm:block">
+              Logout
+            </button>
           </div>
         </header>
 
@@ -245,11 +304,14 @@ export default function AdminDashboardPage() {
                 backgroundImage: "linear-gradient(90deg,#073A70 0%,#0B4C8B 46%,rgba(7,65,128,.15) 100%),url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1400&q=85')",
               }}
             />
+
             <div className="relative px-7 py-10 md:px-12 md:py-12">
               <p className="text-xs font-bold tracking-[2px] text-blue-200">ADMINISTRATION DASHBOARD</p>
+
               <h1 className="mt-4 text-4xl font-extrabold leading-tight text-white md:text-5xl">
                 Welcome Back,<br/>Administrator!
               </h1>
+
               <p className="mt-4 max-w-xl text-base leading-7 text-blue-100 md:text-lg">
                 Manage hospital operations, appointments, patients and medical staff from one place.
               </p>
@@ -272,6 +334,7 @@ export default function AdminDashboardPage() {
                     <p className="text-base font-bold text-slate-600">{item.title}</p>
                     <h3 className="mt-3 text-4xl font-extrabold tracking-tight text-[#102A56] md:text-5xl">{item.value}</h3>
                   </div>
+
                   <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
                     item.color === "blue" ? "bg-blue-50 text-blue-700" :
                     item.color === "rose" ? "bg-rose-50 text-rose-600" :
@@ -281,6 +344,7 @@ export default function AdminDashboardPage() {
                     <Icon name={item.icon} size={27}/>
                   </div>
                 </div>
+
                 <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                   <span className="text-xs text-slate-400">Database records</span>
                   <span className="text-sm font-bold text-emerald-600">● {item.change}</span>
@@ -298,11 +362,13 @@ export default function AdminDashboardPage() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                     <Icon name="calendar" size={24}/>
                   </div>
+
                   <div>
                     <h2 className="text-lg font-extrabold text-[#102A56]">Appointment Overview</h2>
                     <p className="mt-1 text-sm text-slate-400">Monthly appointments</p>
                   </div>
                 </div>
+
                 <select value={year} onChange={(e) => setYear(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 outline-none">
                   <option>2026</option>
                   <option>2025</option>
@@ -318,6 +384,7 @@ export default function AdminDashboardPage() {
                   </div>
                 ))}
               </div>
+
               <p className="mt-4 text-xs text-slate-400">Sample chart · Appointment API connection pending</p>
             </div>
 
@@ -326,6 +393,7 @@ export default function AdminDashboardPage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                   <Icon name="reports" size={24}/>
                 </div>
+
                 <div>
                   <h2 className="text-lg font-extrabold text-[#102A56]">Appointment Status</h2>
                   <p className="mt-1 text-sm text-slate-400">Booking distribution</p>
@@ -340,6 +408,7 @@ export default function AdminDashboardPage() {
                     <span className="text-xs text-slate-400">Total</span>
                   </div>
                 </div>
+
                 <div className="min-w-[140px] flex-1 space-y-4">
                   {[
                     ["Completed","62%","#1262B5"],
@@ -357,6 +426,7 @@ export default function AdminDashboardPage() {
                   ))}
                 </div>
               </div>
+
               <p className="mt-5 text-xs text-slate-400">Sample status distribution · API connection pending</p>
             </div>
           </section>
@@ -370,6 +440,7 @@ export default function AdminDashboardPage() {
                   <h2 className="text-lg font-extrabold text-[#102A56]">Recent Appointments</h2>
                   <p className="mt-1 text-sm text-slate-400">Latest patient bookings</p>
                 </div>
+
                 <a href="#appointments" className="text-sm font-bold text-blue-700 hover:underline">View All →</a>
               </div>
 
@@ -384,6 +455,7 @@ export default function AdminDashboardPage() {
                       <th className="px-4 py-4">Status</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {appointments.map((row) => (
                       <tr key={row[0]} className="border-b border-slate-100 hover:bg-blue-50/50">
@@ -403,6 +475,7 @@ export default function AdminDashboardPage() {
                   </tbody>
                 </table>
               </div>
+
               <p className="px-6 pb-4 text-xs text-slate-400">Sample appointments · Live data connection pending</p>
             </div>
 
@@ -442,24 +515,24 @@ export default function AdminDashboardPage() {
               ["reports","Reports","Hospital reports"],
             ].map(([id,title,description])=>(
               <div
-                 key={id}
-                 id={id}
-            className="scroll-mt-24 cursor-pointer rounded-xl border border-slate-100 bg-white p-6 shadow-sm"
-            onClick={() => {
-             if (id === "patients") {
-             router .push("/admin/patients");
-                } else if (id === "managers") {
-                  router .push("/manager/sessions");
-                }
-                    }}
-                    >
+                key={id}
+                id={id}
+                className="scroll-mt-24 cursor-pointer rounded-xl border border-slate-100 bg-white p-6 shadow-sm"
+                onClick={() => {
+                  if (id === "patients") {
+                    router.push("/admin/patients");
+                  } else if (id === "managers") {
+                    router.push("/manager/sessions");
+                  }
+                }}
+              >
                 <h3 className="text-base font-bold text-[#102A56]">{title}</h3>
                 <p className="mt-2 text-sm text-slate-500">{description}</p>
                 <p className="mt-4 text-xs font-semibold text-blue-600">
-                {title === "Patients"
-                ? "Patient API connected"
-                 : "Management API connection pending"}
-                    </p>
+                  {title === "Patients"
+                    ? "Patient API connected"
+                    : "Management API connection pending"}
+                </p>
               </div>
             ))}
           </section>

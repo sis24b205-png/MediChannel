@@ -15,6 +15,12 @@ type ApiDoctor = {
   bio: string;
 };
 
+type ApiSpecialisation = {
+  specialisationId: number;
+  name: string;
+  description?: string;
+};
+
 type ApiSession = {
   sessionId: number;
   doctorId: number;
@@ -63,8 +69,6 @@ function getDoctorImage(speciality: string) {
   );
 }
 
-/* SAME HEART LOGO USED IN HOME AND REGISTRATION */
-
 function Logo({ size = "h-12 w-12" }: { size?: string }) {
   return (
     <svg
@@ -74,13 +78,11 @@ function Logo({ size = "h-12 w-12" }: { size?: string }) {
       role="img"
       aria-label="MediChannel Heart Medical Logo"
     >
-      {/* Navy Blue Heart */}
       <path
         d="M50 87 L13 52 C-4 33 13 7 35 14 C43 16 48 23 50 28 C55 17 67 10 80 16 C100 25 98 44 83 59 Z"
         fill="#102A56"
       />
 
-      {/* White Medical Cross */}
       <path
         d="M40 33H60M50 23V43"
         stroke="white"
@@ -88,7 +90,6 @@ function Logo({ size = "h-12 w-12" }: { size?: string }) {
         strokeLinecap="round"
       />
 
-      {/* Light Blue ECG Heartbeat */}
       <path
         d="M12 49H34L43 34L53 65L64 43L71 50H91"
         stroke="#60C7F2"
@@ -98,7 +99,6 @@ function Logo({ size = "h-12 w-12" }: { size?: string }) {
         fill="none"
       />
 
-      {/* Blue Heart Detail */}
       <path
         d="M20 75C30 83 41 90 50 96C61 87 73 78 82 68"
         stroke="#2563EB"
@@ -134,6 +134,12 @@ function formatFee(value: number) {
 
 export default function DoctorsPage() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+
+  // Specialisation list
+  const [specialities, setSpecialities] = useState<string[]>([
+    "All Specialisations",
+  ]);
+
   const [search, setSearch] = useState("");
   const [speciality, setSpeciality] = useState("All Specialisations");
   const [consultationType, setConsultationType] = useState("ALL");
@@ -141,6 +147,39 @@ export default function DoctorsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // LOAD SPECIALISATIONS
+  useEffect(() => {
+    let active = true;
+
+    async function loadSpecialisations() {
+      try {
+        const data = await apiRequest<ApiSpecialisation[]>(
+          "/api/customer/specialisations"
+        );
+
+        if (active) {
+          const names = Array.isArray(data)
+            ? data.map((item) => item.name).filter(Boolean)
+            : [];
+
+          setSpecialities([
+            "All Specialisations",
+            ...Array.from(new Set(names)),
+          ]);
+        }
+      } catch (error) {
+        console.error("Unable to load specialisations:", error);
+      }
+    }
+
+    loadSpecialisations();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // LOAD DOCTORS AND SESSIONS
   useEffect(() => {
     let active = true;
 
@@ -208,18 +247,7 @@ export default function DoctorsPage() {
     };
   }, []);
 
-  const specialities = useMemo(
-    () => [
-      "All Specialisations",
-      ...Array.from(
-        new Set(
-          doctors.map((doctor) => doctor.speciality).filter(Boolean)
-        )
-      ),
-    ],
-    [doctors]
-  );
-
+  // FILTER DOCTORS
   const filteredDoctors = useMemo(() => {
     return doctors.filter((doctor) => {
       const keyword = search.toLowerCase().trim();
@@ -352,6 +380,7 @@ export default function DoctorsPage() {
               <label className="mb-2 block text-xs font-bold text-[#102A56]">
                 Doctor Name or Qualification
               </label>
+
               <div className="flex h-12 items-center gap-3 rounded-xl border border-blue-200 px-4 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100">
                 <span className="text-xl text-blue-600">⌕</span>
                 <input
@@ -367,6 +396,7 @@ export default function DoctorsPage() {
               <label className="mb-2 block text-xs font-bold text-[#102A56]">
                 Specialisation
               </label>
+
               <select
                 value={speciality}
                 onChange={(e) => setSpeciality(e.target.value)}
@@ -384,6 +414,7 @@ export default function DoctorsPage() {
               <label className="mb-2 block text-xs font-bold text-[#102A56]">
                 Consultation Type
               </label>
+
               <select
                 value={consultationType}
                 onChange={(e) => setConsultationType(e.target.value)}
@@ -421,9 +452,11 @@ export default function DoctorsPage() {
             <p className="text-xs font-bold uppercase tracking-[2px] text-blue-600">
               Meet our specialists
             </p>
+
             <h2 className="mt-2 text-2xl font-extrabold text-[#102A56] md:text-3xl">
               Our Specialist Doctors
             </h2>
+
             <p className="mt-2 text-sm text-slate-500">
               Professional care from our medical specialists.
             </p>
@@ -439,6 +472,7 @@ export default function DoctorsPage() {
         {loading ? (
           <div className="rounded-2xl bg-white px-5 py-20 text-center shadow-sm">
             <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-blue-100 border-t-blue-700" />
+
             <p className="mt-4 font-semibold text-[#102A56]">
               Loading doctors and sessions...
             </p>
@@ -446,10 +480,13 @@ export default function DoctorsPage() {
         ) : error ? (
           <div className="rounded-2xl border border-red-200 bg-white px-5 py-14 text-center">
             <div className="text-4xl">⚠️</div>
+
             <h3 className="mt-3 text-xl font-bold text-red-700">
               Unable to Load Doctors
             </h3>
+
             <p className="mt-2 text-sm text-slate-600">{error}</p>
+
             <button
               onClick={() => window.location.reload()}
               className="mt-5 rounded-xl bg-[#102A56] px-6 py-3 text-sm font-bold text-white"
@@ -460,12 +497,15 @@ export default function DoctorsPage() {
         ) : filteredDoctors.length === 0 ? (
           <div className="rounded-2xl border border-blue-100 bg-white px-5 py-16 text-center">
             <div className="text-5xl">🔍</div>
+
             <h3 className="mt-4 text-xl font-bold text-[#102A56]">
               No Doctors Found
             </h3>
+
             <p className="mt-2 text-sm text-slate-500">
               No doctors match your search or filter.
             </p>
+
             <button
               onClick={clearFilters}
               className="mt-5 rounded-xl bg-[#102A56] px-6 py-3 text-sm font-bold text-white"
@@ -477,6 +517,7 @@ export default function DoctorsPage() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredDoctors.map((doctor) => {
               const openSessions = getOpenSessions(doctor);
+
               const totalSlots = openSessions.reduce(
                 (sum, session) => sum + session.availableSlots,
                 0
@@ -493,6 +534,7 @@ export default function DoctorsPage() {
                       alt={doctor.name}
                       className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                     />
+
                     <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-blue-800 shadow">
                       {doctor.speciality}
                     </span>
@@ -502,6 +544,7 @@ export default function DoctorsPage() {
                     <h3 className="text-lg font-extrabold text-[#102A56]">
                       {doctor.name}
                     </h3>
+
                     <p className="mt-1 text-sm font-medium text-blue-700">
                       {doctor.qualification}
                     </p>
@@ -511,6 +554,7 @@ export default function DoctorsPage() {
                         <span className="text-slate-500">
                           SLMC Registration
                         </span>
+
                         <span className="text-right font-semibold text-[#102A56]">
                           {doctor.slmc}
                         </span>
@@ -520,6 +564,7 @@ export default function DoctorsPage() {
                         <span className="text-slate-500">
                           Consultation Fee
                         </span>
+
                         <span className="font-extrabold text-blue-700">
                           {formatFee(doctor.fee)}
                         </span>
@@ -531,10 +576,12 @@ export default function DoctorsPage() {
                         <span className="text-xs font-bold text-[#102A56]">
                           Available Sessions
                         </span>
+
                         <span className="text-xs font-bold text-emerald-700">
                           {openSessions.length} Sessions
                         </span>
                       </div>
+
                       <p className="mt-2 text-xs text-slate-500">
                         {totalSlots} appointment slots available
                       </p>
@@ -588,10 +635,12 @@ export default function DoctorsPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-200">
                   MediChannel profile
                 </p>
+
                 <h2 className="mt-1 text-lg font-extrabold">
                   Doctor Details
                 </h2>
               </div>
+
               <button
                 onClick={() => setSelectedDoctor(null)}
                 className="rounded-full bg-white/15 px-3 py-1 text-2xl hover:bg-white/25"
@@ -608,13 +657,16 @@ export default function DoctorsPage() {
                   alt={selectedDoctor.name}
                   className="h-24 w-24 rounded-2xl object-cover object-top"
                 />
+
                 <div>
                   <h3 className="text-xl font-extrabold text-[#102A56]">
                     {selectedDoctor.name}
                   </h3>
+
                   <p className="mt-1 text-sm font-semibold text-blue-700">
                     {selectedDoctor.speciality}
                   </p>
+
                   <p className="mt-1 text-xs text-slate-500">
                     {selectedDoctor.qualification}
                   </p>
@@ -630,14 +682,17 @@ export default function DoctorsPage() {
                   <p className="text-xs text-slate-500">
                     SLMC Registration
                   </p>
+
                   <p className="mt-1 break-words text-sm font-bold text-[#102A56]">
                     {selectedDoctor.slmc}
                   </p>
                 </div>
+
                 <div className="rounded-xl bg-blue-50 p-4">
                   <p className="text-xs text-slate-500">
                     Consultation Fee
                   </p>
+
                   <p className="mt-1 text-sm font-bold text-blue-700">
                     {formatFee(selectedDoctor.fee)}
                   </p>
@@ -669,6 +724,7 @@ export default function DoctorsPage() {
                           <span className="font-bold text-[#102A56]">
                             {formatDate(session.startsAt)}
                           </span>
+
                           <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">
                             {session.sessionType}
                           </span>
@@ -722,6 +778,7 @@ export default function DoctorsPage() {
             className="flex items-center gap-2"
           >
             <Logo />
+
             <span className="text-xl font-extrabold">
               Medi<span className="text-cyan-300">Channel</span>
             </span>

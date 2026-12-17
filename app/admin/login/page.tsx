@@ -11,6 +11,65 @@ type LoginResponse = {
   mustChangePassword?: boolean;
 };
 
+/* SAME MEDICHANNEL LOGO AS PATIENT LOGIN */
+
+function MedicalLogo() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-lg">
+        <svg
+          viewBox="0 0 100 100"
+          className="h-14 w-14"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="MediChannel Heart Medical Logo"
+        >
+          <path
+            d="M50 87 L13 52 C-4 33 13 7 35 14 C43 16 48 23 50 28 C55 17 67 10 80 16 C100 25 98 44 83 59 Z"
+            fill="#102A56"
+          />
+
+          <path
+            d="M40 33H60M50 23V43"
+            stroke="white"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+
+          <path
+            d="M12 49H34L43 34L53 65L64 43L71 50H91"
+            stroke="#60C7F2"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+
+          <path
+            d="M20 75C30 83 41 90 50 96C61 87 73 78 82 68"
+            stroke="#2563EB"
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          Medi<span className="text-[#60C7F2]">Channel</span>
+        </h1>
+
+        <p className="text-xs font-semibold tracking-[1.5px] text-blue-100">
+          LANKA CARE HOSPITAL
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ADMIN LOGIN PAGE */
+
 export default function AdminLoginPage() {
   const router = useRouter();
 
@@ -22,7 +81,6 @@ export default function AdminLoginPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
-  const [mustChangePassword, setMustChangePassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -30,6 +88,7 @@ export default function AdminLoginPage() {
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -49,7 +108,7 @@ export default function AdminLoginPage() {
         }),
       });
 
-      if (data.role !== "ADMIN") {
+      if (data.role?.toUpperCase() !== "ADMIN") {
         setError("Access denied. Administrator account required.");
         return;
       }
@@ -59,7 +118,6 @@ export default function AdminLoginPage() {
 
       if (data.mustChangePassword) {
         setCurrentPassword(password);
-        setMustChangePassword(true);
         setChangingPassword(true);
         setSuccess("Please change your temporary password to continue.");
       } else {
@@ -76,6 +134,7 @@ export default function AdminLoginPage() {
 
   async function handleChangePassword(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -99,7 +158,9 @@ export default function AdminLoginPage() {
       !/[0-9]/.test(newPassword) ||
       !/[^A-Za-z0-9\s]/.test(newPassword)
     ) {
-      setError("Password must contain a letter, a number and a special character.");
+      setError(
+        "Password must contain a letter, a number and a special character."
+      );
       return;
     }
 
@@ -131,37 +192,16 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#edf3fa] flex items-start justify-center p-3 md:p-6">
+    <main className="min-h-screen bg-[#edf3fa] flex items-center justify-center p-3 md:p-6">
+
       <div className="w-full max-w-6xl grid md:grid-cols-2 overflow-hidden rounded-3xl bg-white shadow-2xl">
 
         {/* LEFT PANEL */}
 
         <section className="bg-gradient-to-br from-[#102a56] via-[#123c79] to-[#0879bd] text-white p-7 md:p-9 flex flex-col">
 
-          <Link href="/" className="flex items-center gap-3 mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 100 100" className="w-11 h-11" fill="none">
-                <path
-                  d="M50 82 C40 72 12 51 12 32 C12 13 36 8 50 29 C64 8 88 13 88 32 C88 51 60 72 50 82Z"
-                  stroke="#123c79"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M16 49H34L43 35L53 64L64 46H84"
-                  stroke="#159bd7"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-bold">MediChannel</h1>
-              <p className="text-sm text-blue-200">Lanka Care Hospital</p>
-            </div>
+          <Link href="/" className="mb-8 inline-block">
+            <MedicalLogo />
           </Link>
 
           <div className="mb-6">
@@ -202,9 +242,10 @@ export default function AdminLoginPage() {
 
         {/* RIGHT PANEL */}
 
-        <section className="bg-white px-7 py-7 md:px-12 md:py-8 flex flex-col justify-start">
+        <section className="bg-white px-7 py-7 md:px-12 md:py-8 flex flex-col justify-center">
 
           <div className="mb-5">
+
             <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-3">
               <svg
                 viewBox="0 0 24 24"
@@ -224,7 +265,9 @@ export default function AdminLoginPage() {
             </p>
 
             <h2 className="text-2xl md:text-3xl font-bold text-[#102a56]">
-              {changingPassword ? "Change Your Password" : "Administrator Sign In"}
+              {changingPassword
+                ? "Change Your Password"
+                : "Administrator Sign In"}
             </h2>
 
             <p className="text-sm text-gray-500 mt-2 leading-6">
@@ -366,7 +409,7 @@ export default function AdminLoginPage() {
 
           <div className="mt-5 text-center">
             <Link
-              href="/login"
+              href="/patient/login"
               className="text-sm font-semibold text-[#102a56] hover:text-blue-600"
             >
               ← Back to Patient Login
