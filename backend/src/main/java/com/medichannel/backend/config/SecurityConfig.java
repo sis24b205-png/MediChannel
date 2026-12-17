@@ -44,6 +44,7 @@ public class SecurityConfig {
             "POST",
             "PUT",
             "PATCH",
+            "DELETE",
             "OPTIONS"
         ));
 

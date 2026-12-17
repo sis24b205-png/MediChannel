@@ -82,4 +82,8 @@ GRANT USAGE, SELECT
 ON ALL SEQUENCES IN SCHEMA public
 TO medichannel_app;
 
+-- Allow deletion of unused specialisations through the Admin API.
+-- Existing foreign key constraints prevent deletion of linked records.
+GRANT DELETE ON TABLE public.specialisations TO medichannel_app;
+
 COMMIT;
