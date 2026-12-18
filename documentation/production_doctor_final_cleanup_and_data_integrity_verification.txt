@@ -2584,3 +2584,786 @@ This document does not contain:
 - Confidential authentication information.
 
 The completion of this database documentation does not independently establish completion of all backend, frontend or project-wide verification activities.
+
+97. Final Backend Security and Doctor Directory Verification
+
+Verification date: 2026-12-18
+
+Project: MediChannel
+
+Environment: Production
+
+Database platform: Neon PostgreSQL
+
+Database branch: production
+
+Database name: medichannel_db
+
+Evidence source: Final backend verification results communicated by the team leader.
+
+This section records the additional backend security and doctor directory verification results received after completing the approved temporary doctor cleanup and final database integrity verification.
+
+The previous sections document the database-side verification results and the verification limitations that existed at the time of the original cleanup.
+
+The following sections provide the updated verification status without removing or replacing the historical evidence.
+
+98. Purpose of the Additional Verification
+
+The objectives of this additional verification are:
+
+- Confirm the implementation of inactive account authentication prevention.
+- Confirm the implementation of existing JWT rejection.
+- Review the token version increment mechanism.
+- Document the reported production frontend doctor directory verification.
+- Identify the remaining runtime verification limitations.
+- Preserve the completed production database cleanup state.
+- Distinguish backend code verification from production runtime testing.
+- Complete the final database cleanup documentation using the available evidence.
+
+99. Evidence Classification
+
+The verification results are classified into the following categories:
+
+1. Database verification:
+
+Results previously obtained through direct production PostgreSQL queries.
+
+2. Backend code verification:
+
+Implementation behaviour reviewed and reported by the team leader.
+
+3. Production frontend verification:
+
+Application behaviour observed through the production frontend and reported by the team leader.
+
+4. Runtime verification limitations:
+
+Behaviour that could not be independently demonstrated through direct production authentication requests, previously issued JWTs, or direct API response inspection.
+
+Backend code verification must not be represented as an independently executed production runtime test.
+
+Reported frontend verification must not be represented as independently captured backend HTTP response evidence.
+
+100. Temporary Doctor Identity Reference
+
+The temporary doctor account and profile used during the approved production verification are identified as follows:
+
+User ID: 4
+
+Doctor ID: 1
+
+User role: DOCTOR
+
+Doctor name: Temporary Test Doctor
+
+Specialisation ID: 4
+
+Specialisation: Neurology
+
+Final user account status: Inactive
+
+Final doctor profile status: Inactive
+
+Current database token version: 1
+
+The temporary doctor account and doctor profile remain preserved in the production database.
+
+No account reactivation or permanent deletion was required for the additional verification.
+
+101. Inactive Account Login Prevention
+
+The team leader reviewed the AuthService implementation.
+
+The reported implementation explicitly rejects inactive user accounts and prevents successful authentication.
+
+This behaviour is consistent with the final database state of the temporary doctor user account.
+
+Verification summary:
+
+- Component reviewed: AuthService
+- Relevant account: User ID 4
+- Database account status: Inactive
+- Inactive account rejection logic: Present, as reported
+- Backend code verification: PASSED
+- Direct production login test: NOT INDEPENDENTLY COMPLETED
+
+The code verification supports the expected rejection of authentication attempts by inactive accounts.
+
+However, an actual production login request using the original temporary doctor credentials was not independently executed during this verification.
+
+102. Login Prevention Runtime Verification Limitation
+
+The original temporary doctor password was not retained.
+
+Consequently, a direct production login attempt using the original credentials could not be independently completed.
+
+No password reset was performed to obtain new credentials for the temporary account.
+
+No account reactivation was performed.
+
+The absence of a direct runtime test does not indicate that the authentication prevention mechanism failed.
+
+The final classification is:
+
+Inactive account login prevention code verification: PASSED
+
+Inactive account login prevention production runtime verification: NOT INDEPENDENTLY COMPLETED
+
+103. Existing JWT Rejection Implementation
+
+The team leader reviewed the AccountStatusFilter implementation.
+
+The reported implementation performs account status and token version validation.
+
+The filter checks:
+
+- Whether the associated user account is active.
+- Whether the JWT token version matches the current database token version.
+
+According to the reported code verification, inactive accounts and mismatched token versions are rejected.
+
+Verification summary:
+
+- Component reviewed: AccountStatusFilter
+- Account active status validation: Present, as reported
+- JWT token version comparison: Present, as reported
+- Inactive account rejection: Present, as reported
+- Mismatched token version rejection: Present, as reported
+- Backend code verification: PASSED
+
+The implementation supports the expected rejection of previously issued JWTs associated with inactive accounts or outdated token versions.
+
+104. Existing JWT Rejection Runtime Verification Limitation
+
+The JWT issued before the temporary doctor account deactivation was not retained.
+
+Therefore, a direct production request using that JWT could not be independently completed.
+
+No new JWT was generated through account reactivation.
+
+No temporary account password reset was performed.
+
+The verification confirms the reported presence of the relevant backend security logic but does not establish an independently observed production HTTP rejection response.
+
+The final classification is:
+
+Existing JWT rejection code verification: PASSED
+
+Existing JWT rejection production runtime verification: NOT INDEPENDENTLY COMPLETED
+
+105. Token Revocation Implementation
+
+The team leader reviewed the AdminService account deactivation implementation.
+
+The reported implementation explicitly invokes the revokeTokens() method during account deactivation.
+
+The User entity implements token version increment behaviour through this method.
+
+Reported implementation components:
+
+- AdminService
+- User entity
+- revokeTokens() method
+- token_version database column
+
+Verification summary:
+
+- Token revocation method invocation: Present, as reported
+- Token version increment implementation: Present, as reported
+- Backend code verification: PASSED
+
+The reported implementation is consistent with the expected account deactivation security mechanism.
+
+106. Current Production Token Version
+
+The previous direct production database verification established the following values for User ID 4:
+
+Role: DOCTOR
+
+Account active status: FALSE
+
+Current token_version: 1
+
+The token_version column was previously verified as:
+
+Data type: BIGINT
+
+Default value: 0
+
+Nullable: NO
+
+The current token version of 1 is consistent with the reported token revocation implementation.
+
+The subsequent approved doctor profile deactivation did not change the previously observed user token version.
+
+No additional token version modification was performed as part of the final documentation update.
+
+107. Exact Token Version Increment Limitation
+
+The actual token version immediately before the backend account deactivation was not captured.
+
+Although the database column has a default value of 0, the default value alone does not establish the actual historical value of the temporary doctor account immediately before deactivation.
+
+Consequently, the exact before-and-after token version transition cannot be independently established.
+
+Verification classification:
+
+- Token increment implementation: PASSED through reported code verification.
+- Current token version of 1: VERIFIED through previous database inspection.
+- Consistency with expected implementation: CONFIRMED.
+- Actual pre-deactivation token version: NOT CAPTURED.
+- Exact historical token version increment: NOT INDEPENDENTLY VERIFIED.
+
+The documentation must not claim that a directly observed transition from 0 to 1 occurred.
+
+108. Production Frontend Doctor Directory Verification
+
+The team leader reported completion of a production frontend doctor directory test.
+
+The verification was performed using the customer-facing application.
+
+The reported test results were:
+
+Customer login: Successful
+
+Doctor directory loading: Successful
+
+Doctors found: 0
+
+Temporary Test Doctor: Not displayed
+
+Doctor ID 1: Not displayed
+
+Expected empty state: Displayed correctly
+
+The reported frontend directory exclusion test passed.
+
+These results are consistent with the previously verified inactive status of both the temporary doctor user account and the associated doctor profile.
+
+109. Customer Login Verification
+
+The reported production frontend test confirmed successful customer login.
+
+This establishes that the customer-facing test session was successfully authenticated according to the team leader's report.
+
+The successful customer login allowed the doctor directory verification to proceed.
+
+Verification classification:
+
+Production frontend customer login: REPORTED SUCCESSFUL
+
+This result is separate from the inactive temporary doctor login prevention verification.
+
+A successful customer login does not independently demonstrate rejection of inactive doctor credentials.
+
+110. Doctor Directory Loading Verification
+
+The production frontend doctor directory loaded successfully according to the reported test results.
+
+The application displayed the expected empty state.
+
+Reported result:
+
+Doctors found: 0
+
+The temporary doctor was not displayed.
+
+The reported frontend behaviour is consistent with the final production database verification, which established that there were no active doctor profiles and no active doctor user accounts at the time of the final database inspection.
+
+111. Temporary Doctor Directory Exclusion
+
+The temporary doctor profile was previously deactivated through the approved database-side cleanup.
+
+The reported production frontend verification confirmed that Temporary Test Doctor was not displayed in the doctor directory.
+
+Relevant identity:
+
+Doctor ID: 1
+
+User ID: 4
+
+Doctor profile status: Inactive
+
+Associated user account status: Inactive
+
+Verification result:
+
+Production frontend directory exclusion test: PASSED, AS REPORTED
+
+The frontend observation supports the expected exclusion of the inactive temporary doctor from the customer-facing doctor directory.
+
+The test does not independently establish which specific backend filtering or cache mechanism produced the observed result.
+
+112. Expected Empty State Verification
+
+The production frontend reported zero available doctors.
+
+The expected empty state was displayed correctly.
+
+This result is consistent with the previously verified production database state:
+
+Total doctor user accounts: 1
+
+Active doctor user accounts: 0
+
+Total doctor profiles: 1
+
+Active doctor profiles: 0
+
+The inactive temporary records remain preserved in the database.
+
+The absence of displayed doctors does not imply that the temporary doctor records were permanently deleted.
+
+Verification result:
+
+Expected frontend empty state: PASSED, AS REPORTED
+
+113. Direct Doctor Directory API Verification Limitation
+
+The direct backend API HTTP status and response body were not independently confirmed.
+
+The production frontend directory exclusion result was reported as successful.
+
+However, no independently captured direct API response is available within this verification record.
+
+Consequently, the documentation does not claim:
+
+- An independently verified HTTP 200 response.
+- An independently inspected empty JSON array.
+- An independently captured API response body.
+- A measured backend response time.
+- A separately executed direct API directory exclusion test.
+
+Verification classification:
+
+Production frontend directory exclusion: PASSED, AS REPORTED
+
+Direct backend API HTTP response verification: NOT INDEPENDENTLY CONFIRMED
+
+114. Doctor Directory Cache Verification Limitation
+
+The previously discussed backend implementation included doctor directory cache eviction behaviour.
+
+The latest backend verification report confirms the observed frontend directory exclusion result.
+
+However, it does not provide separate runtime evidence demonstrating the execution of cache eviction or cache refresh operations.
+
+No independent cache inspection, cache event log, or controlled before-and-after cache test was reported.
+
+The successful frontend directory exclusion result must not be treated as independent proof that a specific cache eviction operation was executed.
+
+Verification classification:
+
+Frontend directory exclusion: PASSED, AS REPORTED
+
+Independent cache eviction runtime verification: NOT REPORTED
+
+Independent cache refresh runtime verification: NOT REPORTED
+
+115. Final Backend Verification Evidence Summary
+
+Verification item: Inactive account login prevention
+
+Evidence type: Reported backend code verification
+
+Result: PASSED
+
+Verification item: Existing JWT rejection
+
+Evidence type: Reported backend code verification
+
+Result: PASSED
+
+Verification item: Token revocation and increment implementation
+
+Evidence type: Reported backend code verification
+
+Result: PASSED
+
+Verification item: Current token version
+
+Evidence type: Previous direct production database verification
+
+Result: VERIFIED AS 1
+
+Verification item: Exact historical token version increment
+
+Evidence type: Historical before-and-after comparison
+
+Result: NOT INDEPENDENTLY VERIFIED
+
+Verification item: Customer login
+
+Evidence type: Reported production frontend verification
+
+Result: SUCCESSFUL
+
+Verification item: Doctor directory loading
+
+Evidence type: Reported production frontend verification
+
+Result: SUCCESSFUL
+
+Verification item: Temporary doctor directory exclusion
+
+Evidence type: Reported production frontend verification
+
+Result: PASSED
+
+Verification item: Expected empty state
+
+Evidence type: Reported production frontend verification
+
+Result: PASSED
+
+Verification item: Direct inactive doctor login rejection
+
+Evidence type: Production runtime authentication test
+
+Result: NOT INDEPENDENTLY COMPLETED
+
+Verification item: Direct rejection of pre-deactivation JWT
+
+Evidence type: Production runtime token validation test
+
+Result: NOT INDEPENDENTLY COMPLETED
+
+Verification item: Direct doctor directory API response
+
+Evidence type: HTTP status and response body inspection
+
+Result: NOT INDEPENDENTLY CONFIRMED
+
+Verification item: Cache eviction and refresh behaviour
+
+Evidence type: Independent runtime cache verification
+
+Result: NOT REPORTED
+
+116. Preservation of the Approved Cleanup State
+
+The team leader confirmed that no additional production database modifications were performed during the final backend verification.
+
+The temporary doctor user account and associated doctor profile remain inactive.
+
+The previously completed database cleanup state has been preserved.
+
+The additional verification did not require:
+
+- Temporary doctor account reactivation.
+- Temporary doctor profile reactivation.
+- Password reset.
+- Manual token version modification.
+- Permanent user account deletion.
+- Permanent doctor profile deletion.
+- Audit log modification.
+- Foreign key constraint modification.
+- Trigger modification.
+- Application role permission modification.
+
+The final documentation update records the available evidence without introducing additional production database changes.
+
+117. Previously Verified Database Integrity Results
+
+The final database integrity verification results remain documented in the preceding sections.
+
+The selected verification results were:
+
+Database record counts: 7/7 PASS
+
+Selected audit record preservation: 3/3 PASS
+
+Foreign key constraints: 10/10 PASS
+
+Custom triggers: 3/3 PASS
+
+Application role permissions: 20/20 PASS
+
+Total selected final database integrity and security checks: 43/43 PASS
+
+All nine selected pre-cleanup dependency checks also returned zero dependent records within the inspected scope.
+
+The additional backend verification results are separate from these 43 selected database checks.
+
+No additional database integrity checks were executed for this documentation update.
+
+The previously established 43/43 result is retained without increasing the count using backend code or frontend verification results.
+
+118. Audit History Preservation
+
+The previous production database verification established the preservation of the selected audit records.
+
+Relevant audit record identifiers:
+
+Audit Log ID 75: LOGIN_SUCCESS
+
+Audit Log ID 76: DOCTOR_ACCOUNT_CREATED
+
+Audit Log ID 78: USER_DEACTIVATED
+
+The final backend verification report confirms that existing audit logs have been preserved.
+
+No audit log changes were reported during the additional verification.
+
+The previously verified USER_DEACTIVATED audit record remains the documented evidence of the backend user account deactivation.
+
+The additional backend report does not establish a separate doctor profile deactivation audit event.
+
+119. Foreign Key, Trigger and Permission Preservation
+
+The previous database verification established that the selected foreign key constraints remained validated.
+
+The selected custom triggers remained enabled.
+
+The selected application role permissions matched the expected security configuration.
+
+The team leader confirmed that the existing constraints, triggers, and security permissions were preserved.
+
+No additional schema or security configuration changes were reported.
+
+The earlier database verification results remain the direct database evidence for these findings.
+
+The additional backend report provides confirmation that no further production modifications were performed.
+
+120. Security and Credential Handling
+
+The original temporary doctor password and the pre-deactivation JWT were not retained.
+
+No credential recovery, password reset, or account reactivation was performed for the purpose of obtaining additional runtime evidence.
+
+The available verification results have been documented without exposing authentication credentials or security tokens.
+
+This documentation does not contain:
+
+- Database passwords.
+- Database connection credentials.
+- JWT access tokens.
+- Temporary doctor passwords.
+- Password hashes.
+- Encryption keys.
+- Application secrets.
+- Production environment variable values.
+
+The documentation update does not require access to confidential authentication material.
+
+121. Verification Scope and Limitations
+
+The final verification combines previously established database evidence with additional backend code and production frontend results reported by the team leader.
+
+The available evidence supports:
+
+- The completed approved database-side cleanup.
+- The preserved inactive temporary user account and doctor profile.
+- The reported inactive account authentication rejection implementation.
+- The reported JWT account status and token version validation implementation.
+- The reported token revocation and increment implementation.
+- The current database token version of 1.
+- The reported successful production frontend directory exclusion.
+- The reported correct frontend empty state.
+
+The available evidence does not independently establish:
+
+- A direct production login rejection using the original temporary doctor password.
+- A direct production rejection of the original pre-deactivation JWT.
+- The exact historical token version transition.
+- The direct doctor directory API HTTP status and response body.
+- Independent cache eviction and refresh runtime behaviour.
+
+These limitations are explicitly retained to ensure accurate technical reporting.
+
+122. Additional Production Testing Decision
+
+No additional production database modifications were performed to overcome the identified verification limitations.
+
+The temporary account was not reactivated.
+
+The temporary password was not reset.
+
+The temporary doctor profile was not reactivated.
+
+The existing token version was not manually changed.
+
+The final verification documentation records the available evidence and its limitations without requiring further production changes.
+
+Any future controlled runtime verification would require an separately approved testing procedure and appropriate test credentials or tokens.
+
+No such additional testing procedure was executed as part of this documentation update.
+
+123. Updated Final Verification Checklist
+
+Completed:
+
+- Approved temporary doctor account deactivation verification.
+- Approved temporary doctor profile deactivation.
+- Final database relationship preservation verification.
+- Selected audit history preservation verification.
+- Selected foreign key constraint verification.
+- Selected custom trigger verification.
+- Selected application role permission verification.
+- Final database integrity verification: 43/43 selected checks.
+- Inactive account login prevention code verification, as reported.
+- Existing JWT rejection code verification, as reported.
+- Token revocation implementation verification, as reported.
+- Current database token version verification.
+- Production frontend customer login verification, as reported.
+- Production frontend doctor directory loading verification, as reported.
+- Temporary doctor directory exclusion verification, as reported.
+- Expected frontend empty state verification, as reported.
+
+Verification limitations retained:
+
+- Direct inactive doctor login runtime test not independently completed.
+- Direct pre-deactivation JWT rejection runtime test not independently completed.
+- Actual pre-deactivation token version not captured.
+- Direct doctor directory API HTTP response not independently confirmed.
+- Independent cache eviction and refresh runtime verification not reported.
+
+124. Updated Final Production Database State
+
+Database platform: Neon PostgreSQL
+
+Database branch: production
+
+Database name: medichannel_db
+
+Temporary user account:
+
+User ID: 4
+
+Role: DOCTOR
+
+Active status: FALSE
+
+Last verified token version: 1
+
+Temporary doctor profile:
+
+Doctor ID: 1
+
+Associated User ID: 4
+
+Active status: FALSE
+
+Specialisation: Neurology
+
+The temporary user account and doctor profile remain preserved.
+
+The previously verified database relationships, selected audit records, constraints, triggers, and security permissions remain documented.
+
+No additional production database modification was reported during the final backend verification.
+
+125. Updated Documentation and GitHub Reference
+
+Repository: sis24b205-png/MediChannel
+
+Database development branch: harini/database
+
+Pull Request: 1
+
+Previous documentation baseline commit: e16ef66
+
+Completed final cleanup documentation commit: eaf4b9e
+
+Previous additional documentation and formatting commits: 36
+
+Previous verified Pull Request commit count: 65
+
+Previous GitHub verification:
+
+- Local working tree was clean.
+- Local branch was synchronised with the remote-tracking branch.
+- All displayed deployment checks passed.
+- Three checks were successful.
+- One check was neutral.
+- No merge conflicts were reported.
+- The Pull Request remained open and unmerged.
+
+This additional documentation update records the backend verification results received after the previous GitHub verification.
+
+The updated commit identifier and Pull Request statistics will be established through subsequent Git verification.
+
+126. Final Backend Verification Communication
+
+The team leader confirmed completion of the available backend security and doctor directory verification.
+
+The team leader requested that the verification results and limitations be included in the final database cleanup documentation.
+
+This additional section fulfils that documentation request by recording:
+
+- Reported backend code verification results.
+- Reported production frontend verification results.
+- Existing direct database verification evidence.
+- Runtime verification limitations.
+- Preservation of the approved cleanup state.
+
+The original backend report is represented through technical summaries without introducing unsupported HTTP results, credential information, or additional production database changes.
+
+127. Updated Final Conclusion
+
+The approved temporary doctor cleanup and the planned database-side verification activities have been completed.
+
+The temporary doctor user account and doctor profile remain inactive and preserved.
+
+The previously completed 43 selected database integrity and security checks matched the expected results.
+
+The team leader reported successful code verification of inactive account login prevention, existing JWT rejection, and token revocation implementation.
+
+The reported production frontend verification confirmed successful customer login, successful doctor directory loading, exclusion of the temporary doctor, and correct display of the expected empty state.
+
+The current database token version of 1 is consistent with the reported implementation.
+
+However, the exact historical token version increment, direct inactive account login rejection, direct rejection of the pre-deactivation JWT, direct doctor directory API response, and independent cache runtime behaviour have not been independently established.
+
+These verification limitations are explicitly documented.
+
+No account reactivation, password reset, permanent deletion, or additional production database modification was performed during the final backend verification.
+
+The planned database-side cleanup and documentation activities are complete within the verified scope.
+
+128. Updated Final Status
+
+Database-side cleanup: COMPLETED
+
+Final selected database integrity verification: 43/43 PASS
+
+Inactive account login prevention code verification: PASSED, AS REPORTED
+
+Existing JWT rejection code verification: PASSED, AS REPORTED
+
+Token revocation implementation verification: PASSED, AS REPORTED
+
+Current token version: VERIFIED AS 1
+
+Production frontend doctor directory exclusion: PASSED, AS REPORTED
+
+Expected frontend empty state: PASSED, AS REPORTED
+
+Direct authentication and JWT runtime verification: NOT INDEPENDENTLY COMPLETED
+
+Exact historical token version increment: NOT INDEPENDENTLY VERIFIED
+
+Direct doctor directory API response verification: NOT INDEPENDENTLY CONFIRMED
+
+Independent cache runtime verification: NOT REPORTED
+
+Additional production database modifications: NONE REPORTED
+
+Temporary account and profile preservation: CONFIRMED
+
+Final backend verification limitations: DOCUMENTED
+
+Pull Request review and authorised merge: PENDING
+
+129. Historical Evidence Preservation Note
+
+Sections 1 through 96 retain the original database cleanup verification evidence and the verification limitations recorded before receiving the final backend report.
+
+Sections 97 through 129 provide the subsequent backend verification update.
+
+Where earlier sections identify backend verification activities as pending, the latest classifications in Sections 97 through 129 describe the results subsequently received.
+
+The historical database verification evidence remains unchanged.
+
+No unsupported production runtime test result has been added.
+
+No additional production database operation was performed to prepare this documentation update.
