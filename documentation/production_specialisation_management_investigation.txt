@@ -1,0 +1,182 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION MANAGEMENT INITIAL INVESTIGATION
+
+1. INVESTIGATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Target Schema: public
+Target Table: specialisations
+
+2. INVESTIGATION BACKGROUND
+
+The MediChannel application requires specialisation management functionality to support the administration of medical specialisations.
+
+The backend team identified a database permission requirement during local testing of the administrator specialisation management functionality.
+
+Following successful local CRUD testing after the required permission adjustment, a production database investigation was requested to evaluate the corresponding database permissions and existing data protection mechanisms.
+
+3. INVESTIGATION OBJECTIVES
+
+The initial investigation focused on the following areas:
+
+- Existing specialisation records.
+- Application database role permissions.
+- Specialisation management requirements.
+- DELETE permission availability.
+- Foreign key relationships.
+- Protection of referenced specialisation records.
+- Production database security considerations.
+
+4. SPECIALISATION MANAGEMENT REQUIREMENTS
+
+The administrator specialisation management functionality requires support for the following CRUD operations:
+
+CREATE: Add new specialisation records.
+
+READ: Retrieve existing specialisation records.
+
+UPDATE: Modify existing specialisation records.
+
+DELETE: Remove specialisation records when permitted by database constraints and application authorization.
+
+The database application role requires appropriate table-level permissions to support these operations.
+
+Application-level authorization must remain responsible for restricting administrative operations to authorized users.
+
+5. EXISTING SPECIALISATION RECORDS
+
+The production database contained five existing specialisation records.
+
+The available specialisations were:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Total Specialisations: 5
+
+Active Specialisations: 5
+
+The existing records were required to remain protected during subsequent permission adjustments and controlled production testing.
+
+6. INITIAL APPLICATION ROLE PERMISSIONS
+
+The initial table-level permissions for the medichannel_app role were inspected.
+
+Target Table: public.specialisations
+
+SELECT Permission: GRANTED
+INSERT Permission: GRANTED
+UPDATE Permission: GRANTED
+DELETE Permission: NOT GRANTED
+
+The existing permissions supported the retrieval, creation and modification of specialisation records.
+
+However, the application database role did not initially have the DELETE permission required for the requested specialisation deletion operation.
+
+7. DELETE PERMISSION REQUIREMENT
+
+The backend team requested the addition of DELETE permission on the production specialisations table.
+
+The requested permission adjustment was limited to the following database objects:
+
+Database Role: medichannel_app
+Database Schema: public
+Database Table: specialisations
+Requested Privilege: DELETE
+
+The requested adjustment did not require unrestricted database access or additional DELETE permissions on unrelated tables.
+
+Initial DELETE Permission Verification: NOT GRANTED
+
+Permission Adjustment Requirement: IDENTIFIED
+
+8. FOREIGN KEY RELATIONSHIP
+
+The relationship between the doctors and specialisations tables was reviewed as part of the production database safety assessment.
+
+Referencing Table: public.doctors
+Referencing Column: specialisation_id
+Referenced Table: public.specialisations
+Referenced Column: specialisation_id
+Foreign Key Constraint: fk_doctors_specialisation
+
+The foreign key relationship ensures that doctor profiles reference valid specialisation records.
+
+9. REFERENTIAL INTEGRITY PROTECTION
+
+The foreign key constraint was verified with the following configuration:
+
+Delete Action: ON DELETE RESTRICT
+Constraint Validation Status: VALIDATED
+
+The ON DELETE RESTRICT configuration prevents the deletion of a specialisation record when it is referenced by an existing doctor profile.
+
+Granting DELETE permission to the application database role does not remove or bypass this foreign key protection.
+
+Referential Integrity Protection: CONFIRMED
+
+10. PRODUCTION DATABASE SECURITY CONSIDERATIONS
+
+The requested permission adjustment was evaluated according to the principle of least privilege.
+
+The following security considerations were identified:
+
+- Grant only the required table-level privilege.
+- Preserve existing foreign key constraints.
+- Preserve existing database validation rules.
+- Avoid granting unrestricted database permissions.
+- Preserve existing audit log protection mechanisms.
+- Avoid unnecessary changes to existing production records.
+- Restrict production testing to controlled temporary records.
+- Verify database permissions after the adjustment.
+- Preserve application-level administrator authorization.
+
+11. INITIAL INVESTIGATION FINDINGS
+
+The initial investigation established the following findings:
+
+- Five active specialisation records were available.
+- SELECT permission was already granted.
+- INSERT permission was already granted.
+- UPDATE permission was already granted.
+- DELETE permission was not initially granted.
+- The backend team requested the missing DELETE permission.
+- The doctors table referenced the specialisations table through a foreign key constraint.
+- The foreign key used ON DELETE RESTRICT.
+- The foreign key constraint was validated.
+- A targeted permission adjustment was identified as the appropriate database-side action for the requested functionality.
+
+12. INVESTIGATION SUMMARY
+
+Existing Specialisation Records: 5
+Active Specialisation Records: 5
+SELECT Permission: GRANTED
+INSERT Permission: GRANTED
+UPDATE Permission: GRANTED
+Initial DELETE Permission: NOT GRANTED
+DELETE Permission Requirement: IDENTIFIED
+Foreign Key Relationship: CONFIRMED
+Referential Integrity Protection: CONFIRMED
+
+Initial Investigation Status: COMPLETED
+
+13. SCOPE AND SECURITY NOTE
+
+This document records the initial production specialisation management investigation and the database permission requirement identified during the investigation.
+
+The permission status documented here represents the initial state before the requested DELETE privilege adjustment.
+
+The foreign key configuration was confirmed during the production database safety verification.
+
+The subsequent permission adjustment, post-adjustment verification, production API CRUD testing and temporary record cleanup are documented separately.
+
+The investigation does not independently establish the correctness of every backend authorization rule or application operation.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.
