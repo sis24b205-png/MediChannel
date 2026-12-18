@@ -1,0 +1,720 @@
+MEDICHANNEL – PRODUCTION DOCTOR ACCOUNT AND PROFILE MAPPING VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Type: Doctor Account and Profile Mapping Verification
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+Following the controlled production doctor registration API test, the backend team reported a successful HTTP 201 Created response.
+
+The reported registration operation created one temporary doctor user account and its associated doctor profile.
+
+Additional read-only database verification was performed to confirm the relationship between the newly created user account, doctor profile and existing specialisation.
+
+The verification focused on the following production database tables:
+
+- public.users
+- public.doctors
+- public.specialisations
+
+The purpose of this verification was to establish whether the database records were correctly associated following the reported successful doctor registration operation.
+
+3. VERIFICATION OBJECTIVES
+
+The doctor account and profile mapping verification focused on the following objectives:
+
+- Confirm the existence of the temporary doctor user account.
+- Verify the assigned user ID.
+- Verify the assigned user role.
+- Verify the user account active status.
+- Confirm the existence of the associated doctor profile.
+- Verify the assigned doctor ID.
+- Verify the doctor full name.
+- Verify the doctor profile active status.
+- Confirm the doctor-to-user relationship.
+- Confirm the doctor-to-specialisation relationship.
+- Verify the associated specialisation name.
+- Verify the associated specialisation active status.
+- Compare the observed database values with the reported registration information.
+- Preserve production database security and data integrity.
+
+4. RELATED DOCUMENTATION
+
+The production doctor registration pre-test verification is documented in:
+
+documentation/production_doctor_registration_pre_test_verification.txt
+
+The reported doctor registration API result and associated database verification are documented in:
+
+documentation/production_doctor_registration_api_verification.txt
+
+This document provides additional detail regarding the database account and profile relationships established following the controlled registration operation.
+
+5. REPORTED DOCTOR REGISTRATION INFORMATION
+
+The backend team reported the following information following the controlled production registration test:
+
+HTTP Status Code: 201
+
+HTTP Status Description: Created
+
+Assigned User ID: 4
+
+Assigned Doctor ID: 1
+
+Assigned User Role: DOCTOR
+
+Reported Active Status: TRUE
+
+Requested Doctor Full Name: Temporary Test Doctor
+
+Requested Specialisation ID: 4
+
+Requested Specialisation Name: Neurology
+
+The reported user ID and doctor ID were used to identify the corresponding production database records.
+
+The expected doctor full name and specialisation were subsequently verified directly in the production database.
+
+6. DATABASE SCHEMA INSPECTION
+
+The production database table column information was inspected to identify the appropriate fields for account and profile mapping verification.
+
+Relevant Users Table Columns:
+
+- user_id
+- role
+- is_active
+
+Relevant Doctors Table Columns:
+
+- doctor_id
+- user_id
+- specialisation_id
+- full_name
+- is_active
+
+Relevant Specialisations Table Columns:
+
+- specialisation_id
+- name
+- is_active
+
+These columns provided the necessary information to verify the account, profile and specialisation relationships without retrieving sensitive authentication information.
+
+The production users table did not contain a plain email column named email.
+
+An initial verification query referencing that column returned PostgreSQL error SQLSTATE 42703, indicating an undefined column.
+
+The table column information was subsequently inspected, and the verification query was corrected to use the appropriate non-sensitive columns and record identifiers.
+
+The corrected read-only verification query successfully retrieved the required account and profile mapping information.
+
+No database schema modification was required to resolve the query error.
+
+7. TEMPORARY DOCTOR USER ACCOUNT VERIFICATION
+
+Target Table: public.users
+
+Record Identifier: user_id
+
+Observed User ID: 4
+
+Observed User Role: DOCTOR
+
+Observed User Active Status: TRUE
+
+User Account Exists: YES
+
+User ID Verification: PASS
+
+User Role Verification: PASS
+
+User Active Status Verification: PASS
+
+The production database inspection confirmed that the temporary doctor user account existed with the expected user ID and assigned role.
+
+The observed active status indicated that the user account was marked active in the database at the time of verification.
+
+The active status alone does not independently establish successful authentication or authorization through the backend application.
+
+8. TEMPORARY DOCTOR PROFILE VERIFICATION
+
+Target Table: public.doctors
+
+Record Identifier: doctor_id
+
+Observed Doctor ID: 1
+
+Observed Associated User ID: 4
+
+Observed Doctor Full Name: Temporary Test Doctor
+
+Observed Specialisation ID: 4
+
+Observed Doctor Profile Active Status: TRUE
+
+Doctor Profile Exists: YES
+
+Doctor ID Verification: PASS
+
+Doctor Full Name Verification: PASS
+
+Doctor Profile Active Status Verification: PASS
+
+The production database inspection confirmed that the temporary doctor profile existed with the expected doctor ID.
+
+The observed full name was consistent with the fictional doctor information supplied for the controlled registration test.
+
+The doctor profile was marked active at the time of verification.
+
+The active profile status alone does not independently establish that the doctor was available through the public doctor listing API.
+
+9. DOCTOR-TO-USER RELATIONSHIP VERIFICATION
+
+Parent Table: public.users
+
+Parent Record Identifier: user_id
+
+Parent Record Value: 4
+
+Referencing Table: public.doctors
+
+Referencing Column: user_id
+
+Referencing Record Value: 4
+
+Associated Doctor ID: 1
+
+Observed Relationship:
+
+users.user_id = doctors.user_id
+
+Observed Mapping:
+
+User ID 4 is associated with Doctor ID 1.
+
+Doctor-to-User Relationship Verification: PASS
+
+The observed doctor profile referenced the expected existing user account.
+
+The associated user account had the DOCTOR role.
+
+The verified relationship was consistent with the intended doctor account and profile data model.
+
+10. DOCTOR-TO-SPECIALISATION RELATIONSHIP VERIFICATION
+
+Parent Table: public.specialisations
+
+Parent Record Identifier: specialisation_id
+
+Parent Record Value: 4
+
+Referencing Table: public.doctors
+
+Referencing Column: specialisation_id
+
+Referencing Record Value: 4
+
+Associated Doctor ID: 1
+
+Observed Relationship:
+
+specialisations.specialisation_id = doctors.specialisation_id
+
+Observed Mapping:
+
+Doctor ID 1 is associated with Specialisation ID 4.
+
+Doctor-to-Specialisation Relationship Verification: PASS
+
+The observed doctor profile referenced the expected existing specialisation record.
+
+The relationship was consistent with the specialisation requested for the controlled doctor registration test.
+
+11. ASSOCIATED SPECIALISATION VERIFICATION
+
+Target Table: public.specialisations
+
+Observed Specialisation ID: 4
+
+Observed Specialisation Name: Neurology
+
+Observed Specialisation Active Status: TRUE
+
+Specialisation Record Exists: YES
+
+Specialisation ID Verification: PASS
+
+Specialisation Name Verification: PASS
+
+Specialisation Active Status Verification: PASS
+
+The production database inspection confirmed that the associated specialisation existed and was active.
+
+The observed specialisation name matched the expected Neurology specialisation.
+
+The temporary doctor registration operation did not require an additional specialisation record.
+
+12. COMBINED ACCOUNT AND PROFILE MAPPING RESULTS
+
+The combined database verification established the following record relationships:
+
+User Account Information:
+
+User ID: 4
+User Role: DOCTOR
+User Active Status: TRUE
+
+Doctor Profile Information:
+
+Doctor ID: 1
+Associated User ID: 4
+Doctor Full Name: Temporary Test Doctor
+Associated Specialisation ID: 4
+Doctor Profile Active Status: TRUE
+
+Specialisation Information:
+
+Specialisation ID: 4
+Specialisation Name: Neurology
+Specialisation Active Status: TRUE
+
+Combined Account and Profile Mapping Verification: PASS
+
+The observed database records were consistent with the expected temporary doctor registration information.
+
+13. DATABASE RELATIONSHIP STRUCTURE
+
+The verified relationship structure can be represented as follows:
+
+public.users
+
+    user_id = 4
+    role = DOCTOR
+    is_active = TRUE
+
+public.doctors
+
+    doctor_id = 1
+    user_id = 4
+    specialisation_id = 4
+    full_name = Temporary Test Doctor
+    is_active = TRUE
+
+public.specialisations
+
+    specialisation_id = 4
+    name = Neurology
+    is_active = TRUE
+
+Relationship 01:
+
+public.doctors.user_id references public.users.user_id.
+
+Relationship 02:
+
+public.doctors.specialisation_id references public.specialisations.specialisation_id.
+
+Both inspected relationships resolved to the expected existing production database records.
+
+The verification confirmed the observed relationships for the temporary doctor profile.
+
+It does not constitute a comprehensive relationship integrity assessment of every production database record.
+
+14. ACCOUNT AND PROFILE ACTIVE STATUS VERIFICATION
+
+The active status values of the temporary user account, doctor profile and associated specialisation were inspected.
+
+User Account Active Status: TRUE
+
+Doctor Profile Active Status: TRUE
+
+Specialisation Active Status: TRUE
+
+Account and Profile Active Status Verification: PASS
+
+All three inspected records were marked active at the time of verification.
+
+The observed values were consistent with the expected state following successful doctor registration.
+
+The active status values represent database record attributes.
+
+They do not independently establish successful doctor login, token validity, backend authorization or public doctor listing availability.
+
+15. API RESPONSE AND DATABASE VALUE COMPARISON
+
+The backend team reported that the registration API response did not include the following fields:
+
+- fullName
+- specialisationId
+
+The corresponding database values were inspected directly.
+
+Doctor Full Name:
+
+API Response Field: Not included in the reported response
+Observed Database Value: Temporary Test Doctor
+Database Value Verification: PASS
+
+Specialisation ID:
+
+API Response Field: Not included in the reported response
+Observed Database Value: 4
+Database Value Verification: PASS
+
+Specialisation Name:
+
+Expected Value: Neurology
+Observed Database Value: Neurology
+Database Value Verification: PASS
+
+The database verification confirmed that the expected doctor full name and specialisation relationship existed despite the reported API response field omissions.
+
+The complete API response contract was not independently reviewed during this verification.
+
+Therefore, the absence of these response fields was not classified as a confirmed backend defect.
+
+16. POST-REGISTRATION DATABASE COUNT CONFIRMATION
+
+The production database record counts were inspected following the controlled registration operation.
+
+Total User Accounts:
+
+Pre-Test Count: 3
+Post-Registration Count: 4
+Observed Difference: +1
+
+Doctor Accounts:
+
+Pre-Test Count: 0
+Post-Registration Count: 1
+Observed Difference: +1
+
+Doctor Profiles:
+
+Pre-Test Count: 0
+Post-Registration Count: 1
+Observed Difference: +1
+
+Active Specialisations:
+
+Pre-Test Count: 5
+Post-Registration Count: 5
+Observed Difference: 0
+
+Record Count Verification: PASS
+
+The observed record count changes were consistent with the creation of one temporary doctor account and one associated doctor profile.
+
+The active specialisation count remained unchanged.
+
+These count comparisons support the observed mapping results but do not independently establish that every existing production record remained unchanged.
+
+17. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries are provided to support reproducibility of selected account and profile mapping verification checks.
+
+Relevant Database Column Inspection:
+
+    SELECT
+        table_name,
+        column_name,
+        data_type
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND (
+          (
+              table_name = 'users'
+              AND column_name IN (
+                  'user_id',
+                  'role',
+                  'is_active'
+              )
+          )
+          OR
+          (
+              table_name = 'doctors'
+              AND column_name IN (
+                  'doctor_id',
+                  'user_id',
+                  'specialisation_id',
+                  'full_name',
+                  'is_active'
+              )
+          )
+          OR
+          (
+              table_name = 'specialisations'
+              AND column_name IN (
+                  'specialisation_id',
+                  'name',
+                  'is_active'
+              )
+          )
+      )
+    ORDER BY table_name, ordinal_position;
+
+Temporary User Account Verification:
+
+    SELECT
+        user_id,
+        role,
+        is_active
+    FROM public.users
+    WHERE user_id = 4;
+
+Temporary Doctor Profile Verification:
+
+    SELECT
+        doctor_id,
+        user_id,
+        specialisation_id,
+        full_name,
+        is_active
+    FROM public.doctors
+    WHERE doctor_id = 1;
+
+Doctor-to-User Relationship Verification:
+
+    SELECT
+        u.user_id,
+        u.role,
+        u.is_active AS user_active,
+        d.doctor_id,
+        d.user_id AS doctor_user_id,
+        d.is_active AS doctor_active
+    FROM public.users u
+    JOIN public.doctors d
+        ON d.user_id = u.user_id
+    WHERE u.user_id = 4
+      AND d.doctor_id = 1;
+
+Doctor-to-Specialisation Relationship Verification:
+
+    SELECT
+        d.doctor_id,
+        d.specialisation_id,
+        s.name AS specialisation_name,
+        s.is_active AS specialisation_active
+    FROM public.doctors d
+    JOIN public.specialisations s
+        ON s.specialisation_id = d.specialisation_id
+    WHERE d.doctor_id = 1;
+
+Combined Account and Profile Mapping Verification:
+
+    SELECT
+        u.user_id,
+        u.role,
+        u.is_active AS user_active,
+        d.doctor_id,
+        d.user_id AS doctor_user_id,
+        d.full_name,
+        d.is_active AS doctor_active,
+        s.specialisation_id,
+        s.name AS specialisation_name,
+        s.is_active AS specialisation_active
+    FROM public.users u
+    JOIN public.doctors d
+        ON d.user_id = u.user_id
+    JOIN public.specialisations s
+        ON s.specialisation_id = d.specialisation_id
+    WHERE u.user_id = 4
+      AND d.doctor_id = 1;
+
+Combined Expected Mapping Verification:
+
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.users u
+        JOIN public.doctors d
+            ON d.user_id = u.user_id
+        JOIN public.specialisations s
+            ON s.specialisation_id = d.specialisation_id
+        WHERE u.user_id = 4
+          AND u.role = 'DOCTOR'
+          AND u.is_active = TRUE
+          AND d.doctor_id = 1
+          AND d.full_name = 'Temporary Test Doctor'
+          AND d.is_active = TRUE
+          AND s.specialisation_id = 4
+          AND s.name = 'Neurology'
+          AND s.is_active = TRUE
+    ) AS expected_mapping_exists;
+
+Production Record Count Verification:
+
+    SELECT
+        (SELECT COUNT(*)
+         FROM public.users) AS total_users,
+
+        (SELECT COUNT(*)
+         FROM public.users
+         WHERE role = 'DOCTOR') AS doctor_accounts,
+
+        (SELECT COUNT(*)
+         FROM public.doctors) AS doctor_profiles,
+
+        (SELECT COUNT(*)
+         FROM public.specialisations
+         WHERE is_active = TRUE) AS active_specialisations;
+
+These queries are provided as reference verification queries.
+
+They are not presented as an exact historical SQL execution transcript.
+
+The combined expected mapping query is an additional reproducibility query and is not presented as a separately executed historical test.
+
+Executing these queries retrieves the database state at the time of execution.
+
+The expected active status values may change following an authorized temporary doctor deactivation operation.
+
+The reference queries do not reconstruct the historical post-registration database snapshot.
+
+18. DATABASE SECURITY AND DATA PROTECTION
+
+The account and profile mapping verification was performed using read-only database inspection.
+
+The verification focused on the minimum database information required to confirm the expected relationships.
+
+The following security principles were maintained:
+
+- Use record identifiers to locate the relevant temporary records.
+- Retrieve only the necessary account and profile attributes.
+- Avoid retrieving database passwords.
+- Avoid retrieving password hashes.
+- Avoid retrieving encrypted email values.
+- Avoid retrieving email hashes.
+- Avoid retrieving authentication tokens.
+- Avoid retrieving unnecessary personal information.
+- Preserve existing production user accounts.
+- Preserve existing doctor profiles.
+- Preserve existing specialisation records.
+- Preserve database role permissions.
+- Preserve database constraints.
+- Preserve audit log protection mechanisms.
+
+No production database records were modified during the account and profile mapping verification.
+
+No additional database privileges were granted during this verification.
+
+No database constraints or security mechanisms were modified.
+
+19. TEMPORARY DOCTOR CLEANUP CONSIDERATIONS
+
+The verified temporary doctor account and profile identifiers were established for subsequent cleanup planning.
+
+Temporary User ID: 4
+
+Temporary Doctor ID: 1
+
+Associated Specialisation ID: 4
+
+Observed User Active Status: TRUE
+
+Observed Doctor Profile Active Status: TRUE
+
+Temporary Doctor Cleanup Status: PENDING
+
+Any subsequent cleanup operation must distinguish the temporary doctor user account and doctor profile from the existing specialisation record.
+
+The associated Neurology specialisation is an existing production record and must not be removed as part of the temporary doctor cleanup.
+
+The preferred cleanup approach is the supported deactivation of both the temporary user account and the associated doctor profile, subject to backend capability confirmation and appropriate authorization.
+
+Any cleanup operation must preserve the relevant database relationships, security configuration and audit log history.
+
+Authentication restrictions, token invalidation and public doctor listing visibility must also be considered.
+
+Detailed dependency verification and cleanup readiness assessment are documented separately.
+
+No cleanup operation was executed during this mapping verification.
+
+20. ACCOUNT AND PROFILE MAPPING VERIFICATION SUMMARY
+
+Temporary User Account Exists: PASS
+
+Assigned User ID Verification: PASS
+
+Assigned User Role Verification: PASS
+
+User Account Active Status Verification: PASS
+
+Temporary Doctor Profile Exists: PASS
+
+Assigned Doctor ID Verification: PASS
+
+Doctor Full Name Verification: PASS
+
+Doctor Profile Active Status Verification: PASS
+
+Doctor-to-User Relationship Verification: PASS
+
+Doctor-to-Specialisation Relationship Verification: PASS
+
+Specialisation ID Verification: PASS
+
+Specialisation Name Verification: PASS
+
+Specialisation Active Status Verification: PASS
+
+Post-Registration Record Count Verification: PASS
+
+API Response Field Limitations: DOCUMENTED
+
+Production Database Modifications During Verification: NONE
+
+Temporary Doctor Cleanup: PENDING
+
+Account and Profile Mapping Verification: COMPLETED
+
+21. VERIFICATION CONCLUSION
+
+The production doctor account and profile mapping verification confirmed the expected database relationships following the controlled doctor registration operation.
+
+The temporary doctor user account existed with user ID 4, the DOCTOR role and an active status.
+
+The associated doctor profile existed with doctor ID 1 and referenced user ID 4.
+
+The doctor profile contained the expected fictional doctor name, Temporary Test Doctor.
+
+The doctor profile was associated with specialisation ID 4, representing the existing active Neurology specialisation.
+
+The user account, doctor profile and associated specialisation were marked active at the time of verification.
+
+The observed database values confirmed that the doctor full name and specialisation relationship were present despite the reported API response field omissions.
+
+The production record counts were consistent with the creation of one temporary doctor account and its associated doctor profile.
+
+The account and profile mapping verification was completed without modifying production database records, permissions, constraints or audit log protection mechanisms.
+
+The temporary doctor cleanup remained a separate pending activity.
+
+22. SCOPE AND SECURITY NOTE
+
+This document records the production database account and profile mapping verification associated with the controlled temporary doctor registration test.
+
+The documented values represent the database state observed during the relevant verification period.
+
+The verification focuses on the temporary doctor user account, its associated doctor profile and the existing Neurology specialisation.
+
+The reference SQL queries are provided to support reproducibility of selected verification checks.
+
+The verification does not establish successful temporary doctor authentication, complete backend authorization, public doctor listing availability or completed temporary doctor cleanup.
+
+The complete API response contract was not independently reviewed.
+
+The verification does not constitute a comprehensive production database security audit.
+
+Database passwords, connection strings, authentication tokens, password hashes, encrypted email values, email hashes, test account email addresses and other sensitive information are excluded from this documentation.
