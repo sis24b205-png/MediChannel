@@ -1,0 +1,961 @@
+MEDICHANNEL – PRODUCTION USER DEACTIVATION AUDIT LOG VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Environment: Production
+Verification Type: User Deactivation Audit Log Verification
+
+2. VERIFICATION BACKGROUND
+
+A controlled temporary doctor registration test was previously completed in the MediChannel production environment.
+
+The registration operation created a temporary doctor user account and an associated doctor profile.
+
+Following successful registration verification, the backend and database teams coordinated an approved cleanup procedure.
+
+The agreed procedure required the temporary user account to be deactivated through the existing administrative backend API.
+
+The backend team reported that the account deactivation operation was successfully completed.
+
+The database team subsequently verified the persisted account status and inspected the production audit logs to confirm that the deactivation operation was recorded.
+
+The cleanup procedure was designed to preserve historical audit information rather than permanently remove the temporary account and its associated records.
+
+3. VERIFICATION OBJECTIVES
+
+The objectives of this verification were to:
+
+- Identify the audit event associated with the temporary user account deactivation.
+- Verify the audit event identifier.
+- Verify the actor user identifier.
+- Verify the target entity type.
+- Verify the target user identifier.
+- Confirm the recorded action.
+- Confirm the recorded operation outcome.
+- Verify the recorded event timestamp.
+- Compare the audit event with the reported backend operation.
+- Confirm the associated user account status.
+- Inspect the preservation of relevant historical audit records.
+- Verify the existing audit log protection configuration.
+- Verify application database role permissions on the audit_logs table.
+- Document verification limitations.
+- Preserve existing production data and security configurations.
+
+4. RELATED DOCUMENTATION
+
+This verification follows the previously completed doctor registration, trigger inspection and user account deactivation documentation.
+
+Related documentation files:
+
+- production_doctor_registration_pre_test_verification.txt
+- production_doctor_registration_api_verification.txt
+- production_doctor_account_profile_mapping_verification.txt
+- production_doctor_registration_audit_log_verification.txt
+- production_doctor_dependency_and_cleanup_readiness_verification.txt
+- production_doctor_deactivation_trigger_verification.txt
+- production_user_account_deactivation_api_verification.txt
+
+These documents establish the registration history, account relationships, deactivation requirements and observed production database state.
+
+5. TEMPORARY ACCOUNT IDENTIFICATION
+
+The temporary doctor account was identified using the following information:
+
+User ID: 4
+User Role: DOCTOR
+Associated Doctor ID: 1
+Doctor Name: Temporary Test Doctor
+Specialisation ID: 4
+Specialisation Name: Neurology
+
+The account was created for controlled production testing.
+
+The approved cleanup procedure required the account and its associated doctor profile to be maintained in an inactive state.
+
+Historical audit records associated with the temporary account were required to remain available.
+
+6. BACKEND USER DEACTIVATION OPERATION
+
+The backend team reported performing the following production API operation:
+
+PATCH /api/admin/users/4/status
+
+HTTP Method: PATCH
+Target User ID: 4
+Operation: User Account Deactivation
+Reported HTTP Status: 200 OK
+Reported Previous Account Status: Active
+Reported Current Account Status: Inactive
+Reported Test Result: PASSED
+
+The backend team also reported that a subsequent GET request confirmed the inactive account status.
+
+The exact request payload, response payload and complete backend execution logs were not supplied as part of the database audit verification.
+
+The database team did not independently execute the API operation.
+
+7. EXPECTED AUDIT LOGGING BEHAVIOUR
+
+The backend team reported that the existing user account deactivation mechanism supports USER_DEACTIVATED audit logging.
+
+Following successful account deactivation, the expected audit event was required to identify:
+
+- The user responsible for the operation.
+- The type of operation performed.
+- The target entity type.
+- The target user identifier.
+- The operation outcome.
+- The event occurrence timestamp.
+
+The audit event was expected to remain available following the subsequent doctor profile cleanup.
+
+The database team performed a read-only inspection to determine whether the expected event was present.
+
+8. PRODUCTION DATABASE VERIFICATION METHOD
+
+The audit verification was performed using the Neon SQL Editor.
+
+Selected database environment:
+
+Project: MediChannel
+Branch: production
+Database: medichannel_db
+
+Read-only SELECT statements were used to inspect the relevant audit records and database metadata.
+
+The verification did not require any modification of the audit_logs table.
+
+Sensitive authentication information and IP addresses were excluded from the documented audit results.
+
+9. AUDIT LOG TABLE STRUCTURE
+
+The relevant production audit_logs table structure had previously been inspected.
+
+Observed columns:
+
+audit_log_id: bigint
+actor_user_id: bigint
+action: varchar
+target_type: varchar
+target_id: bigint
+outcome: varchar
+ip_address: inet
+occurred_at: timestamp with time zone
+
+The selected verification queries retrieved only the fields required to establish the event identity, actor, target, action, outcome and occurrence time.
+
+The ip_address column was intentionally excluded from the documented query results.
+
+10. USER DEACTIVATION AUDIT QUERY
+
+The following read-only query was executed to identify the successful deactivation event associated with User ID 4:
+
+SELECT
+    audit_log_id,
+    actor_user_id,
+    action,
+    target_type,
+    target_id,
+    outcome,
+    occurred_at AT TIME ZONE 'Asia/Colombo' AS occurred_at_sl
+FROM public.audit_logs
+WHERE action = 'USER_DEACTIVATED'
+    AND target_type = 'USER'
+    AND target_id = 4
+ORDER BY occurred_at DESC;
+
+The query restricted the results to the USER_DEACTIVATED action and the relevant target user account.
+
+The event timestamp was displayed using the Asia/Colombo time zone.
+
+No audit records were modified by this query.
+
+11. OBSERVED USER DEACTIVATION AUDIT RESULT
+
+Total Matching Audit Records Returned: 1
+
+The following audit record was observed:
+
+Audit Log ID: 78
+Actor User ID: 1
+Action: USER_DEACTIVATED
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+
+Occurrence Date: 18 December 2026
+Occurrence Time: 21:40:02.785816
+Time Zone: Asia/Colombo
+
+The observed audit event matched the expected action and target account.
+
+The recorded outcome was SUCCESS.
+
+User Deactivation Audit Event Verification: PASS
+
+12. AUDIT EVENT IDENTIFIER VERIFICATION
+
+Observed Audit Log ID: 78
+
+The audit event was identified using its unique audit_log_id value.
+
+The identifier allows the selected event to be retrieved during subsequent verification activities.
+
+The record was associated with the USER_DEACTIVATED action.
+
+The identifier was retained for the final audit preservation checks.
+
+Audit Event Identifier Verification: PASS
+
+13. ACTOR USER IDENTIFIER VERIFICATION
+
+Observed Actor User ID: 1
+
+The actor_user_id field identifies the user account recorded as responsible for the operation.
+
+The recorded actor was different from the temporary doctor account being deactivated.
+
+Actor User ID: 1
+Target User ID: 4
+
+Previous production account verification identified User ID 1 as the administrator account.
+
+The observed actor identifier was consistent with the reported administrative deactivation operation.
+
+The audit record does not independently establish the complete authentication or authorisation process used by the backend request.
+
+Actor Identifier Verification: PASS
+
+14. AUDIT TARGET VERIFICATION
+
+Observed Target Type: USER
+Observed Target ID: 4
+
+The target identifier matched the temporary doctor user account.
+
+The target type was USER rather than DOCTOR.
+
+This distinction is important because the backend operation deactivated the user account.
+
+The associated Doctor ID 1 profile required a separate approved database-side update.
+
+The USER_DEACTIVATED audit event should therefore not be interpreted as evidence that the doctor profile was automatically deactivated.
+
+Target Type Verification: PASS
+Target Identifier Verification: PASS
+
+15. AUDIT ACTION VERIFICATION
+
+Expected Action: USER_DEACTIVATED
+Observed Action: USER_DEACTIVATED
+
+The observed action matched the expected audit event for the backend user account deactivation operation.
+
+The action identifies the recorded operation as user account deactivation.
+
+It is distinct from the previously recorded DOCTOR_ACCOUNT_CREATED event.
+
+Audit Action Verification: PASS
+
+16. AUDIT OUTCOME VERIFICATION
+
+Expected Outcome: SUCCESS
+Observed Outcome: SUCCESS
+
+The audit record indicated that the user account deactivation operation was recorded as successful.
+
+The recorded outcome was consistent with the backend team's reported HTTP 200 OK response.
+
+The audit outcome was also consistent with the independently observed inactive user account status.
+
+The SUCCESS value does not independently establish successful enforcement of every related authentication or directory behaviour.
+
+Audit Outcome Verification: PASS
+
+17. AUDIT EVENT TIMESTAMP VERIFICATION
+
+Observed Event Date: 18 December 2026
+
+Observed Event Time:
+
+21:40:02.785816
+
+Displayed Time Zone:
+
+Asia/Colombo
+
+Sri Lanka Standard Time:
+
+UTC+05:30
+
+Equivalent UTC Timestamp:
+
+2026-12-18 16:10:02.785816 UTC
+
+The UTC value is derived from the observed Asia/Colombo timestamp.
+
+The audit timestamp establishes the recorded occurrence time of the event.
+
+It does not independently establish the exact API request start time, response completion time or total API execution duration.
+
+Audit Timestamp Verification: PASS
+
+18. USER ACCOUNT STATUS CORRELATION
+
+The temporary user account was independently inspected following the reported backend deactivation operation.
+
+Observed user account information:
+
+User ID: 4
+Role: DOCTOR
+Active Status: FALSE
+Token Version: 1
+Failed Login Attempts: 0
+Locked Until: NULL
+Must Change Password: TRUE
+
+The account remained present in the users table.
+
+The inactive account status was consistent with the recorded USER_DEACTIVATED audit event.
+
+The user account was not permanently deleted.
+
+Account Status and Audit Event Consistency: PASS
+
+19. TOKEN VERSION VERIFICATION LIMITATION
+
+The current token version of User ID 4 was observed as one.
+
+The production token_version column was configured as:
+
+Data Type: bigint
+Default Value: 0
+Nullable: NO
+
+The observed current value was consistent with a token version increment.
+
+However, the actual token version immediately before the deactivation operation was not captured in the available database evidence.
+
+The USER_DEACTIVATED audit record did not contain a before-and-after token version comparison.
+
+Therefore, the audit event does not independently establish the exact token version increment.
+
+Current Token Version: VERIFIED
+
+Exact Before-and-After Increment: NOT FULLY CONFIRMED
+
+Previously Issued JWT Rejection: REQUIRES BACKEND RUNTIME EVIDENCE
+
+20. ASSOCIATED DOCTOR PROFILE STATUS
+
+Following the backend user account deactivation, the associated doctor profile was inspected.
+
+Observed state before the separate doctor profile cleanup:
+
+User ID: 4
+User Active Status: FALSE
+Doctor ID: 1
+Doctor Active Status: TRUE
+
+The observed status difference was consistent with the previously inspected backend service and database trigger configurations.
+
+The USER_DEACTIVATED audit event related to the user account operation.
+
+It did not independently establish doctor profile deactivation.
+
+The subsequent approved doctor profile update is documented separately.
+
+21. HISTORICAL AUDIT EVENT CORRELATION
+
+The selected historical audit records associated with the production testing activities included:
+
+Audit Log ID: 75
+
+Actor User ID: 1
+Action: LOGIN_SUCCESS
+Target Type: USER
+Target ID: 1
+Outcome: SUCCESS
+Occurrence Time: 2026-12-18 16:45:32.404920
+Time Zone: Asia/Colombo
+
+Audit Log ID: 76
+
+Actor User ID: 1
+Action: DOCTOR_ACCOUNT_CREATED
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+Occurrence Time: 2026-12-18 16:45:46.739100
+Time Zone: Asia/Colombo
+
+Audit Log ID: 78
+
+Actor User ID: 1
+Action: USER_DEACTIVATED
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+Occurrence Time: 2026-12-18 21:40:02.785816
+Time Zone: Asia/Colombo
+
+These selected records establish a documented sequence of administrative login, temporary doctor account creation and subsequent user account deactivation.
+
+The selected records do not represent the complete production audit history.
+
+No conclusion is made about the contents of audit records outside the selected identifiers.
+
+22. SELECTED AUDIT EVENT CHRONOLOGY
+
+First Selected Event:
+
+Audit Log ID: 75
+Action: LOGIN_SUCCESS
+Target User ID: 1
+
+Second Selected Event:
+
+Audit Log ID: 76
+Action: DOCTOR_ACCOUNT_CREATED
+Target User ID: 4
+
+Third Selected Event:
+
+Audit Log ID: 78
+Action: USER_DEACTIVATED
+Target User ID: 4
+
+All three selected events recorded the outcome SUCCESS.
+
+The creation and deactivation events referred to the same temporary user account.
+
+The chronology was consistent with the controlled production registration and cleanup procedure.
+
+Selected Audit Event Chronology Verification: PASS
+
+23. ACTOR AND TARGET DISTINCTION
+
+The audit_logs table records actor_user_id separately from target_id.
+
+The actor identifier represents the recorded user responsible for an operation.
+
+The target identifier represents the entity affected by the operation, interpreted together with target_type.
+
+For the deactivation event:
+
+Actor User ID: 1
+Target Type: USER
+Target ID: 4
+
+User ID 4 was the target of the operation rather than its recorded actor.
+
+This distinction was important during the subsequent dependency and audit preservation verification.
+
+An absence of audit records where User ID 4 is the actor does not indicate an absence of historical audit records associated with User ID 4 as a target.
+
+24. AUDIT ACTOR DEPENDENCY VERIFICATION
+
+The following read-only query was executed during the cleanup dependency verification:
+
+SELECT
+    COUNT(*) AS audit_actor_records
+FROM public.audit_logs
+WHERE actor_user_id = 4;
+
+Observed Result:
+
+audit_actor_records: 0
+
+No audit records were found where the temporary doctor account was recorded as the actor at the time of inspection.
+
+However, audit records targeting User ID 4 remained present.
+
+These included:
+
+- DOCTOR_ACCOUNT_CREATED.
+- USER_DEACTIVATED.
+
+The actor dependency count was not used as justification for deleting the temporary account or its audit history.
+
+The approved cleanup procedure continued to preserve the account and relevant historical records.
+
+25. POST-CLEANUP AUDIT PRESERVATION QUERY
+
+Following the approved doctor profile deactivation, the selected historical audit records were inspected again.
+
+The following query represents the read-only verification used to retrieve the selected records:
+
+SELECT
+    audit_log_id,
+    actor_user_id,
+    action,
+    target_type,
+    target_id,
+    outcome,
+    occurred_at AT TIME ZONE 'Asia/Colombo' AS occurred_at_sl
+FROM public.audit_logs
+WHERE audit_log_id IN (75, 76, 78)
+ORDER BY audit_log_id;
+
+The query was restricted to the three previously identified audit records.
+
+The verification was performed to confirm their continued presence and consistency following the approved cleanup operation.
+
+26. POST-CLEANUP AUDIT PRESERVATION RESULTS
+
+Audit Log ID 75:
+
+Record Present: YES
+Action: LOGIN_SUCCESS
+Actor User ID: 1
+Target Type: USER
+Target ID: 1
+Outcome: SUCCESS
+
+Audit Log ID 76:
+
+Record Present: YES
+Action: DOCTOR_ACCOUNT_CREATED
+Actor User ID: 1
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+
+Audit Log ID 78:
+
+Record Present: YES
+Action: USER_DEACTIVATED
+Actor User ID: 1
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+
+The displayed occurrence timestamps remained consistent with the previously observed values.
+
+Total Selected Audit Records: 3
+Selected Audit Records Preserved: 3
+
+Selected Audit Preservation Verification: PASS
+
+The verification confirmed the preservation of the selected records and their displayed fields.
+
+It was not a comprehensive comparison of every column or every record in the audit_logs table.
+
+27. AUDIT LOG PROTECTION TRIGGER
+
+The production audit_logs table contains a custom trigger intended to prevent unauthorised modification of historical audit records.
+
+Observed Trigger Name:
+
+trg_audit_logs_prevent_changes
+
+Associated Function:
+
+prevent_audit_log_changes()
+
+Observed Trigger Status:
+
+O
+
+Trigger Timing:
+
+BEFORE
+
+Trigger Events:
+
+DELETE
+UPDATE
+TRUNCATE
+
+Execution Level:
+
+FOR EACH STATEMENT
+
+The observed configuration was consistent with the established audit log protection design.
+
+The trigger remained enabled during the final database verification.
+
+28. AUDIT TRIGGER INSPECTION QUERY
+
+The following read-only reference query can be used to inspect the relevant audit log trigger configuration:
+
+SELECT
+    c.relname AS table_name,
+    t.tgname AS trigger_name,
+    t.tgenabled AS trigger_status,
+    p.proname AS function_name,
+    pg_get_triggerdef(t.oid) AS trigger_definition
+FROM pg_trigger t
+JOIN pg_class c
+    ON t.tgrelid = c.oid
+JOIN pg_namespace n
+    ON c.relnamespace = n.oid
+JOIN pg_proc p
+    ON t.tgfoid = p.oid
+WHERE n.nspname = 'public'
+    AND c.relname = 'audit_logs'
+    AND NOT t.tgisinternal
+ORDER BY t.tgname;
+
+This reference query isolates the audit_logs table from the broader trigger inspection performed during the final database verification.
+
+The query does not modify trigger definitions or production records.
+
+29. AUDIT TRIGGER PROTECTION ANALYSIS
+
+The observed trigger configuration covers the following operations:
+
+UPDATE
+
+The trigger is configured to execute before an UPDATE operation on the audit_logs table.
+
+DELETE
+
+The trigger is configured to execute before a DELETE operation on the audit_logs table.
+
+TRUNCATE
+
+The trigger is configured to execute before a TRUNCATE operation on the audit_logs table.
+
+The associated function is intended to prevent changes to historical audit records.
+
+The trigger status O indicates that it is enabled for origin and local execution modes.
+
+The final cleanup verification inspected the existing trigger configuration without executing destructive audit log tests.
+
+Trigger Configuration Verification: PASS
+
+New Destructive Trigger Tests During Cleanup: NOT PERFORMED
+
+30. APPLICATION DATABASE ROLE PERMISSIONS
+
+The application database role was identified as:
+
+medichannel_app
+
+The final database security verification inspected the role's effective table privileges on selected production tables, including audit_logs.
+
+Observed audit_logs privileges:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: FALSE
+DELETE: FALSE
+TRUNCATE: FALSE
+
+The observed configuration allows the application role to read audit records and insert new audit events.
+
+The role does not have the inspected table-level privileges required to update, delete or truncate existing audit records directly.
+
+The observed permissions were consistent with the established audit log protection design.
+
+31. AUDIT LOG PERMISSION REFERENCE QUERY
+
+The following read-only reference query can be used to inspect the selected effective privileges:
+
+SELECT
+    has_table_privilege(
+        'medichannel_app',
+        'public.audit_logs',
+        'SELECT'
+    ) AS can_select,
+    has_table_privilege(
+        'medichannel_app',
+        'public.audit_logs',
+        'INSERT'
+    ) AS can_insert,
+    has_table_privilege(
+        'medichannel_app',
+        'public.audit_logs',
+        'UPDATE'
+    ) AS can_update,
+    has_table_privilege(
+        'medichannel_app',
+        'public.audit_logs',
+        'DELETE'
+    ) AS can_delete,
+    has_table_privilege(
+        'medichannel_app',
+        'public.audit_logs',
+        'TRUNCATE'
+    ) AS can_truncate;
+
+This reference query isolates the audit_logs permissions from the broader final application role permission inspection.
+
+The query does not grant or revoke privileges.
+
+32. AUDIT LOG PERMISSION VERIFICATION RESULTS
+
+SELECT Permission:
+
+Expected: TRUE
+Observed: TRUE
+Result: PASS
+
+INSERT Permission:
+
+Expected: TRUE
+Observed: TRUE
+Result: PASS
+
+UPDATE Permission:
+
+Expected: FALSE
+Observed: FALSE
+Result: PASS
+
+DELETE Permission:
+
+Expected: FALSE
+Observed: FALSE
+Result: PASS
+
+TRUNCATE Permission:
+
+Expected: FALSE
+Observed: FALSE
+Result: PASS
+
+Total Selected Audit Permission Checks: 5
+Successful Selected Audit Permission Checks: 5
+
+Overall Selected Audit Permission Verification: PASS
+
+These results describe the inspected effective table privileges.
+
+They do not constitute a comprehensive review of every possible database access path, privileged role or security-definer function.
+
+33. AUDIT ACTOR FOREIGN KEY PROTECTION
+
+The final database integrity verification included inspection of the foreign key associated with the audit actor user identifier.
+
+Observed Constraint Name:
+
+audit_logs_actor_user_id_fkey
+
+Referencing Table:
+
+public.audit_logs
+
+Referencing Column:
+
+actor_user_id
+
+Referenced Table:
+
+public.users
+
+Referenced Column:
+
+user_id
+
+Delete Behaviour:
+
+ON DELETE RESTRICT
+
+Constraint Validation Status:
+
+TRUE
+
+The observed foreign key configuration protects referenced actor user records from deletion while applicable audit references exist.
+
+The constraint remained validated during the final database verification.
+
+The constraint applies to actor_user_id.
+
+It should not be interpreted as a foreign key guarantee for every target_id value.
+
+Audit Actor Foreign Key Configuration Verification: PASS
+
+34. AUDIT LOG SECURITY DESIGN
+
+The observed audit protection design includes multiple mechanisms.
+
+Application Role Permission Restrictions:
+
+The application role has SELECT and INSERT privileges on the audit_logs table.
+
+The inspected UPDATE, DELETE and TRUNCATE privileges are not granted to the application role.
+
+Database Trigger Protection:
+
+The existing audit protection trigger is configured to execute before UPDATE, DELETE and TRUNCATE operations.
+
+Foreign Key Protection:
+
+The audit actor foreign key maintains the relationship between applicable actor identifiers and existing user records.
+
+Operational Preservation:
+
+The approved cleanup procedure avoids permanent deletion of the temporary account and avoids modification of historical audit records.
+
+These mechanisms support the preservation of audit history within the inspected production configuration.
+
+The verification does not establish that the audit system is immune to every possible privileged operation or security threat.
+
+35. CLEANUP OPERATION AND AUDIT SCOPE
+
+The approved cleanup procedure consisted of two distinct operations.
+
+Operation 1:
+
+Backend user account deactivation.
+
+Target User ID: 4
+Reported API Result: HTTP 200 OK
+Observed Audit Action: USER_DEACTIVATED
+Observed Audit Log ID: 78
+
+Operation 2:
+
+Approved database-side doctor profile deactivation.
+
+Target Doctor ID: 1
+Associated User ID: 4
+
+The USER_DEACTIVATED audit record documents the first operation.
+
+It must not be interpreted as a separate audit event for the database-side doctor profile update.
+
+No separate doctor profile deactivation audit event was independently verified as part of this inspection.
+
+The doctor profile update and its verification results are documented separately.
+
+36. PRODUCTION DATA PRESERVATION
+
+The audit verification and approved cleanup procedure maintained the following preservation requirements:
+
+- Preserve User ID 4.
+- Preserve Doctor ID 1.
+- Preserve the associated doctor-to-user relationship.
+- Preserve the associated specialisation relationship.
+- Preserve selected historical audit records.
+- Preserve existing audit protection triggers.
+- Preserve existing foreign key constraints.
+- Preserve application database role permissions.
+
+No audit records were deliberately updated, deleted or truncated during the database cleanup.
+
+The selected historical audit records remained present after the approved doctor profile deactivation.
+
+37. VERIFICATION LIMITATIONS
+
+The following limitations apply to this audit verification:
+
+- The backend HTTP response was reported by the backend team.
+- The database team did not independently reproduce the backend API request.
+- Complete backend request and response payloads were not available.
+- The audit record does not contain the actual pre-deactivation token version.
+- The exact token version increment requires additional supporting evidence.
+- Rejection of previously issued JWT tokens requires backend runtime verification.
+- Prevention of subsequent login requires backend runtime verification.
+- Public doctor directory exclusion requires backend runtime verification.
+- The audit preservation check covered three selected historical records.
+- The trigger verification inspected the existing configuration.
+- No new destructive audit protection tests were performed during cleanup.
+- The permission verification covered selected effective table privileges.
+- No separate doctor profile deactivation audit event was independently verified.
+
+These limitations do not invalidate the confirmed presence of the USER_DEACTIVATED audit event or the selected audit preservation results.
+
+38. VERIFICATION SUMMARY
+
+Production Environment: VERIFIED
+
+Backend Deactivation API Result: REPORTED HTTP 200 OK
+
+Matching USER_DEACTIVATED Audit Records: 1
+
+Audit Log ID: 78
+
+Actor User ID: 1
+
+Target Type: USER
+
+Target User ID: 4
+
+Audit Action: USER_DEACTIVATED
+
+Audit Outcome: SUCCESS
+
+Audit Timestamp: VERIFIED
+
+Associated User Account Status: INACTIVE
+
+Current Token Version: 1
+
+Exact Token Version Increment: NOT FULLY CONFIRMED
+
+Temporary User Account Audit Actor Records: 0
+
+Selected Historical Audit Records Preserved: 3/3
+
+Audit Protection Trigger Configuration: VERIFIED
+
+Audit Protection Trigger Status: ENABLED
+
+Selected Audit Role Permission Checks: 5/5
+
+Audit Actor Foreign Key Configuration: VERIFIED
+
+Audit Actor Foreign Key Validation Status: TRUE
+
+Permanent Audit Record Deletion During Cleanup: NONE PERFORMED
+
+New Destructive Audit Protection Tests: NOT PERFORMED
+
+Overall User Deactivation Audit Log Verification: PASS
+
+39. CONCLUSION
+
+The production database audit inspection confirmed the presence of a successful USER_DEACTIVATED event associated with the temporary doctor user account.
+
+The event was identified as Audit Log ID 78.
+
+The recorded actor was User ID 1.
+
+The recorded target was User ID 4 with target type USER.
+
+The event outcome was SUCCESS.
+
+The event was recorded on 18 December 2026 at 21:40:02.785816 Sri Lanka Standard Time.
+
+The observed audit event was consistent with the backend team's reported successful user account deactivation and the independently observed inactive account status.
+
+The selected historical audit records with identifiers 75, 76 and 78 remained present following the approved doctor profile cleanup.
+
+The existing audit protection trigger remained enabled.
+
+The inspected application database role permissions continued to permit audit record reading and insertion while restricting direct update, deletion and truncation privileges.
+
+The audit actor foreign key remained validated with ON DELETE RESTRICT behaviour.
+
+The verification was completed without modifying historical audit records or changing the existing database security configuration.
+
+The overall user deactivation audit log verification was successfully completed within the documented scope.
+
+40. DOCUMENTATION SECURITY NOTE
+
+This document contains controlled temporary test record identifiers, selected audit event metadata, database verification queries and observed security configuration results.
+
+It does not contain:
+
+- Database passwords.
+- Database connection credentials.
+- Authentication tokens.
+- Password hashes.
+- Encrypted email values.
+- User email addresses.
+- IP addresses.
+- Confidential API request headers.
+- Confidential authentication information.
+
+The detailed doctor profile deactivation procedure and final database integrity verification are covered in separate documentation commits.
