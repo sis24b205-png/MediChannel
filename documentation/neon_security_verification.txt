@@ -1,5 +1,5 @@
 MEDICHANNEL – PRODUCTION DATABASE SECURITY AND ROLE PERMISSIONS VERIFICATION
-==================================================
+
 
 1. VERIFICATION INFORMATION
 
@@ -103,6 +103,3 @@ Subsequent permission changes and production troubleshooting activities are docu
 
 Database passwords, connection strings, authentication secrets and personal information are excluded from this documentation.
 
-==================================================
-END OF DOCUMENT
-==================================================

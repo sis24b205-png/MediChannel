@@ -1,5 +1,5 @@
 MEDICHANNEL – PRODUCTION DATABASE SCHEMA VERIFICATION
-==================================================
+
 
 1. VERIFICATION INFORMATION
 
@@ -97,6 +97,3 @@ Detailed functional test results, trigger verification and application role perm
 
 Database credentials, connection strings, passwords and patient information are excluded from this documentation.
 
-==================================================
-END OF DOCUMENT
-==================================================
