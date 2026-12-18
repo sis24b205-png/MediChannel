@@ -1,0 +1,481 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION FINAL DATA INTEGRITY AND SECURITY VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+Verification Type: Final Data Integrity and Security Verification
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+Controlled production specialisation API CRUD testing was performed to assess the integration between the deployed backend application and the production PostgreSQL database.
+
+The initial investigation identified that the application database role did not have the DELETE privilege on the specialisations table.
+
+Following the approved permission adjustment, the required CRUD privileges were verified.
+
+The backend team subsequently performed controlled CREATE, READ, UPDATE and DELETE operations using a temporary fictional specialisation record.
+
+Following completion of the reported API testing, read-only database verification was performed to assess temporary record cleanup, original production data preservation, database permissions and foreign key protection.
+
+This document consolidates the final verification results.
+
+3. VERIFICATION OBJECTIVES
+
+The final data integrity and security verification focused on the following objectives:
+
+- Confirm restoration of the original specialisation record count.
+- Confirm removal of the temporary specialisation record.
+- Confirm the continued availability of the original five specialisation records.
+- Review original record identifiers.
+- Review original specialisation names and descriptions.
+- Review original record active status.
+- Assess available record timestamp evidence.
+- Confirm preservation of the required CRUD privileges.
+- Confirm preservation of foreign key protection.
+- Document the limitations of the available verification evidence.
+- Assess the final production specialisation database state.
+
+4. PRE-TEST DATABASE BASELINE
+
+Before controlled production specialisation API CRUD testing, the production specialisations table contained five existing active records.
+
+Original Specialisation Records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Initial Total Specialisation Count: 5
+Initial Active Specialisation Count: 5
+Initial Inactive Specialisation Count: 0
+
+The original five records provided the baseline for final production data integrity verification.
+
+The original record identifiers, names, descriptions and active status were used to assess data preservation.
+
+A complete independently captured historical timestamp baseline for every original record is not reproduced in this document.
+
+5. PRODUCTION CRUD API TESTING SUMMARY
+
+The backend team reported the following production specialisation API results:
+
+CREATE: 201 Created – PASS
+READ: 200 OK – PASS
+UPDATE: 200 OK – PASS
+DELETE: 204 No Content – PASS
+
+Total Reported CRUD Operations: 4
+Reported Successful CRUD Operations: 4
+Reported Failed CRUD Operations: 0
+
+Reported CRUD Success Rate: 100%
+
+The reported results were consistent with successful completion of the controlled production specialisation CRUD testing sequence.
+
+The reported success rate applies only to the four controlled CRUD operations.
+
+It does not represent comprehensive testing of every production API endpoint, authorization scenario or database constraint.
+
+6. TEMPORARY SPECIALISATION RECORD CLEANUP
+
+The backend team reported the following temporary specialisation information:
+
+Temporary Specialisation ID: 6
+Original Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+Record Purpose: Controlled Production API CRUD Testing
+
+Reported DELETE API Response: 204 No Content
+
+Following the reported DELETE operation, read-only database verification confirmed the following results:
+
+Final Total Specialisation Count: 5
+Remaining Matching Temporary Records: 0
+
+Temporary Specialisation Record Cleanup: PASS
+
+The final database state was consistent with successful removal of the temporary specialisation.
+
+No additional deletion was required during the database verification stage.
+
+7. FINAL PRODUCTION SPECIALISATION RECORD COUNT
+
+The final production database verification confirmed the following record counts:
+
+Total Specialisation Records: 5
+Active Specialisation Records: 5
+Inactive Specialisation Records: 0
+
+Comparison with the Pre-Test Baseline:
+
+Initial Total Records: 5
+Final Total Records: 5
+Total Record Count Difference: 0
+
+Initial Active Records: 5
+Final Active Records: 5
+Active Record Count Difference: 0
+
+Initial Inactive Records: 0
+Final Inactive Records: 0
+Inactive Record Count Difference: 0
+
+Final Record Count Verification: PASS
+
+The final production specialisation count matched the original pre-test baseline.
+
+8. ORIGINAL PRODUCTION RECORD PRESERVATION
+
+The final database inspection confirmed the continued availability of the following original specialisation records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Original Specialisation Records Expected: 5
+Original Specialisation Records Observed: 5
+Missing Original Specialisation Records: 0
+
+The available pre-test and post-test record information was reviewed to assess preservation of the original specialisation data.
+
+Original Record Identifier Review: PASS
+
+Original Specialisation Name Review: PASS
+
+Original Specialisation Description Review: PASS
+
+Original Specialisation Active Status Review: PASS
+
+Original Record Availability Verification: PASS
+
+No unexpected differences were identified in the reviewed original record identifiers, names, descriptions or active status.
+
+These findings are limited to the available record information and do not constitute a complete historical database change audit.
+
+9. ORIGINAL RECORD TIMESTAMP VERIFICATION
+
+The final database inspection included the created_at and updated_at columns of the original specialisation records.
+
+The five original specialisation records displayed the following timestamp values:
+
+Observed created_at:
+
+    2026-12-11 18:44:46.679865+00
+
+Observed updated_at:
+
+    2026-12-11 18:44:46.679865+00
+
+The observed created_at and updated_at values were identical for the five original records at the time of post-test inspection.
+
+The observed timestamps did not provide evidence of an unexpected timestamp modification during the controlled testing sequence.
+
+However, a complete independently captured pre-test updated_at baseline for every original record is not reproduced in this document.
+
+Therefore, an exact historical before-and-after timestamp comparison cannot be established solely from the available evidence.
+
+Final Timestamp Inspection: COMPLETED
+
+Unexpected Timestamp Modification Evidence: NOT IDENTIFIED
+
+Complete Historical Timestamp Comparison: NOT INDEPENDENTLY ESTABLISHED
+
+10. AUTOMATIC TIMESTAMP MANAGEMENT CONFIGURATION
+
+The production database included an automatic timestamp management function named set_updated_at().
+
+The specialisations table was configured with the following trigger:
+
+Trigger Name: trg_set_updated_at
+Target Table: public.specialisations
+Trigger Timing: BEFORE
+Trigger Event: UPDATE
+Associated Function: set_updated_at()
+
+The trigger configuration supports automatic management of the updated_at column when an applicable UPDATE operation is performed.
+
+The previously verified trigger configuration provided additional context for assessing the observed original record timestamps.
+
+However, the available final timestamp values do not independently establish the complete modification history of the original records.
+
+The final data integrity verification does not represent a new functional execution test of the specialisations timestamp trigger.
+
+11. FINAL DATABASE CRUD PERMISSION VERIFICATION
+
+The application database role was reviewed following completion of the controlled production specialisation API CRUD testing.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+
+Final SELECT Privilege: TRUE
+Final INSERT Privilege: TRUE
+Final UPDATE Privilege: TRUE
+Final DELETE Privilege: TRUE
+
+Total Required CRUD Privileges: 4
+Verified Available CRUD Privileges: 4
+Missing Required CRUD Privileges: 0
+
+Final CRUD Permission Verification: PASS
+
+The approved DELETE privilege remained available following temporary record cleanup.
+
+The existing SELECT, INSERT and UPDATE privileges were preserved.
+
+The verified privileges were consistent with the database permission requirements for the controlled production specialisation CRUD operations.
+
+12. DATABASE PERMISSION CHANGE SUMMARY
+
+The initial production permission investigation identified the following privileges:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: FALSE
+
+Following the approved permission adjustment, the following SQL statement was executed:
+
+    GRANT DELETE ON TABLE public.specialisations
+    TO medichannel_app;
+
+The final verified privileges were as follows:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: TRUE
+
+The approved permission adjustment was limited to the DELETE privilege on the specialisations table.
+
+No additional privilege escalation was required during the final read-only verification.
+
+The verified table privileges do not independently establish that every backend API authorization rule was tested.
+
+13. FINAL FOREIGN KEY PROTECTION VERIFICATION
+
+The existing foreign key relationship between the doctors and specialisations tables was reviewed following controlled production CRUD testing.
+
+Foreign Key Constraint: fk_doctors_specialisation
+Referencing Table: public.doctors
+Referencing Column: specialisation_id
+Referenced Table: public.specialisations
+Referenced Column: specialisation_id
+Delete Rule: RESTRICT
+Constraint Validation Status: TRUE
+
+Final Foreign Key Configuration Verification: PASS
+
+The verified ON DELETE RESTRICT configuration continued to protect specialisation records referenced by doctor profiles.
+
+The availability of the DELETE privilege did not bypass the existing foreign key protection.
+
+No removal or disabling of the foreign key constraint was required during the controlled testing or final verification process.
+
+The final verification confirms the observed foreign key configuration rather than a new destructive test against referenced production records.
+
+14. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries can be used to reproduce selected final production data integrity and security verification checks.
+
+Final Specialisation Record Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = TRUE
+        ) AS active_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = FALSE
+        ) AS inactive_specialisations
+    FROM public.specialisations;
+
+Temporary Specialisation Record Verification:
+
+    SELECT
+        COUNT(*) AS temporary_record_count
+    FROM public.specialisations
+    WHERE specialisation_id = 6
+       OR name = 'TEMP-CRUD-0911380439f8';
+
+Original Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active,
+        created_at,
+        updated_at
+    FROM public.specialisations
+    ORDER BY specialisation_id;
+
+Final CRUD Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'SELECT'
+        ) AS can_select,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'INSERT'
+        ) AS can_insert,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'UPDATE'
+        ) AS can_update,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'DELETE'
+        ) AS can_delete;
+
+Foreign Key Configuration Verification:
+
+    SELECT
+        conname AS constraint_name,
+        pg_get_constraintdef(oid) AS constraint_definition,
+        convalidated AS is_validated
+    FROM pg_constraint
+    WHERE contype = 'f'
+      AND conname = 'fk_doctors_specialisation'
+      AND conrelid = 'public.doctors'::regclass
+      AND confrelid = 'public.specialisations'::regclass;
+
+Timestamp Trigger Configuration Verification:
+
+    SELECT
+        trigger_name,
+        action_timing,
+        event_manipulation,
+        action_statement
+    FROM information_schema.triggers
+    WHERE event_object_schema = 'public'
+      AND event_object_table = 'specialisations'
+      AND trigger_name = 'trg_set_updated_at';
+
+These queries are provided to support reproducibility of selected verification checks.
+
+They are not presented as an exact historical SQL execution transcript.
+
+Executing these queries retrieves the database state at the time of execution and does not reconstruct unavailable historical database snapshots.
+
+15. FINAL DATABASE SECURITY ASSESSMENT
+
+The final production specialisation verification assessed the relevant database security configuration following controlled CRUD testing.
+
+The applicable security principles included:
+
+- Use of the dedicated application database role.
+- Availability of the approved table-level CRUD privileges.
+- Preservation of existing foreign key protection.
+- Preservation of applicable database constraints.
+- Avoidance of unnecessary privilege escalation.
+- Avoidance of unrestricted database owner access for routine application operations.
+- Use of read-only SQL queries for final verification.
+- Protection of original production specialisation records.
+- Protection of sensitive database connection information.
+
+The reviewed database permissions and foreign key configuration remained consistent with the intended production specialisation management requirements.
+
+No additional database permission changes were required during the final verification stage.
+
+This assessment is limited to the reviewed specialisation-related database security configuration.
+
+It does not constitute a comprehensive production database security audit.
+
+16. FINAL VERIFICATION RESULTS SUMMARY
+
+Initial Total Specialisation Records: 5
+
+Final Total Specialisation Records: 5
+
+Final Active Specialisation Records: 5
+
+Final Inactive Specialisation Records: 0
+
+Remaining Matching Temporary Records: 0
+
+Reported Successful CRUD API Operations: 4/4
+
+Verified Required CRUD Privileges: 4/4
+
+Original Record Availability: PASS
+
+Original Record Identifier Review: PASS
+
+Original Record Name Review: PASS
+
+Original Record Description Review: PASS
+
+Original Record Active Status Review: PASS
+
+Baseline Record Count Restoration: PASS
+
+Temporary Specialisation Record Cleanup: PASS
+
+Final CRUD Permission Verification: PASS
+
+Foreign Key Configuration Verification: PASS
+
+Foreign Key Delete Rule: RESTRICT
+
+Foreign Key Constraint Validation Status: TRUE
+
+Final Timestamp Inspection: COMPLETED
+
+Complete Historical Timestamp Comparison: NOT INDEPENDENTLY ESTABLISHED
+
+Additional Database Modification Required for Specialisation Cleanup: NO
+
+17. FINAL VERIFICATION CONCLUSION
+
+The controlled production specialisation API CRUD testing sequence was reported as successful by the backend team.
+
+The subsequent database verification confirmed that the final production specialisation count returned to the original baseline of five records.
+
+No matching temporary specialisation records remained following the cleanup verification.
+
+The original five specialisation records remained available, and no unexpected differences were identified in the reviewed identifiers, names, descriptions or active status.
+
+The observed original record timestamps did not provide evidence of unexpected modification, subject to the documented historical timestamp evidence limitations.
+
+The application database role retained all four required CRUD privileges.
+
+The existing foreign key constraint remained validated with the ON DELETE RESTRICT configuration.
+
+Based on the available API reports and database verification results, the controlled production specialisation CRUD testing and associated final database verification were completed successfully within the documented scope.
+
+18. SCOPE AND SECURITY NOTE
+
+This document consolidates the final production specialisation data integrity and security verification results following controlled API CRUD testing.
+
+The document distinguishes reported backend API execution results from independently observed database verification results.
+
+The available evidence does not establish a complete historical record modification audit, comprehensive production API security testing or full production database security certification.
+
+The exact historical API request payloads, complete HTTP execution logs and complete before-and-after timestamp snapshots are not reproduced in this document.
+
+The reference SQL queries are provided to support reproducibility and are not presented as historical execution evidence.
+
+The documented verification results apply to the database state observed during the relevant verification period.
+
+This document does not establish that every production authentication issue has been resolved.
+
+Temporary doctor account registration and any subsequent doctor account cleanup are outside the scope of this specialisation verification.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.
