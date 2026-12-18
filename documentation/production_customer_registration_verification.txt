@@ -1,0 +1,143 @@
+MEDICHANNEL – PRODUCTION CUSTOMER REGISTRATION VERIFICATION
+==================================================
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Hosting Platform: Railway
+Verification Date: 14 December 2026
+Time Zone: Sri Lanka Standard Time (UTC+05:30)
+
+2. VERIFICATION BACKGROUND
+
+Following the initial production authentication investigation and database permission diagnostics, customer registration was successfully observed in the production environment.
+
+Additional database-side verification was conducted to confirm that the registration operation created the expected customer account, patient profile and audit record.
+
+3. VERIFICATION OBJECTIVES
+
+The verification focused on the following areas:
+
+- Successful customer registration response.
+- Customer account creation.
+- Customer account status.
+- Associated patient profile creation.
+- Registration audit log verification.
+- Consistency between backend and database records.
+
+4. BACKEND REGISTRATION RESPONSE
+
+HTTP Status: 201 Created
+Response Time: 00:40:41
+Date: 14 December 2026
+
+The backend returned a successful response for the customer registration operation.
+
+Verification Result: PASS
+
+5. CUSTOMER ACCOUNT CREATION
+
+The production database was inspected to confirm that the customer account had been created.
+
+Account Role: CUSTOMER
+Account Creation Time: 00:40:39
+Account Record: Present
+
+The customer account was successfully identified in the production database.
+
+Verification Result: PASS
+
+6. CUSTOMER ACCOUNT STATUS
+
+The following account status information was verified:
+
+Account Role: CUSTOMER
+Account Active: True
+Account Locked: No
+Failed Login Attempts: 0
+Must Change Password: False
+
+The inspected customer account was active and was not locked at the time of verification.
+
+Verification Result: PASS
+
+7. PATIENT PROFILE VERIFICATION
+
+The database was inspected to confirm the existence of the patient profile associated with the registered customer account.
+
+Customer Account: Present
+Associated Patient Profile: Present
+
+The expected relationship between the customer account and patient profile was confirmed.
+
+Verification Result: PASS
+
+8. REGISTRATION AUDIT LOG VERIFICATION
+
+The production audit logs were inspected to verify the customer registration event.
+
+Audit Action: REGISTER
+Audit Outcome: SUCCESS
+Event Time: 00:40:39
+Event Date: 14 December 2026
+Target Identifier: Present
+Associated Account Role: CUSTOMER
+
+The registration audit event was successfully recorded and associated with the registered customer account.
+
+Verification Result: PASS
+
+9. BACKEND AND DATABASE EVENT CORRELATION
+
+The following events were observed:
+
+00:40:39 - Customer account creation recorded.
+00:40:39 - Successful registration audit event recorded.
+00:40:41 - Backend HTTP 201 Created response recorded.
+
+The backend response and database records were consistent with a successful customer registration operation.
+
+Verification Result: PASS
+
+10. VERIFICATION FINDINGS
+
+The production verification confirmed the following observations:
+
+- The backend returned HTTP 201 Created.
+- A CUSTOMER account was created in the production database.
+- The customer account was active and not locked.
+- An associated patient profile was present.
+- A successful registration audit event was recorded.
+- Backend and database event times were consistent.
+
+11. VERIFICATION SUMMARY
+
+Backend Registration Response: PASS
+Customer Account Creation: PASS
+Customer Account Status: PASS
+Patient Profile Verification: PASS
+Registration Audit Log Verification: PASS
+Backend and Database Event Correlation: PASS
+
+Total Verification Areas: 6
+Passed: 6
+Failed: 0
+
+Observed Customer Registration Result: SUCCESS
+
+12. SCOPE AND SECURITY NOTE
+
+This document records the successful customer registration operation observed on 14 December 2026.
+
+The verification confirms the observed registration operation rather than establishing that all possible registration scenarios were tested successfully.
+
+The definitive root cause of the earlier registration issue was not established by this verification alone.
+
+Customer login results and subsequent authentication investigations are documented separately.
+
+Customer email addresses, personal information, database passwords, connection strings, password hashes and authentication tokens are excluded from this documentation.
+
