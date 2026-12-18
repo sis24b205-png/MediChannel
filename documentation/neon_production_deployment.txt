@@ -1,0 +1,82 @@
+MEDICHANNEL – PRODUCTION DATABASE DEPLOYMENT
+==================================================
+
+1. PROJECT INFORMATION
+
+Project Name: MediChannel
+Database Technology: PostgreSQL
+Cloud Database Provider: Neon
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Deployment Period: 11–12 December 2026
+Database Team Member: A M Harini Agalakumbura
+Student ID: SIS24B122
+
+2. DEPLOYMENT OBJECTIVE
+
+The objective of this deployment was to migrate the MediChannel PostgreSQL database from the local development environment to a cloud-hosted production environment using Neon and prepare it for backend integration.
+
+3. DEPLOYMENT ACTIVITIES
+
+- Configured the Neon cloud database project.
+- Configured the production database and branch.
+- Executed the database schema scripts.
+- Configured database security and application role permissions.
+- Created database functions and triggers.
+- Inserted initial seed data.
+- Verified database objects and relationships.
+- Prepared database connectivity for backend integration.
+
+4. DATABASE TABLES
+
+The following 13 tables were deployed:
+
+01. users
+02. patients
+03. doctors
+04. specialisations
+05. rooms
+06. sessions
+07. appointments
+08. consultations
+09. chat_messages
+10. feedback
+11. notices
+12. notifications
+13. audit_logs
+
+5. DEPLOYMENT SQL SCRIPTS
+
+- database/schema.sql
+- database/security.sql
+- database/triggers.sql
+- database/seed.sql
+
+6. INITIAL SEED DATA
+
+Specialisations: 5 records
+Rooms: 5 records
+
+The initial seed data was successfully inserted and verified.
+
+7. SECURITY CONSIDERATIONS
+
+- A dedicated application database role was configured.
+- Database permissions were assigned according to application requirements.
+- Primary key and foreign key constraints were preserved.
+- Database validation constraints and triggers were maintained.
+- Audit log protection was configured.
+- Database credentials and connection secrets are excluded from this documentation.
+
+8. DEPLOYMENT RESULT
+
+Neon Production Database Deployment: SUCCESSFUL
+
+The MediChannel PostgreSQL database was successfully deployed to Neon and prepared for backend integration.
+
+Detailed security verification, database testing and subsequent production changes are documented separately.
+
+==================================================
+END OF DOCUMENT
+==================================================
