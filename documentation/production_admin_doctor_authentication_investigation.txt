@@ -1,0 +1,209 @@
+MEDICHANNEL – PRODUCTION ADMINISTRATOR AND DOCTOR AUTHENTICATION INVESTIGATION
+
+1. INVESTIGATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Hosting Platform: Railway
+Investigation Period: 12–14 December 2026
+
+2. INVESTIGATION BACKGROUND
+
+Following the production customer registration and login verification, additional investigation was required to inspect reported administrator and doctor authentication issues.
+
+The investigation also considered the availability of doctor accounts, doctor profiles and active specialisations in the production database.
+
+3. INVESTIGATION OBJECTIVES
+
+The investigation focused on the following areas:
+
+- Administrator account availability.
+- Administrator account status.
+- Administrator password change requirement.
+- Reported administrator authentication failures.
+- Doctor account availability.
+- Doctor profile availability.
+- Reported doctor authentication failures.
+- Active specialisation availability.
+- Empty doctor search results.
+- Database-side investigation findings and limitations.
+
+4. ADMINISTRATOR ACCOUNT VERIFICATION
+
+The production database was inspected to determine whether an administrator account was available.
+
+Account Role: ADMIN
+Total Accounts: 1
+Active Accounts: 1
+Inactive Accounts: 0
+Locked Accounts: 0
+Failed Login Attempts: 0
+
+The administrator account was present, active and not locked at the time of the account status verification.
+
+Account Status Verification: PASS
+
+5. ADMINISTRATOR PASSWORD CHANGE REQUIREMENT
+
+During the earlier authentication investigation, a successful administrator login response was observed with the following account requirement:
+
+Must Change Password: True
+
+The password change requirement prevented access to the administrator search operation during that investigation.
+
+The administrator password was not changed during the database diagnostic activities.
+
+Password Change Requirement: CONFIRMED
+
+The observed password change requirement did not independently establish the cause of subsequent administrator login failures.
+
+6. REPORTED ADMINISTRATOR AUTHENTICATION FAILURES
+
+Subsequent administrator authentication failures were reported on 14 December 2026.
+
+Reported HTTP Status: 401 Unauthorized
+
+The production database contained an active administrator account that was not locked at the time of the account status verification.
+
+However, account availability and account status alone were insufficient to establish the definitive cause of the reported authentication failures.
+
+Reported Authentication Issue: CONFIRMED AS REPORTED
+
+Definitive Root Cause: NOT ESTABLISHED
+
+7. DOCTOR ACCOUNT AVAILABILITY
+
+The production users table was inspected to determine whether doctor user accounts were available.
+
+Account Role: DOCTOR
+Total Doctor Accounts: 0
+
+No doctor user accounts were present at the time of the investigation.
+
+Doctor Account Availability: NOT PRESENT
+
+Successful doctor authentication could not be validated using an existing production doctor account at this stage.
+
+8. DOCTOR PROFILE AVAILABILITY
+
+The investigation included the availability of doctor profiles in the production database.
+
+Total Doctor Profiles: 0
+
+No doctor profiles were available at the time of the investigation.
+
+Doctor Profile Availability: NOT PRESENT
+
+9. REPORTED DOCTOR AUTHENTICATION FAILURES
+
+Doctor authentication failures were reported during the production investigation.
+
+Reported HTTP Status: 401 Unauthorized
+
+The absence of doctor user accounts was an important database-side finding relevant to the reported authentication issue.
+
+However, the available evidence did not independently establish the specific cause of every failed doctor authentication request.
+
+Reported Authentication Issue: CONFIRMED AS REPORTED
+
+Definitive Root Cause: NOT ESTABLISHED
+
+10. ACTIVE SPECIALISATION AVAILABILITY
+
+The production specialisations table was inspected during the investigation.
+
+Total Specialisations: 5
+Active Specialisations: 5
+
+The following specialisations were available:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Active specialisation records were available in the production database.
+
+Specialisation Availability Verification: PASS
+
+11. FIND DOCTORS INVESTIGATION
+
+The Find Doctors functionality was reported to return an empty result.
+
+The relevant database conditions observed during the investigation were:
+
+Doctor User Accounts: 0
+Doctor Profiles: 0
+Active Specialisations: 5
+
+The absence of doctor profiles was consistent with the reported empty doctor search results.
+
+The availability of active specialisations alone did not provide doctor profiles for the application to display.
+
+The database findings did not independently verify every backend search condition or frontend display operation.
+
+Doctor Search Result Investigation: COMPLETED
+
+12. CUSTOMER AUTHENTICATION STATUS
+
+During the same investigation period, successful customer registration and login operations were confirmed.
+
+Customer Registration: SUCCESSFUL
+Customer Login: SUCCESSFUL
+
+These observations demonstrated successful customer authentication operations but did not establish that administrator and doctor authentication issues had been resolved.
+
+Customer authentication verification results are documented separately.
+
+13. INVESTIGATION FINDINGS
+
+The investigation identified the following observations:
+
+- An active administrator account was available.
+- The administrator account was not locked at the time of verification.
+- An administrator password change requirement was observed during the earlier investigation.
+- Subsequent administrator authentication failures were reported.
+- No doctor user accounts were present.
+- No doctor profiles were present.
+- Doctor authentication failures were reported.
+- Five active specialisations were available.
+- The Find Doctors functionality was reported to return an empty result.
+- Successful customer registration and login operations were confirmed.
+
+Additional backend authentication investigation and controlled doctor account creation testing were required to evaluate the remaining issues.
+
+14. INVESTIGATION SUMMARY
+
+Administrator Account Availability: CONFIRMED
+Administrator Account Status: PASS
+Administrator Password Change Requirement: CONFIRMED
+Administrator Authentication Failures: REPORTED
+Doctor Account Availability: NOT PRESENT
+Doctor Profile Availability: NOT PRESENT
+Doctor Authentication Failures: REPORTED
+Active Specialisation Availability: PASS
+Empty Doctor Search Results: REPORTED
+Customer Authentication: SUCCESSFUL FOR OBSERVED OPERATIONS
+
+Database-Side Investigation: COMPLETED
+
+Administrator Authentication Root Cause: NOT ESTABLISHED
+Doctor Authentication Root Cause: NOT ESTABLISHED
+
+15. SCOPE AND SECURITY NOTE
+
+This document records the production administrator and doctor authentication investigation conducted between 12 and 14 December 2026.
+
+The account counts, doctor profile counts and specialisation availability represent the database conditions observed during that investigation period.
+
+Subsequent doctor registration, account creation and production testing activities are outside the scope of this document.
+
+Reported application authentication failures are distinguished from independently verified database conditions.
+
+The investigation does not establish that all administrator and doctor authentication issues were resolved.
+
+User email addresses, personal information, database passwords, connection strings, password hashes, authentication tokens and other sensitive information are excluded from this documentation.
