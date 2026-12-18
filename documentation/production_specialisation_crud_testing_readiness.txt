@@ -1,0 +1,270 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION CRUD TESTING READINESS
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Target Schema: public
+Target Table: specialisations
+
+2. VERIFICATION BACKGROUND
+
+The production specialisation management functionality required support for all four CRUD operations.
+
+The initial database permission investigation identified that the medichannel_app database role had SELECT, INSERT and UPDATE privileges but did not have the required DELETE privilege on the specialisations table.
+
+Following the requested permission adjustment, the database privileges and existing referential integrity protection were verified.
+
+These verification activities supported preparation for controlled production API CRUD testing.
+
+3. TESTING READINESS OBJECTIVES
+
+The production testing readiness assessment focused on the following objectives:
+
+- Confirm the availability of all required CRUD privileges.
+- Confirm that existing database permissions remained available.
+- Verify foreign key protection.
+- Confirm the foreign key constraint validation status.
+- Identify the existing production specialisation records.
+- Establish appropriate production database safety requirements.
+- Coordinate controlled testing with the backend team.
+- Prepare for post-testing database verification.
+
+4. DATABASE PERMISSION READINESS
+
+The required table-level privileges were verified following the production permission adjustment.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: TRUE
+
+Total Required Privileges: 4
+Available Required Privileges: 4
+Missing Required Privileges: 0
+
+The database role had all four required table-level privileges for specialisation CRUD operations.
+
+Database Permission Readiness: PASS
+
+5. REFERENTIAL INTEGRITY READINESS
+
+The existing foreign key relationship between doctors and specialisations was inspected.
+
+Foreign Key Constraint: fk_doctors_specialisation
+Referencing Table: public.doctors
+Referenced Table: public.specialisations
+Referencing Column: specialisation_id
+Referenced Column: specialisation_id
+Delete Action: ON DELETE RESTRICT
+Constraint Validated: TRUE
+
+The existing foreign key configuration remained available following the requested DELETE permission adjustment.
+
+The DELETE privilege does not override the referential integrity protection provided by the foreign key constraint.
+
+Referential Integrity Readiness: PASS
+
+6. EXISTING PRODUCTION SPECIALISATION DATA
+
+The production database contained five existing specialisation records before controlled API CRUD testing.
+
+Existing Specialisations:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Total Existing Specialisations: 5
+Active Specialisations: 5
+
+These existing records represented the production data that needed to be preserved during controlled testing.
+
+Existing Production Data Verification: PASS
+
+7. CONTROLLED CRUD TESTING APPROACH
+
+The controlled production testing approach was intended to verify specialisation management functionality without unnecessarily modifying existing production records.
+
+The proposed testing sequence consisted of the following operations:
+
+CREATE
+
+Create a temporary specialisation record using fictional test data.
+
+READ
+
+Retrieve the temporary specialisation record and verify its availability through the backend API.
+
+UPDATE
+
+Modify the temporary specialisation record and verify that the requested changes are applied.
+
+DELETE
+
+Delete the temporary specialisation record when permitted by the applicable database constraints and application authorization.
+
+POST-TEST VERIFICATION
+
+Confirm that the temporary record is no longer present and that the existing production specialisation records remain available.
+
+This section describes the controlled testing approach rather than the actual API execution results.
+
+8. PRODUCTION DATABASE SAFETY REQUIREMENTS
+
+The following safety requirements were identified for controlled production testing:
+
+- Use temporary fictional test data.
+- Avoid modifying existing production specialisation records.
+- Avoid deleting existing production specialisation records.
+- Preserve foreign key constraints.
+- Preserve existing database security controls.
+- Restrict testing to the intended specialisation management functionality.
+- Avoid unnecessary changes to unrelated database tables.
+- Verify temporary record cleanup after testing.
+- Confirm the final production specialisation record count.
+- Exclude sensitive credentials from testing documentation.
+
+These requirements were intended to reduce unnecessary production database risks during functional testing.
+
+9. BACKEND TEAM COORDINATION
+
+The production DELETE permission requirement was communicated by the backend team following local specialisation CRUD testing.
+
+The requested database permission adjustment was applied and the effective table-level privileges were verified.
+
+The database-side verification confirmed that the required CRUD privileges were available and that the existing foreign key protection remained in place.
+
+The backend team was responsible for executing the controlled production API CRUD tests through the deployed backend application.
+
+The database-side responsibility included verifying production data and database integrity following the controlled testing activities.
+
+10. DATABASE SECURITY SCRIPT SYNCHRONIZATION
+
+The production permission adjustment introduced the required DELETE privilege for the specialisations table.
+
+The corresponding database security configuration should include the following SQL statement:
+
+    GRANT DELETE ON TABLE public.specialisations TO medichannel_app;
+
+Maintaining the required privilege in the repository security script supports consistent database configuration during future deployments.
+
+The team leader reported that the security.sql file had been updated to include the required permission adjustment.
+
+However, the presence of this update in the harini/database branch was not independently verified as part of this readiness assessment.
+
+Production Database Permission Status: VERIFIED
+
+Repository Security Script Synchronization Status: REPORTED BY TEAM LEADER
+
+Current Database Branch Script Verification: PENDING
+
+11. REFERENCE READINESS VERIFICATION SQL
+
+The following read-only SQL queries can be used to reproduce selected database readiness checks.
+
+CRUD Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'SELECT'
+        ) AS can_select,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'INSERT'
+        ) AS can_insert,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'UPDATE'
+        ) AS can_update,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'DELETE'
+        ) AS can_delete;
+
+Foreign Key Configuration Verification:
+
+    SELECT
+        c.conname AS constraint_name,
+        pg_get_constraintdef(c.oid) AS constraint_definition,
+        c.convalidated AS is_validated
+    FROM pg_constraint c
+    WHERE c.contype = 'f'
+      AND c.conname = 'fk_doctors_specialisation'
+      AND c.conrelid = 'public.doctors'::regclass
+      AND c.confrelid = 'public.specialisations'::regclass;
+
+Existing Specialisation Count Verification:
+
+    SELECT
+        COUNT(*) AS total_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = TRUE
+        ) AS active_specialisations
+    FROM public.specialisations;
+
+These reference queries support reproducibility of the selected database readiness checks without modifying production records.
+
+12. POST-TEST VERIFICATION REQUIREMENTS
+
+Following controlled production API CRUD testing, the following database verification activities were required:
+
+- Confirm successful removal of the temporary specialisation record.
+- Confirm that the final specialisation record count matches the initial count.
+- Confirm that the original five specialisation records remain available.
+- Verify the active status of the original specialisation records.
+- Confirm that the required CRUD privileges remain available.
+- Confirm that the foreign key configuration remains unchanged.
+- Review the available evidence for unexpected production data modifications.
+
+The actual results of these verification activities are outside the scope of this readiness document.
+
+13. TESTING READINESS SUMMARY
+
+Required CRUD Privileges: VERIFIED
+Existing Required Permissions: RETAINED
+DELETE Permission: GRANTED AND VERIFIED
+Foreign Key Constraint: PRESENT
+Foreign Key Delete Action: ON DELETE RESTRICT
+Constraint Validation Status: TRUE
+Existing Specialisation Records: 5
+Active Specialisation Records: 5
+Controlled Testing Approach: IDENTIFIED
+Production Database Safety Requirements: IDENTIFIED
+Backend Team Coordination: ESTABLISHED
+
+Database-Side CRUD Testing Readiness: CONFIRMED
+
+Repository Security Script Synchronization Verification: PENDING
+
+Production API Functional Testing Results: DOCUMENTED SEPARATELY
+
+14. SCOPE AND SECURITY NOTE
+
+This document records the database-side preparation and readiness assessment associated with controlled production specialisation CRUD testing.
+
+The readiness assessment confirms the availability of the required table-level privileges, the existing foreign key protection and the identified production specialisation records.
+
+Database-side readiness does not independently establish successful backend API execution.
+
+Actual API operation success remains dependent on backend implementation, authentication, application authorization and applicable database constraints.
+
+The reference SQL queries are provided to support reproducibility of the selected readiness checks.
+
+Production API execution results, temporary record cleanup and final production data verification are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.
