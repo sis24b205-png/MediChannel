@@ -1,0 +1,155 @@
+MEDICHANNEL – PRODUCTION DATABASE READ-ONLY DIAGNOSTICS
+
+DIAGNOSTIC INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Diagnostic Period: 12–14 December 2026
+
+DIAGNOSTIC BACKGROUND
+
+Following the initial production authentication investigation, additional database-side diagnostics were required to inspect application permissions and identify possible database access restrictions affecting customer registration and authentication.
+
+DIAGNOSTIC OBJECTIVES
+
+The diagnostic activities focused on the following areas:
+
+Secure temporary diagnostic access.
+
+Production database identification.
+
+Application database connection permissions.
+
+Schema access permissions.
+
+Authentication-related table permissions.
+
+Primary key sequence access.
+
+Removal of temporary diagnostic access.
+
+TEMPORARY READ-ONLY DIAGNOSTIC ACCESS
+
+A temporary read-only database role was used to support the production authentication investigation.
+
+The purpose of this role was to allow controlled database inspection without providing unrestricted database owner access.
+
+Diagnostic activities focused on inspecting database metadata, account availability, application permissions and relevant authentication records.
+
+Temporary diagnostic credentials are excluded from this documentation.
+
+PRODUCTION DATABASE IDENTIFICATION
+
+Database Provider: Neon
+Database Name: medichannel_db
+Database Branch: production
+
+The production database and branch were confirmed during the diagnostic process.
+
+Verification Result: VERIFIED
+
+APPLICATION CONNECTION AND SCHEMA PERMISSIONS
+
+Application Role: medichannel_app
+
+Database CONNECT Permission: Granted
+Schema USAGE Permission: Granted
+
+The required database connection and schema access permissions were verified for the application database role.
+
+Verification Result: PASS
+
+AUTHENTICATION-RELATED TABLE PERMISSIONS
+
+The following application role permissions were inspected:
+
+Table: users
+
+SELECT: Granted
+INSERT: Granted
+UPDATE: Granted
+
+Table: patients
+
+SELECT: Granted
+INSERT: Granted
+UPDATE: Granted
+
+Table: audit_logs
+
+SELECT: Granted
+INSERT: Granted
+
+The inspected permissions supported the relevant database operations required for account creation, patient profile management and audit record creation.
+
+Verification Result: PASS
+
+PRIMARY KEY SEQUENCE ACCESS
+
+The required identity sequence access was inspected as part of the registration-related database diagnostics.
+
+Sequence access was confirmed for the relevant automatic identifier generation operations.
+
+Verification Result: PASS
+
+DIAGNOSTIC FINDINGS
+
+The database-side inspection confirmed that the application role had the inspected database connection, schema access, table-level and identity sequence permissions.
+
+No missing permission was identified among the specific permissions inspected during this diagnostic activity.
+
+These findings did not independently establish that the backend was using the expected credentials or that all registration and authentication operations were functioning correctly.
+
+Additional application-level testing and authentication log analysis were required.
+
+TEMPORARY DIAGNOSTIC ACCESS REMOVAL
+
+Following the diagnostic activities, the temporary read-only database connection was closed.
+
+Removal of the temporary diagnostic role was subsequently confirmed.
+
+This reduced unnecessary diagnostic access after the investigation.
+
+Diagnostic Connection: Closed
+Temporary Diagnostic Role: Removal confirmed
+
+SECURITY AND DATA PROTECTION
+
+The diagnostic process supported the following security principles:
+
+Restricted temporary diagnostic access.
+
+Separation of diagnostic and application database roles.
+
+Controlled inspection of production database information.
+
+Protection of authentication-related information.
+
+Removal of temporary access after diagnostic activities.
+
+Exclusion of sensitive credentials from project documentation.
+
+DIAGNOSTIC SUMMARY
+
+Production Database Identification: VERIFIED
+Temporary Read-Only Access: VERIFIED
+Database CONNECT Permission: PASS
+Schema USAGE Permission: PASS
+Authentication-Related Table Permissions: PASS
+Relevant Identity Sequence Access: PASS
+Diagnostic Connection Closure: CONFIRMED
+Temporary Diagnostic Role Removal: CONFIRMED
+
+Database Permission Inspection: COMPLETED
+
+SCOPE AND SECURITY NOTE
+
+This document records the database-side read-only diagnostic activities associated with the production authentication investigation.
+
+Subsequent customer registration results, login verification and application authentication findings are documented separately.
+
+Database passwords, connection strings, customer email addresses, password hashes, authentication tokens and other sensitive information are excluded from this documentation.
