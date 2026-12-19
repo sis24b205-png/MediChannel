@@ -1,0 +1,1313 @@
+MEDICHANNEL – PRODUCTION DOCTOR DEPENDENCY AND CLEANUP READINESS VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Environment: Production
+Verification Type: Doctor Dependency and Cleanup Readiness Verification
+
+2. VERIFICATION BACKGROUND
+
+A controlled production doctor registration test was performed following the completion of the initial database safety verification.
+
+The backend team reported a successful HTTP 201 Created response.
+
+Subsequent read-only database verification confirmed the creation of a temporary doctor user account and an associated doctor profile.
+
+The registration operation also generated a successful doctor account creation audit event.
+
+Following the registration verification, additional database dependency checks were performed to identify relationships associated with the temporary doctor account.
+
+The purpose of this verification was to establish the observed dependency status and identify a safe approach for subsequent temporary doctor cleanup.
+
+The actual cleanup operation remained subject to backend capability confirmation and appropriate authorization.
+
+3. VERIFICATION OBJECTIVES
+
+The dependency and cleanup readiness verification focused on the following objectives:
+
+- Identify the temporary doctor user account.
+- Identify the associated doctor profile.
+- Verify the doctor-to-user relationship.
+- Verify the doctor-to-specialisation relationship.
+- Identify relevant foreign key dependencies.
+- Inspect related patient records.
+- Inspect related doctor session records.
+- Inspect related chat message records.
+- Inspect related notification records.
+- Inspect related feedback moderation records.
+- Inspect related notice records.
+- Inspect related audit actor records.
+- Identify existing audit target references.
+- Review previously verified database permissions.
+- Preserve existing database constraints.
+- Preserve historical audit log records.
+- Identify a safe temporary doctor cleanup approach.
+- Establish post-cleanup verification requirements.
+- Avoid unauthorized production database modifications.
+
+4. RELATED DOCUMENTATION
+
+The production doctor registration pre-test verification is documented in:
+
+documentation/production_doctor_registration_pre_test_verification.txt
+
+The doctor registration API verification is documented in:
+
+documentation/production_doctor_registration_api_verification.txt
+
+The doctor account and profile mapping verification is documented in:
+
+documentation/production_doctor_account_profile_mapping_verification.txt
+
+The doctor registration audit log verification is documented in:
+
+documentation/production_doctor_registration_audit_log_verification.txt
+
+This document consolidates the observed dependency verification results and establishes the requirements for subsequent temporary doctor cleanup.
+
+5. TEMPORARY DOCTOR ACCOUNT IDENTIFICATION
+
+Observed User ID: 4
+
+Observed User Role: DOCTOR
+
+Observed User Active Status: TRUE
+
+Observed Doctor ID: 1
+
+Observed Doctor User ID: 4
+
+Observed Doctor Full Name: Temporary Test Doctor
+
+Observed Doctor Profile Active Status: TRUE
+
+Observed Specialisation ID: 4
+
+Observed Specialisation Name: Neurology
+
+Observed Specialisation Active Status: TRUE
+
+Temporary Doctor Account Identification: PASS
+
+Temporary Doctor Profile Identification: PASS
+
+Doctor-to-User Mapping Verification: PASS
+
+Doctor-to-Specialisation Mapping Verification: PASS
+
+The observed database identifiers establish the specific temporary account and associated profile created during the controlled registration test.
+
+Any subsequent authorized cleanup must be restricted to the intended temporary records.
+
+6. PRE-REGISTRATION DATABASE BASELINE
+
+The following database counts were observed before the controlled doctor registration test:
+
+Total User Accounts: 3
+
+Doctor User Accounts: 0
+
+Doctor Profiles: 0
+
+Active Specialisations: 5
+
+The five existing active specialisations were:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+The pre-registration database baseline provides a reference for evaluating the observed registration results.
+
+The existing specialisation records were not created specifically for the temporary doctor registration test.
+
+They must remain unaffected by subsequent temporary doctor cleanup.
+
+7. POST-REGISTRATION DATABASE STATUS
+
+The following database counts were observed after the controlled doctor registration test:
+
+Total User Accounts: 4
+
+Doctor User Accounts: 1
+
+Doctor Profiles: 1
+
+Active Specialisations: 5
+
+Neurology Active Status: TRUE
+
+Observed Changes:
+
+Total User Accounts: Increased by 1
+
+Doctor User Accounts: Increased by 1
+
+Doctor Profiles: Increased by 1
+
+Active Specialisations: No change in count
+
+The observed changes were consistent with the reported successful registration of one temporary doctor account and its associated profile.
+
+The existing active specialisation count remained unchanged.
+
+These counts represent the observed verification snapshot and are not a guarantee of the database state at a later cleanup date.
+
+8. FOREIGN KEY DEPENDENCY INSPECTION
+
+The foreign key relationships referencing the users and doctors tables were inspected during the doctor registration pre-test verification.
+
+The following nine foreign key relationships were identified:
+
+Relationship 1:
+
+Referencing Table: patients
+
+Referencing Column: user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 2:
+
+Referencing Table: doctors
+
+Referencing Column: user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 3:
+
+Referencing Table: chat_messages
+
+Referencing Column: sender_user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 4:
+
+Referencing Table: notifications
+
+Referencing Column: recipient_user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 5:
+
+Referencing Table: feedback
+
+Referencing Column: moderated_by_user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 6:
+
+Referencing Table: notices
+
+Referencing Column: created_by_user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 7:
+
+Referencing Table: notices
+
+Referencing Column: updated_by_user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 8:
+
+Referencing Table: audit_logs
+
+Referencing Column: actor_user_id
+
+Referenced Table: users
+
+Referenced Column: user_id
+
+Delete Action: RESTRICT
+
+Relationship 9:
+
+Referencing Table: sessions
+
+Referencing Column: doctor_id
+
+Referenced Table: doctors
+
+Referenced Column: doctor_id
+
+Delete Action: RESTRICT
+
+Identified Foreign Key Relationships: 9
+
+Observed Delete Action: RESTRICT
+
+The observed foreign key configuration provides protection against deleting referenced parent records while dependent records exist.
+
+The documented foreign key information represents the previously inspected configuration.
+
+No foreign key constraints were removed or modified during the dependency verification.
+
+9. DOCTOR PROFILE DEPENDENCY
+
+Temporary User ID: 4
+
+Associated Doctor ID: 1
+
+Doctor Profile User ID: 4
+
+Associated Doctor Profile Count: 1
+
+Doctor-to-User Relationship Exists: YES
+
+The temporary doctor user account has an associated doctor profile.
+
+This relationship represents an existing database dependency.
+
+The foreign key relationship from doctors.user_id to users.user_id uses ON DELETE RESTRICT.
+
+Therefore, the temporary user account must not be treated as having no dependencies.
+
+A direct attempt to delete the referenced user account while its associated doctor profile exists would be expected to be restricted by the foreign key relationship.
+
+No such deletion attempt was performed during this verification.
+
+The preferred cleanup approach does not require deleting either record.
+
+10. PATIENT RECORD DEPENDENCY VERIFICATION
+
+Target Table: public.patients
+
+Reference Column: user_id
+
+Temporary User ID: 4
+
+Observed Related Patient Record Count: 0
+
+Related Patient Records Found: NO
+
+Patient Dependency Verification: PASS
+
+No patient profile associated with the temporary doctor user identifier was identified during the read-only dependency verification.
+
+This result represents the observed database snapshot.
+
+11. DOCTOR SESSION DEPENDENCY VERIFICATION
+
+Target Table: public.sessions
+
+Reference Column: doctor_id
+
+Temporary Doctor ID: 1
+
+Observed Related Session Record Count: 0
+
+Related Doctor Sessions Found: NO
+
+Doctor Session Dependency Verification: PASS
+
+No doctor sessions associated with the temporary doctor profile were identified during the read-only dependency verification.
+
+The backend team also reported that no sessions or appointments were created during the controlled doctor registration test.
+
+The absence of related doctor sessions was independently inspected at the database level.
+
+The appointment creation information was reported by the backend team and is not presented as a separately executed appointment count verification.
+
+12. CHAT MESSAGE DEPENDENCY VERIFICATION
+
+Target Table: public.chat_messages
+
+Reference Column: sender_user_id
+
+Temporary User ID: 4
+
+Observed Related Chat Message Count: 0
+
+Related Chat Messages Found: NO
+
+Chat Message Dependency Verification: PASS
+
+No chat messages referencing the temporary doctor user as the sender were identified during the read-only dependency verification.
+
+13. NOTIFICATION DEPENDENCY VERIFICATION
+
+Target Table: public.notifications
+
+Reference Column: recipient_user_id
+
+Temporary User ID: 4
+
+Observed Related Notification Count: 0
+
+Related Notifications Found: NO
+
+Notification Dependency Verification: PASS
+
+No notification records referencing the temporary doctor user as the recipient were identified during the read-only dependency verification.
+
+14. FEEDBACK MODERATION DEPENDENCY VERIFICATION
+
+Target Table: public.feedback
+
+Reference Column: moderated_by_user_id
+
+Temporary User ID: 4
+
+Observed Related Feedback Moderation Record Count: 0
+
+Related Feedback Moderation Records Found: NO
+
+Feedback Moderation Dependency Verification: PASS
+
+No feedback records referencing the temporary doctor user as the moderating user were identified during the read-only dependency verification.
+
+15. NOTICE CREATION DEPENDENCY VERIFICATION
+
+Target Table: public.notices
+
+Reference Column: created_by_user_id
+
+Temporary User ID: 4
+
+Observed Related Notice Creation Record Count: 0
+
+Related Notice Creation Records Found: NO
+
+Notice Creation Dependency Verification: PASS
+
+No notice records referencing the temporary doctor user as the creating user were identified during the read-only dependency verification.
+
+16. NOTICE UPDATE DEPENDENCY VERIFICATION
+
+Target Table: public.notices
+
+Reference Column: updated_by_user_id
+
+Temporary User ID: 4
+
+Observed Related Notice Update Record Count: 0
+
+Related Notice Update Records Found: NO
+
+Notice Update Dependency Verification: PASS
+
+No notice records referencing the temporary doctor user as the updating user were identified during the read-only dependency verification.
+
+17. AUDIT ACTOR DEPENDENCY VERIFICATION
+
+Target Table: public.audit_logs
+
+Reference Column: actor_user_id
+
+Temporary User ID: 4
+
+Observed Related Audit Actor Record Count: 0
+
+Related Audit Actor Records Found: NO
+
+Audit Actor Dependency Verification: PASS
+
+No audit records referencing the temporary doctor user as the actor were identified during the read-only dependency verification.
+
+This result applies specifically to the actor_user_id relationship.
+
+It does not establish the absence of audit records referencing the temporary doctor user as a target.
+
+18. AUDIT TARGET REFERENCE VERIFICATION
+
+The production doctor registration audit log verification identified the following audit event:
+
+Audit Log ID: 76
+
+Actor User ID: 1
+
+Audit Action: DOCTOR_ACCOUNT_CREATED
+
+Target Type: USER
+
+Target ID: 4
+
+Audit Outcome: SUCCESS
+
+Event Date: 18 December 2026
+
+Event Time: 16:45:46.7391 SLST
+
+The audit event references the temporary doctor user account as the target of the recorded account creation operation.
+
+The actor of the recorded operation was user ID 1.
+
+The temporary doctor user account was identified by user ID 4.
+
+Audit Target Reference Exists: YES
+
+Audit Target Reference Verification: PASS
+
+The audit target reference must be distinguished from the foreign key relationship involving actor_user_id.
+
+The target_type and target_id fields describe the audited resource.
+
+The identified foreign key dependency information does not establish that target_id is a foreign key referencing users.user_id.
+
+The existence of the audit target reference remains relevant to historical traceability and cleanup planning.
+
+The audit event must be preserved.
+
+19. DEPENDENCY VERIFICATION SUMMARY
+
+Temporary User ID: 4
+
+Temporary Doctor ID: 1
+
+Associated Doctor Profile Count: 1
+
+Related Patient Records: 0
+
+Related Doctor Sessions: 0
+
+Related Chat Messages: 0
+
+Related Notifications: 0
+
+Related Feedback Moderation Records: 0
+
+Related Notice Creation Records: 0
+
+Related Notice Update Records: 0
+
+Related Audit Actor Records: 0
+
+Additional Dependency Checks Returning Zero Records: 8
+
+Observed Doctor Profile Dependency: PRESENT
+
+Observed Doctor Account Creation Audit Target Reference: PRESENT
+
+The eight additional dependency checks returned zero related records.
+
+However, the associated doctor profile remains an existing dependency of the temporary doctor user account.
+
+The doctor account creation audit event also remains an existing historical reference to the temporary user account.
+
+The observed dependency results do not establish that unrestricted permanent deletion is appropriate.
+
+The dependency counts must be checked again before any subsequent authorized cleanup operation.
+
+20. APPLICATION DATABASE ROLE PERMISSIONS
+
+Application Database Role: medichannel_app
+
+The following DELETE permission results were observed during the doctor registration pre-test verification:
+
+Table: public.users
+
+DELETE Permission: FALSE
+
+Table: public.doctors
+
+DELETE Permission: FALSE
+
+Table: public.audit_logs
+
+DELETE Permission: FALSE
+
+The application database role did not have DELETE privileges on the three inspected tables.
+
+The absence of these DELETE privileges is consistent with restricting direct removal of user accounts, doctor profiles and historical audit records through the application database role.
+
+Previously verified application permissions included SELECT, INSERT and UPDATE access to the users and doctors tables.
+
+Previously verified audit log permissions included SELECT and INSERT access.
+
+The exact authorization requirements of a supported backend deactivation operation must be confirmed separately.
+
+No additional database privileges were granted during the dependency verification.
+
+No existing database privileges were revoked during the dependency verification.
+
+The existing DELETE restrictions must not be bypassed merely to remove the temporary test account.
+
+21. AUDIT LOG PROTECTION CONFIGURATION
+
+Protected Table: public.audit_logs
+
+Trigger Name: trg_audit_logs_prevent_changes
+
+Trigger Function: prevent_audit_log_changes()
+
+Previously Observed Trigger Enabled State: O
+
+Trigger Timing: BEFORE
+
+Protected Operations:
+
+- UPDATE
+- DELETE
+- TRUNCATE
+
+Trigger Execution Level: FOR EACH STATEMENT
+
+The audit log protection configuration was previously inspected during the doctor registration pre-test verification.
+
+The configuration is intended to protect existing audit log records against the specified modification and removal operations.
+
+The following audit records were identified during the doctor registration audit verification:
+
+Audit Log ID 75:
+
+Action: LOGIN_SUCCESS
+
+Actor User ID: 1
+
+Target Type: USER
+
+Target ID: 1
+
+Outcome: SUCCESS
+
+Audit Log ID 76:
+
+Action: DOCTOR_ACCOUNT_CREATED
+
+Actor User ID: 1
+
+Target Type: USER
+
+Target ID: 4
+
+Outcome: SUCCESS
+
+Both audit records must be preserved.
+
+No audit log protection triggers were disabled.
+
+No audit log protection functions were modified.
+
+No audit log records were deleted.
+
+No additional audit log mutation tests were performed during this dependency verification.
+
+22. SPECIALISATION DATA PROTECTION
+
+Associated Specialisation ID: 4
+
+Associated Specialisation Name: Neurology
+
+Observed Specialisation Active Status: TRUE
+
+Observed Active Specialisation Count: 5
+
+The temporary doctor profile references an existing active specialisation.
+
+The Neurology specialisation was not created as a temporary record for the doctor registration test.
+
+The specialisation must remain available after the temporary doctor cleanup.
+
+The previously verified foreign key relationship from doctors.specialisation_id to specialisations.specialisation_id uses ON DELETE RESTRICT.
+
+The following requirements apply to subsequent cleanup:
+
+- Preserve the Neurology specialisation.
+- Preserve all existing specialisation records.
+- Preserve existing specialisation identifiers.
+- Preserve existing specialisation data.
+- Preserve existing specialisation constraints.
+- Avoid unrelated specialisation updates.
+- Avoid unrelated specialisation deletion.
+
+The cleanup scope must remain limited to the intended temporary doctor account and associated profile.
+
+23. CLEANUP APPROACH ASSESSMENT
+
+The following cleanup approaches were considered.
+
+Approach A: Supported Account and Profile Deactivation
+
+This approach retains the temporary user account and associated doctor profile while changing their active status through an appropriately authorized and supported mechanism.
+
+Expected advantages:
+
+- Preserves the user identifier.
+- Preserves the doctor profile identifier.
+- Preserves existing database relationships.
+- Preserves the historical audit trail.
+- Avoids direct deletion of referenced parent records.
+- Avoids unnecessary changes to foreign key constraints.
+- Avoids unnecessary DELETE permission grants.
+- Supports subsequent verification of the inactive account and profile.
+
+This approach requires confirmation that the backend supports the necessary deactivation operations.
+
+The effect of deactivation on authentication, existing tokens and public doctor listing availability must also be verified.
+
+Approach B: Permanent Record Deletion
+
+This approach would remove the temporary user account and associated doctor profile.
+
+The approach requires additional dependency analysis, explicit authorization and careful consideration of historical audit references.
+
+The application database role did not have DELETE privileges on the users and doctors tables during the pre-test verification.
+
+The doctor profile also references the temporary user account through an ON DELETE RESTRICT foreign key relationship.
+
+Permanent deletion is not the preferred approach for this controlled test account.
+
+No permanent deletion operation was executed.
+
+Approach C: Retain the Active Temporary Account Without Cleanup
+
+This approach would leave the temporary account and profile active.
+
+It would not satisfy the intended cleanup objective if the temporary account remains capable of authentication or appears in public doctor listings.
+
+The actual account accessibility and public listing behavior must be determined through the supported backend implementation.
+
+Leaving the temporary test account active indefinitely is not the preferred final state.
+
+24. RECOMMENDED CLEANUP APPROACH
+
+Recommended Approach:
+
+Supported deactivation of both the temporary doctor user account and its associated doctor profile.
+
+Target User ID: 4
+
+Target Doctor ID: 1
+
+Expected User Active Status After Deactivation: FALSE
+
+Expected Doctor Profile Active Status After Deactivation: FALSE
+
+Expected Historical Audit Record Preservation: YES
+
+Expected Existing Specialisation Preservation: YES
+
+The recommended approach is subject to confirmation of the supported backend functionality and appropriate authorization.
+
+The backend team should confirm whether the supported deactivation mechanism:
+
+- Deactivates the intended doctor user account.
+- Deactivates the associated doctor profile.
+- Prevents further successful authentication by the inactive account.
+- Invalidates or appropriately rejects previously issued authentication tokens.
+- Excludes the inactive doctor from public doctor listings.
+- Preserves existing database relationships.
+- Preserves historical audit records.
+- Generates an appropriate audit event where supported.
+
+The exact backend endpoint, request method, authorization requirements and audit action must be established from the backend implementation.
+
+No specific deactivation endpoint is claimed to exist in this document.
+
+No production deactivation operation was executed during this verification.
+
+25. PRE-CLEANUP SAFETY REQUIREMENTS
+
+Before executing an authorized cleanup operation, the following checks should be completed:
+
+- Confirm the intended production database and branch.
+- Confirm the temporary user account identifier.
+- Confirm the temporary doctor profile identifier.
+- Confirm the doctor-to-user mapping.
+- Confirm the doctor-to-specialisation mapping.
+- Confirm the current account active status.
+- Confirm the current doctor profile active status.
+- Repeat the relevant dependency count queries.
+- Confirm that no new doctor sessions have been created.
+- Review related appointment dependencies where applicable.
+- Confirm the current database role permissions.
+- Confirm the relevant foreign key protection.
+- Confirm the existing audit log protection configuration.
+- Confirm the historical doctor account creation audit event.
+- Confirm the supported backend cleanup mechanism.
+- Obtain appropriate authorization for the intended cleanup.
+- Confirm the expected post-cleanup state.
+
+The previously observed dependency results must not be treated as a substitute for current pre-cleanup verification.
+
+Production data may change between the original verification and the subsequent cleanup operation.
+
+26. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries are provided to support reproducibility of selected dependency and cleanup readiness checks.
+
+Temporary User Account Verification:
+
+    SELECT
+        user_id,
+        role,
+        is_active
+    FROM public.users
+    WHERE user_id = 4;
+
+Temporary Doctor Profile Verification:
+
+    SELECT
+        doctor_id,
+        user_id,
+        full_name,
+        specialisation_id,
+        is_active
+    FROM public.doctors
+    WHERE doctor_id = 1;
+
+Doctor Account and Specialisation Mapping Verification:
+
+    SELECT
+        u.user_id,
+        u.role,
+        u.is_active AS user_active,
+        d.doctor_id,
+        d.user_id AS doctor_user_id,
+        d.full_name,
+        d.is_active AS doctor_active,
+        s.specialisation_id,
+        s.name AS specialisation_name,
+        s.is_active AS specialisation_active
+    FROM public.users u
+    JOIN public.doctors d
+        ON d.user_id = u.user_id
+    JOIN public.specialisations s
+        ON s.specialisation_id = d.specialisation_id
+    WHERE u.user_id = 4
+      AND d.doctor_id = 1;
+
+Associated Doctor Profile Count:
+
+    SELECT
+        COUNT(*) AS related_doctor_profiles
+    FROM public.doctors
+    WHERE user_id = 4;
+
+Patient Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_patient_records
+    FROM public.patients
+    WHERE user_id = 4;
+
+Doctor Session Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_doctor_sessions
+    FROM public.sessions
+    WHERE doctor_id = 1;
+
+Chat Message Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_chat_messages
+    FROM public.chat_messages
+    WHERE sender_user_id = 4;
+
+Notification Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_notifications
+    FROM public.notifications
+    WHERE recipient_user_id = 4;
+
+Feedback Moderation Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_feedback_moderation_records
+    FROM public.feedback
+    WHERE moderated_by_user_id = 4;
+
+Notice Creation Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_notice_creation_records
+    FROM public.notices
+    WHERE created_by_user_id = 4;
+
+Notice Update Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_notice_update_records
+    FROM public.notices
+    WHERE updated_by_user_id = 4;
+
+Audit Actor Dependency Verification:
+
+    SELECT
+        COUNT(*) AS related_audit_actor_records
+    FROM public.audit_logs
+    WHERE actor_user_id = 4;
+
+Combined Dependency Verification:
+
+    SELECT
+        (
+            SELECT COUNT(*)
+            FROM public.doctors
+            WHERE user_id = 4
+        ) AS related_doctor_profiles,
+
+        (
+            SELECT COUNT(*)
+            FROM public.patients
+            WHERE user_id = 4
+        ) AS related_patient_records,
+
+        (
+            SELECT COUNT(*)
+            FROM public.sessions
+            WHERE doctor_id = 1
+        ) AS related_doctor_sessions,
+
+        (
+            SELECT COUNT(*)
+            FROM public.chat_messages
+            WHERE sender_user_id = 4
+        ) AS related_chat_messages,
+
+        (
+            SELECT COUNT(*)
+            FROM public.notifications
+            WHERE recipient_user_id = 4
+        ) AS related_notifications,
+
+        (
+            SELECT COUNT(*)
+            FROM public.feedback
+            WHERE moderated_by_user_id = 4
+        ) AS related_feedback_moderation_records,
+
+        (
+            SELECT COUNT(*)
+            FROM public.notices
+            WHERE created_by_user_id = 4
+        ) AS related_notice_creation_records,
+
+        (
+            SELECT COUNT(*)
+            FROM public.notices
+            WHERE updated_by_user_id = 4
+        ) AS related_notice_update_records,
+
+        (
+            SELECT COUNT(*)
+            FROM public.audit_logs
+            WHERE actor_user_id = 4
+        ) AS related_audit_actor_records;
+
+Audit Target Reference Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE target_type = 'USER'
+      AND target_id = 4
+    ORDER BY occurred_at DESC;
+
+Historical Audit Record Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE audit_log_id IN (75, 76)
+    ORDER BY occurred_at;
+
+Foreign Key Dependency Inspection:
+
+    SELECT
+        c.conname AS constraint_name,
+        c.conrelid::regclass AS referencing_table,
+        c.confrelid::regclass AS referenced_table,
+        CASE c.confdeltype
+            WHEN 'a' THEN 'NO ACTION'
+            WHEN 'r' THEN 'RESTRICT'
+            WHEN 'c' THEN 'CASCADE'
+            WHEN 'n' THEN 'SET NULL'
+            WHEN 'd' THEN 'SET DEFAULT'
+        END AS delete_action,
+        c.convalidated AS is_validated,
+        pg_get_constraintdef(c.oid)
+            AS constraint_definition
+    FROM pg_constraint c
+    WHERE c.contype = 'f'
+      AND c.confrelid IN (
+          'public.users'::regclass,
+          'public.doctors'::regclass
+      )
+    ORDER BY
+        referencing_table,
+        constraint_name;
+
+Application DELETE Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.users',
+            'DELETE'
+        ) AS can_delete_users,
+
+        has_table_privilege(
+            'medichannel_app',
+            'public.doctors',
+            'DELETE'
+        ) AS can_delete_doctors,
+
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'DELETE'
+        ) AS can_delete_audit_logs;
+
+Audit Log Protection Trigger Verification:
+
+    SELECT
+        t.tgname AS trigger_name,
+        t.tgenabled AS enabled_state,
+        pg_get_triggerdef(t.oid)
+            AS trigger_definition
+    FROM pg_trigger t
+    WHERE t.tgrelid = 'public.audit_logs'::regclass
+      AND NOT t.tgisinternal
+      AND t.tgname =
+          'trg_audit_logs_prevent_changes';
+
+Specialisation Preservation Verification:
+
+    SELECT
+        specialisation_id,
+        name,
+        is_active
+    FROM public.specialisations
+    ORDER BY specialisation_id;
+
+Associated Specialisation Verification:
+
+    SELECT
+        specialisation_id,
+        name,
+        is_active
+    FROM public.specialisations
+    WHERE specialisation_id = 4;
+
+Database Account and Profile Count Verification:
+
+    SELECT
+        (
+            SELECT COUNT(*)
+            FROM public.users
+        ) AS total_users,
+
+        (
+            SELECT COUNT(*)
+            FROM public.users
+            WHERE role = 'DOCTOR'
+        ) AS doctor_accounts,
+
+        (
+            SELECT COUNT(*)
+            FROM public.doctors
+        ) AS doctor_profiles,
+
+        (
+            SELECT COUNT(*)
+            FROM public.specialisations
+            WHERE is_active = TRUE
+        ) AS active_specialisations;
+
+Active Doctor Account and Profile Count Verification:
+
+    SELECT
+        (
+            SELECT COUNT(*)
+            FROM public.users
+            WHERE role = 'DOCTOR'
+              AND is_active = TRUE
+        ) AS active_doctor_accounts,
+
+        (
+            SELECT COUNT(*)
+            FROM public.doctors
+            WHERE is_active = TRUE
+        ) AS active_doctor_profiles;
+
+These SQL queries are provided as read-only reference verification queries.
+
+They are not presented as an exact historical SQL execution transcript.
+
+The combined dependency query, expanded metadata queries and active doctor count query are included to support reproducibility and subsequent cleanup verification.
+
+Their inclusion does not establish that each query was separately executed during the original verification.
+
+Executing these queries retrieves the database state at the time of execution.
+
+The reference queries do not reconstruct the complete historical database snapshot.
+
+No production mutation SQL is included in this document.
+
+27. EXPECTED POST-CLEANUP DATABASE STATE
+
+The following results are expected if the recommended supported deactivation approach is successfully completed and no unrelated database changes occur.
+
+Temporary User Account Exists: YES
+
+Temporary User ID: 4
+
+Temporary User Role: DOCTOR
+
+Temporary User Active Status: FALSE
+
+Temporary Doctor Profile Exists: YES
+
+Temporary Doctor ID: 1
+
+Temporary Doctor User ID: 4
+
+Temporary Doctor Profile Active Status: FALSE
+
+Associated Specialisation ID: 4
+
+Associated Specialisation Name: Neurology
+
+Associated Specialisation Active Status: TRUE
+
+Historical Audit Log ID 75 Preserved: YES
+
+Historical Audit Log ID 76 Preserved: YES
+
+Expected Total User Accounts: 4
+
+Expected Total Doctor User Accounts: 1
+
+Expected Total Doctor Profiles: 1
+
+Expected Active Doctor User Accounts: 0
+
+Expected Active Doctor Profiles: 0
+
+Expected Active Specialisations: 5
+
+The total doctor account and doctor profile counts are expected to remain unchanged under the recommended deactivation approach.
+
+Deactivation changes the active status of the existing records rather than removing them.
+
+The expected active doctor account and profile counts assume that no additional doctors are registered or activated before cleanup verification.
+
+These values represent an expected conditional post-cleanup state.
+
+They are not actual post-cleanup verification results.
+
+28. POST-CLEANUP VERIFICATION REQUIREMENTS
+
+Following an authorized cleanup operation, the following database checks should be performed:
+
+- Verify the intended temporary user account.
+- Verify the intended temporary doctor profile.
+- Verify that the temporary user account is inactive.
+- Verify that the temporary doctor profile is inactive.
+- Verify that the doctor-to-user relationship remains intact.
+- Verify that the doctor-to-specialisation relationship remains intact.
+- Verify that the Neurology specialisation remains active.
+- Verify the existing specialisation records.
+- Verify the total user account count.
+- Verify the total doctor account count.
+- Verify the total doctor profile count.
+- Verify the active doctor account count.
+- Verify the active doctor profile count.
+- Verify the relevant dependency counts.
+- Verify the preservation of historical audit log ID 75.
+- Verify the preservation of historical audit log ID 76.
+- Inspect any new cleanup-related audit event where applicable.
+- Verify the relevant database role permissions.
+- Verify the relevant foreign key protection.
+- Verify the audit log protection configuration.
+
+The backend team should additionally verify:
+
+- The supported cleanup API result.
+- Rejection of authentication attempts by the inactive account.
+- Appropriate rejection or invalidation of previously issued authentication tokens.
+- Exclusion of the inactive doctor from public doctor listings.
+- Preservation of unrelated application functionality.
+
+Database active status verification alone does not establish that all backend authentication and public listing behavior is correct.
+
+The backend and database verification results should be documented separately after the authorized cleanup operation.
+
+29. PRODUCTION SAFETY AND SECURITY REQUIREMENTS
+
+The dependency verification was performed using read-only database inspection.
+
+The following production safety requirements were maintained:
+
+- Avoid unauthorized production data changes.
+- Avoid deleting user accounts.
+- Avoid deleting doctor profiles.
+- Avoid deleting existing specialisation records.
+- Avoid deleting historical audit log records.
+- Avoid disabling audit log protection triggers.
+- Avoid modifying audit log protection functions.
+- Avoid removing foreign key constraints.
+- Avoid granting unnecessary DELETE permissions.
+- Avoid bypassing existing security controls.
+- Avoid retrieving sensitive authentication information.
+- Restrict verification to the necessary database attributes.
+
+No production records were modified during the dependency verification.
+
+No additional database permissions were granted.
+
+No existing database permissions were revoked.
+
+No foreign key constraints were removed.
+
+No audit log protection mechanisms were disabled.
+
+30. CLEANUP READINESS STATUS
+
+Temporary Doctor Account Identification: COMPLETED
+
+Temporary Doctor Profile Identification: COMPLETED
+
+Doctor-to-User Mapping Verification: COMPLETED
+
+Doctor-to-Specialisation Mapping Verification: COMPLETED
+
+Foreign Key Dependency Inspection: COMPLETED
+
+Related Record Dependency Verification: COMPLETED
+
+Audit Actor Dependency Verification: COMPLETED
+
+Audit Target Reference Verification: COMPLETED
+
+Previously Verified Database Permissions: DOCUMENTED
+
+Previously Verified Audit Log Protection: DOCUMENTED
+
+Recommended Cleanup Approach: DOCUMENTED
+
+Pre-Cleanup Safety Requirements: DOCUMENTED
+
+Post-Cleanup Verification Requirements: DOCUMENTED
+
+Backend Deactivation Capability Confirmation: PENDING
+
+Cleanup Authorization: PENDING
+
+Current Pre-Cleanup Reverification: PENDING
+
+Actual Temporary Doctor Cleanup: PENDING
+
+Post-Cleanup Database Verification: PENDING
+
+Post-Cleanup Backend Verification: PENDING
+
+Dependency and Cleanup Readiness Assessment: COMPLETED
+
+The completion of the readiness assessment does not constitute authorization to execute a cleanup operation.
+
+The actual cleanup remains a separate pending activity.
+
+31. VERIFICATION CONCLUSION
+
+The production doctor dependency and cleanup readiness verification identified the temporary doctor user account with user ID 4 and its associated doctor profile with doctor ID 1.
+
+The associated doctor profile remains an existing dependency of the temporary user account.
+
+The eight additional related record dependency checks returned zero records during the observed verification period.
+
+The doctor account creation audit event, identified by audit log ID 76, remains an existing historical reference to the temporary doctor user account.
+
+The previously inspected foreign key relationships use ON DELETE RESTRICT.
+
+The application database role did not have DELETE privileges on the users, doctors and audit_logs tables during the pre-test verification.
+
+The recommended cleanup approach is supported deactivation of both the temporary user account and its associated doctor profile.
+
+This approach is preferred because it preserves database relationships, account identifiers and historical audit information.
+
+The existing Neurology specialisation and other specialisation records must remain unaffected.
+
+The actual cleanup operation requires backend capability confirmation, appropriate authorization and current pre-cleanup verification.
+
+The dependency verification and cleanup readiness assessment were completed without modifying production records, database permissions, foreign key constraints or audit log protection mechanisms.
+
+32. SCOPE AND SECURITY NOTE
+
+This document records the selected production database dependency verification results associated with the controlled temporary doctor registration test.
+
+The observed dependency counts represent the database state during the relevant verification period.
+
+The previously verified foreign key relationships, role permissions and audit log protection configuration are documented as historical verification evidence.
+
+They are not presented as newly executed post-cleanup verification results.
+
+The reported doctor registration HTTP status and the statement that no appointments were created were provided by the backend team.
+
+The doctor session dependency and other documented related record counts were inspected through read-only database verification.
+
+The reference SQL queries support reproducibility and subsequent verification.
+
+The recommended cleanup approach is a proposed action and is not presented as an executed production operation.
+
+The expected post-cleanup database state is conditional on successful supported deactivation and the absence of unrelated database changes.
+
+This document does not establish that a supported backend deactivation endpoint exists.
+
+This document does not establish successful token invalidation, rejection of inactive account authentication or exclusion from public doctor listings.
+
+This document does not establish completed temporary doctor cleanup.
+
+The verification does not constitute a comprehensive production database security audit.
+
+Database passwords, connection strings, authentication tokens, password hashes, encrypted email values, email hashes, IP address values, test account email addresses and other sensitive information are excluded from this documentation.

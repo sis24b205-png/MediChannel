@@ -1,0 +1,538 @@
+MEDICHANNEL – PRODUCTION DOCTOR REGISTRATION API VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Type: Doctor Registration API Verification
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+Following the completion of the production doctor registration pre-test database verification, the backend team proceeded with a controlled doctor registration API test.
+
+The purpose of the test was to verify whether the production backend could successfully create a doctor user account and its associated doctor profile in the production PostgreSQL database.
+
+The test was limited to one fictional temporary doctor account associated with an existing active specialisation.
+
+The existing database security configuration, foreign key relationships and audit log protection mechanisms were required to remain unchanged.
+
+3. VERIFICATION OBJECTIVES
+
+The doctor registration API verification focused on the following objectives:
+
+- Document the reported production doctor registration API result.
+- Confirm the successful creation of a temporary doctor account.
+- Confirm the creation of the associated doctor profile.
+- Verify the assigned user ID and doctor ID.
+- Verify the assigned user role.
+- Verify the account and profile active status.
+- Verify the associated specialisation.
+- Compare pre-test and post-registration database record counts.
+- Identify limitations in the reported API response.
+- Confirm the need for a separate temporary doctor cleanup process.
+
+4. PRE-TEST DATABASE BASELINE
+
+The production database baseline was established before the controlled doctor registration API test.
+
+Total User Accounts: 3
+
+Doctor Accounts: 0
+
+Doctor Profiles: 0
+
+Active Specialisations: 5
+
+Pre-Test Database Verification: COMPLETED
+
+The detailed pre-test verification results are recorded in:
+
+documentation/production_doctor_registration_pre_test_verification.txt
+
+This baseline was used to evaluate the database state following the reported successful registration operation.
+
+5. CONTROLLED DOCTOR REGISTRATION TEST
+
+The backend team performed the controlled doctor registration API test against the production backend.
+
+Test Environment: Production
+
+Test Operation: Doctor Registration
+
+Test Account Type: Temporary Fictional Doctor
+
+Number of Temporary Doctor Accounts Requested: 1
+
+Requested Doctor Full Name: Temporary Test Doctor
+
+Requested User Role: DOCTOR
+
+Requested Specialisation ID: 4
+
+Requested Specialisation Name: Neurology
+
+The selected specialisation was an existing production specialisation.
+
+The test did not require the creation of an additional specialisation record.
+
+The backend team reported that authentication and input validation checks had passed before proceeding with the controlled registration test.
+
+The complete API request payload and authentication details are not included in this documentation.
+
+6. REPORTED DOCTOR REGISTRATION API RESULT
+
+The backend team reported the following production doctor registration API result:
+
+Operation: Doctor Registration
+
+HTTP Status Code: 201
+
+HTTP Status Description: Created
+
+Registration Result: SUCCESS
+
+Assigned User ID: 4
+
+Assigned Doctor ID: 1
+
+Assigned User Role: DOCTOR
+
+Reported Active Status: TRUE
+
+The reported HTTP 201 Created response indicated that the backend reported successful resource creation.
+
+Independent read-only database verification was subsequently performed to confirm that the expected user account and doctor profile existed in the production database.
+
+7. HTTP STATUS CODE INTERPRETATION
+
+HTTP 201 Created indicates that a request has succeeded and resulted in the creation of one or more resources.
+
+For the controlled doctor registration test, the reported HTTP 201 response was consistent with the expected creation of a doctor user account and its associated doctor profile.
+
+However, an HTTP success response alone does not independently establish that every expected database field, relationship and security requirement has been satisfied.
+
+Therefore, additional database verification was performed following the reported API success.
+
+8. POST-REGISTRATION USER ACCOUNT VERIFICATION
+
+The production users table was inspected using the user ID reported by the backend team.
+
+Observed User ID: 4
+
+Observed User Role: DOCTOR
+
+Observed User Active Status: TRUE
+
+User Account Exists: YES
+
+User Account Verification: PASS
+
+The read-only database inspection confirmed that the user account associated with the reported registration operation existed in the production database.
+
+The assigned user role and active status were consistent with the reported API result.
+
+No authentication credentials or sensitive user account fields were retrieved for this documentation.
+
+9. POST-REGISTRATION DOCTOR PROFILE VERIFICATION
+
+The production doctors table was inspected using the doctor ID reported by the backend team.
+
+Observed Doctor ID: 1
+
+Associated User ID: 4
+
+Observed Doctor Full Name: Temporary Test Doctor
+
+Observed Doctor Profile Active Status: TRUE
+
+Doctor Profile Exists: YES
+
+Doctor Profile Verification: PASS
+
+The database verification confirmed that the temporary doctor profile was created and associated with the expected user account.
+
+The observed doctor profile was consistent with the controlled registration test.
+
+10. SPECIALISATION RELATIONSHIP VERIFICATION
+
+The temporary doctor profile was inspected to verify its association with the requested existing specialisation.
+
+Requested Specialisation ID: 4
+
+Observed Specialisation ID: 4
+
+Observed Specialisation Name: Neurology
+
+Observed Specialisation Active Status: TRUE
+
+Specialisation Relationship Verification: PASS
+
+The database verification confirmed that the temporary doctor profile was associated with the expected active Neurology specialisation.
+
+No additional specialisation record was required.
+
+11. POST-REGISTRATION DATABASE RECORD COUNTS
+
+Following the reported successful doctor registration API operation, the production database record counts were inspected.
+
+Observed Total User Accounts: 4
+
+Observed Doctor Accounts: 1
+
+Observed Doctor Profiles: 1
+
+Observed Active Specialisations: 5
+
+Post-Registration Record Count Verification: PASS
+
+The observed database record counts were consistent with the expected changes resulting from the controlled creation of one temporary doctor account and its associated doctor profile.
+
+12. PRE-TEST AND POST-REGISTRATION COMPARISON
+
+Total User Accounts:
+
+Pre-Test Count: 3
+Post-Registration Count: 4
+Observed Difference: +1
+Result: PASS
+
+Doctor Accounts:
+
+Pre-Test Count: 0
+Post-Registration Count: 1
+Observed Difference: +1
+Result: PASS
+
+Doctor Profiles:
+
+Pre-Test Count: 0
+Post-Registration Count: 1
+Observed Difference: +1
+Result: PASS
+
+Active Specialisations:
+
+Pre-Test Count: 5
+Post-Registration Count: 5
+Observed Difference: 0
+Result: PASS
+
+The observed record count changes were consistent with the expected controlled doctor registration operation.
+
+The unchanged active specialisation count confirmed that no additional active specialisation was present in the post-registration count.
+
+These count comparisons do not independently establish that every existing production record remained unchanged.
+
+13. API RESPONSE FIELD LIMITATIONS
+
+The backend team reported that the doctor registration API response did not include the following fields:
+
+- specialisationId
+- fullName
+
+The absence of these fields from the reported API response did not independently establish that the corresponding values were missing from the production database.
+
+Additional read-only database verification was therefore performed.
+
+Database Verification Results:
+
+Doctor Full Name: Temporary Test Doctor
+
+Specialisation ID: 4
+
+Specialisation Name: Neurology
+
+Specialisation Active Status: TRUE
+
+The expected values were confirmed in the production database.
+
+The database verification established that the reported response field omissions did not correspond to missing values in the inspected doctor profile.
+
+Whether these fields should be included in the API response depends on the intended backend API response contract.
+
+The complete API response contract was not independently reviewed as part of this database verification.
+
+14. DATABASE RELATIONSHIP INTEGRITY
+
+The production database verification confirmed the following relationships:
+
+User Account:
+
+users.user_id = 4
+
+Doctor Profile:
+
+doctors.doctor_id = 1
+
+Doctor-to-User Relationship:
+
+doctors.user_id = 4
+
+Doctor-to-Specialisation Relationship:
+
+doctors.specialisation_id = 4
+
+Associated Specialisation:
+
+specialisations.specialisation_id = 4
+
+Specialisation Name: Neurology
+
+The observed relationships were consistent with the expected temporary doctor registration data model.
+
+User Account Relationship: PASS
+
+Specialisation Relationship: PASS
+
+Detailed account and profile mapping verification is documented separately.
+
+15. REGISTRATION AUDIT LOG CONFIRMATION
+
+The production audit logs were inspected following the controlled doctor registration operation.
+
+Observed Audit Action: DOCTOR_ACCOUNT_CREATED
+
+Observed Audit Outcome: SUCCESS
+
+Observed Target Type: USER
+
+Observed Target ID: 4
+
+The audit log entry was consistent with the successful creation of the temporary doctor user account.
+
+Registration Audit Log Confirmation: PASS
+
+The audit log record was inspected using read-only database queries.
+
+No audit log records were modified or removed during this verification.
+
+Detailed audit log verification is documented separately.
+
+16. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries are provided to support reproducibility of selected post-registration database verification checks.
+
+User Account Verification:
+
+    SELECT
+        user_id,
+        role,
+        is_active
+    FROM public.users
+    WHERE user_id = 4;
+
+Doctor Profile Verification:
+
+    SELECT
+        doctor_id,
+        user_id,
+        specialisation_id,
+        full_name,
+        is_active
+    FROM public.doctors
+    WHERE doctor_id = 1;
+
+Specialisation Verification:
+
+    SELECT
+        specialisation_id,
+        name,
+        is_active
+    FROM public.specialisations
+    WHERE specialisation_id = 4;
+
+Doctor Account and Profile Relationship Verification:
+
+    SELECT
+        u.user_id,
+        u.role,
+        u.is_active AS user_active,
+        d.doctor_id,
+        d.full_name,
+        d.is_active AS doctor_active,
+        s.specialisation_id,
+        s.name AS specialisation_name,
+        s.is_active AS specialisation_active
+    FROM public.users u
+    JOIN public.doctors d
+        ON d.user_id = u.user_id
+    JOIN public.specialisations s
+        ON s.specialisation_id = d.specialisation_id
+    WHERE u.user_id = 4
+      AND d.doctor_id = 1;
+
+Production Database Record Count Verification:
+
+    SELECT
+        (SELECT COUNT(*)
+         FROM public.users) AS total_users,
+
+        (SELECT COUNT(*)
+         FROM public.users
+         WHERE role = 'DOCTOR') AS doctor_accounts,
+
+        (SELECT COUNT(*)
+         FROM public.doctors) AS doctor_profiles,
+
+        (SELECT COUNT(*)
+         FROM public.specialisations
+         WHERE is_active = TRUE) AS active_specialisations;
+
+Registration Audit Log Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE action = 'DOCTOR_ACCOUNT_CREATED'
+      AND target_type = 'USER'
+      AND target_id = 4
+    ORDER BY occurred_at DESC;
+
+These queries are provided as reference verification queries.
+
+They are not presented as an exact historical SQL execution transcript.
+
+The queries do not retrieve database passwords, password hashes, encrypted email values, email hashes, authentication tokens or IP addresses.
+
+Executing these queries retrieves the database state at the time of execution and does not reconstruct the historical post-registration database snapshot.
+
+17. PRODUCTION TESTING SAFETY VERIFICATION
+
+The controlled doctor registration test was subject to the production testing requirements established during the pre-test verification.
+
+The observed registration results were consistent with the creation of one temporary doctor account and one associated doctor profile.
+
+The temporary doctor profile was associated with an existing active specialisation.
+
+The backend team reported that no doctor sessions or appointments were created as part of the controlled registration test.
+
+Subsequent dependency verification found no sessions associated with the temporary doctor profile.
+
+The database verification process was performed using read-only queries.
+
+No additional database permissions were granted during the post-registration verification.
+
+No database constraints were modified during the post-registration verification.
+
+No audit log protection mechanisms were modified during the post-registration verification.
+
+Detailed dependency verification and cleanup readiness assessment are documented separately.
+
+18. TEMPORARY DOCTOR CLEANUP STATUS
+
+The successful registration operation created a temporary doctor user account and its associated doctor profile in the production database.
+
+Temporary User ID: 4
+
+Temporary Doctor ID: 1
+
+Observed User Active Status: TRUE
+
+Observed Doctor Profile Active Status: TRUE
+
+Temporary Doctor Cleanup Status: PENDING
+
+A separate cleanup process was required following the completion of the controlled registration verification.
+
+The preferred cleanup approach was the supported deactivation of both the temporary user account and the associated doctor profile, subject to backend capability confirmation and appropriate authorization.
+
+The cleanup process must preserve existing database security controls and audit log records.
+
+Authentication restrictions, token invalidation and public doctor listing visibility must also be considered.
+
+No temporary doctor cleanup operation was executed during this API verification.
+
+19. API VERIFICATION RESULTS SUMMARY
+
+Reported HTTP Status Code: 201
+
+Reported HTTP Status Description: Created
+
+Reported Registration API Result: SUCCESS
+
+Temporary User Account Exists: PASS
+
+Assigned User ID: 4
+
+Assigned User Role: DOCTOR
+
+User Account Active Status: TRUE
+
+Temporary Doctor Profile Exists: PASS
+
+Assigned Doctor ID: 1
+
+Doctor Profile Active Status: TRUE
+
+Doctor Full Name Verification: PASS
+
+Doctor-to-User Relationship: PASS
+
+Specialisation Relationship: PASS
+
+Specialisation Active Status: TRUE
+
+Post-Registration Record Count Verification: PASS
+
+Registration Audit Log Confirmation: PASS
+
+API Response Field Limitations: DOCUMENTED
+
+Temporary Doctor Cleanup: PENDING
+
+Doctor Registration API and Associated Database Verification: COMPLETED
+
+20. VERIFICATION CONCLUSION
+
+The backend team reported a successful production doctor registration API operation with HTTP 201 Created.
+
+Independent read-only database verification confirmed the existence of the temporary doctor user account with user ID 4 and the associated doctor profile with doctor ID 1.
+
+The temporary user account had the DOCTOR role and was active.
+
+The associated doctor profile was active and contained the expected fictional doctor name.
+
+The doctor profile was correctly associated with the existing active Neurology specialisation.
+
+The production database record counts increased from three to four user accounts, zero to one doctor accounts and zero to one doctor profiles.
+
+The active specialisation count remained unchanged at five.
+
+The production audit log contained a successful doctor account creation event associated with the temporary user account.
+
+The reported API result and observed database state were consistent with successful controlled doctor registration.
+
+The temporary doctor cleanup remained a separate pending activity.
+
+21. SCOPE AND SECURITY NOTE
+
+This document records the reported production doctor registration API result and the associated read-only database verification results.
+
+The HTTP response status and reported API response field omissions were provided by the backend team.
+
+The production database account, profile, specialisation, record count and audit log results were independently inspected through read-only database verification.
+
+The exact API endpoint, complete request payload, complete response body and raw HTTP execution transcript are not included in this document.
+
+The verification does not independently establish the correctness of every backend authentication, authorization, validation or API response serialization operation.
+
+The documented results apply to the controlled temporary doctor registration test and the database state observed during the relevant verification period.
+
+The verification does not establish successful temporary doctor login, public doctor listing availability or completed temporary doctor cleanup.
+
+The verification does not constitute a comprehensive production database security audit.
+
+Database passwords, connection strings, authentication tokens, password hashes, encrypted email values, email hashes, test account email addresses and other sensitive information are excluded from this documentation.

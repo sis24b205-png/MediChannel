@@ -1,0 +1,233 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION CRUD PERMISSION VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Target Schema: public
+Target Table: specialisations
+
+2. VERIFICATION BACKGROUND
+
+The production specialisations table initially supported SELECT, INSERT and UPDATE operations through the medichannel_app database role.
+
+The DELETE privilege was identified as missing during the specialisation management investigation.
+
+Following the requested production DELETE permission adjustment, additional verification was performed to confirm the availability of all four required database privileges.
+
+3. VERIFICATION OBJECTIVES
+
+The permission verification focused on the following objectives:
+
+- Confirm the existing SELECT privilege.
+- Confirm the existing INSERT privilege.
+- Confirm the existing UPDATE privilege.
+- Confirm the newly granted DELETE privilege.
+- Compare permission availability before and after the adjustment.
+- Verify that the required CRUD permissions were available.
+- Confirm that existing permissions remained available.
+
+4. PERMISSION VERIFICATION METHOD
+
+PostgreSQL table-level privilege verification was used to inspect the effective permissions of the medichannel_app database role on the public.specialisations table.
+
+The verification evaluated the following privileges:
+
+- SELECT
+- INSERT
+- UPDATE
+- DELETE
+
+The permission verification was read-only and did not require modification of existing specialisation records.
+
+5. REFERENCE VERIFICATION SQL
+
+The following SQL query can be used to reproduce the table-level permission verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'SELECT'
+        ) AS can_select,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'INSERT'
+        ) AS can_insert,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'UPDATE'
+        ) AS can_update,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'DELETE'
+        ) AS can_delete;
+
+This reference query checks the effective availability of the required table-level privileges.
+
+A TRUE result indicates that the specified database role has the corresponding privilege.
+
+A FALSE result indicates that the specified database role does not have the corresponding privilege.
+
+6. INITIAL PERMISSION VERIFICATION RESULTS
+
+The following permission status was observed before the requested DELETE privilege adjustment:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: FALSE
+
+Available Required Privileges: 3 of 4
+Missing Required Privileges: 1 of 4
+
+Missing Privilege: DELETE
+
+Initial CRUD Permission Status: INCOMPLETE
+
+7. POST-ADJUSTMENT PERMISSION VERIFICATION RESULTS
+
+Following the successful production permission adjustment, the application database role permissions were verified again.
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: TRUE
+
+Available Required Privileges: 4 of 4
+Missing Required Privileges: 0 of 4
+
+Post-Adjustment CRUD Permission Status: COMPLETE
+
+8. SELECT PERMISSION VERIFICATION
+
+Required Privilege: SELECT
+Associated CRUD Operation: READ
+
+Initial Permission Status: TRUE
+Post-Adjustment Permission Status: TRUE
+
+The SELECT privilege remained available after the permission adjustment.
+
+This privilege supports reading specialisation records, subject to applicable database and application rules.
+
+SELECT Permission Verification: PASS
+
+9. INSERT PERMISSION VERIFICATION
+
+Required Privilege: INSERT
+Associated CRUD Operation: CREATE
+
+Initial Permission Status: TRUE
+Post-Adjustment Permission Status: TRUE
+
+The INSERT privilege remained available after the permission adjustment.
+
+This privilege supports inserting specialisation records, subject to applicable database constraints and application rules.
+
+INSERT Permission Verification: PASS
+
+10. UPDATE PERMISSION VERIFICATION
+
+Required Privilege: UPDATE
+Associated CRUD Operation: UPDATE
+
+Initial Permission Status: TRUE
+Post-Adjustment Permission Status: TRUE
+
+The UPDATE privilege remained available after the permission adjustment.
+
+This privilege supports modifying specialisation records, subject to applicable database constraints and application rules.
+
+UPDATE Permission Verification: PASS
+
+11. DELETE PERMISSION VERIFICATION
+
+Required Privilege: DELETE
+Associated CRUD Operation: DELETE
+
+Initial Permission Status: FALSE
+Post-Adjustment Permission Status: TRUE
+
+The previously missing DELETE privilege became available following the requested permission adjustment.
+
+This privilege supports deleting specialisation records when permitted by database constraints and application authorization.
+
+DELETE Permission Verification: PASS
+
+12. BEFORE AND AFTER PERMISSION COMPARISON
+
+SELECT
+Before Adjustment: TRUE
+After Adjustment: TRUE
+Change: RETAINED
+
+INSERT
+Before Adjustment: TRUE
+After Adjustment: TRUE
+Change: RETAINED
+
+UPDATE
+Before Adjustment: TRUE
+After Adjustment: TRUE
+Change: RETAINED
+
+DELETE
+Before Adjustment: FALSE
+After Adjustment: TRUE
+Change: GRANTED
+
+The required DELETE privilege was successfully added while the existing SELECT, INSERT and UPDATE privileges remained available.
+
+13. DATABASE SECURITY AND REFERENTIAL INTEGRITY
+
+The availability of all four CRUD privileges does not remove existing database constraints or referential integrity requirements.
+
+The foreign key relationship between doctors and specialisations remains subject to its ON DELETE RESTRICT configuration.
+
+Database permissions and application-level authorization serve different purposes.
+
+Database permission verification confirms the availability of the required privileges to the application database role.
+
+The backend application remains responsible for restricting administrative operations to authorized users.
+
+14. VERIFICATION SUMMARY
+
+SELECT Permission Verification: PASS
+INSERT Permission Verification: PASS
+UPDATE Permission Verification: PASS
+DELETE Permission Verification: PASS
+
+Total Required Permissions: 4
+Successful Permission Verifications: 4
+Failed Permission Verifications: 0
+
+Permission Verification Success Rate: 100%
+
+Existing Required Permissions: RETAINED
+Missing DELETE Permission: SUCCESSFULLY GRANTED
+
+Production Specialisation CRUD Permission Verification: COMPLETED
+
+15. SCOPE AND SECURITY NOTE
+
+This document records the production specialisation table permission verification performed before and after the requested DELETE privilege adjustment.
+
+The reference SQL query is provided to support reproducibility of the permission verification.
+
+The verification results confirm the availability of the four required table-level privileges for the medichannel_app database role.
+
+The results do not independently establish that every CRUD operation will succeed under all conditions.
+
+Actual operation success remains dependent on applicable database constraints, backend implementation, authentication and application authorization.
+
+Controlled production API CRUD testing, foreign key verification and temporary record cleanup are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

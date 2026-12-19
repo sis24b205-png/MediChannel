@@ -1,0 +1,440 @@
+MEDICHANNEL – PRODUCTION DOCTOR DEACTIVATION TRIGGER VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Environment: Production
+Verification Type: Doctor Deactivation Trigger Verification
+
+2. VERIFICATION BACKGROUND
+
+A controlled temporary doctor registration test was successfully completed in the production environment.
+
+The registration operation created a doctor user account and an associated doctor profile.
+
+Following the successful registration verification, the backend team investigated the existing account deactivation mechanism to determine a safe cleanup procedure.
+
+The backend team confirmed that the existing Java service supports user account deactivation but does not explicitly deactivate the associated doctor profile.
+
+The database team was requested to verify whether an existing PostgreSQL trigger automatically synchronises the active status of the doctor profile when its associated user account is deactivated.
+
+3. VERIFICATION OBJECTIVES
+
+The objectives of this verification were to:
+
+- Identify existing custom triggers on the users table.
+- Identify existing custom triggers on the doctors table.
+- Verify the trigger execution status.
+- Inspect the associated trigger function definitions.
+- Determine whether automatic active status synchronisation is implemented.
+- Identify whether a separate doctor profile deactivation procedure is required.
+- Preserve existing production database records and security configurations.
+
+4. RELATED DOCUMENTATION
+
+This verification follows the previously completed production doctor registration documentation.
+
+Related documentation files:
+
+- production_doctor_registration_pre_test_verification.txt
+- production_doctor_registration_api_verification.txt
+- production_doctor_account_profile_mapping_verification.txt
+- production_doctor_registration_audit_log_verification.txt
+- production_doctor_dependency_and_cleanup_readiness_verification.txt
+
+These documents establish the registration results, account relationships, audit history and initial cleanup readiness.
+
+5. TEMPORARY DOCTOR IDENTIFICATION
+
+Temporary User Account:
+
+User ID: 4
+Role: DOCTOR
+
+Associated Doctor Profile:
+
+Doctor ID: 1
+Associated User ID: 4
+Full Name: Temporary Test Doctor
+Specialisation ID: 4
+Specialisation Name: Neurology
+
+The temporary account and doctor profile were created for controlled production testing.
+
+The records were identified for subsequent approved deactivation rather than permanent deletion.
+
+6. BACKEND DEACTIVATION CAPABILITIES
+
+The backend team reported that the existing account deactivation mechanism supports:
+
+- User account deactivation.
+- JWT token revocation.
+- Prevention of further login.
+- Rejection of existing JWT access for inactive accounts.
+- USER_DEACTIVATED audit logging.
+- Doctor directory cache eviction.
+- Exclusion of doctors whose associated user accounts are inactive from the customer doctor directory.
+
+The supported backend endpoint was identified as:
+
+PATCH /api/admin/users/{userId}/status
+
+However, the backend team confirmed that the existing Java service does not explicitly update the associated doctor profile's is_active value.
+
+These capabilities were reported by the backend team following source code verification.
+
+Independent runtime verification of every reported backend capability was outside the scope of this trigger inspection.
+
+7. PRODUCTION DATABASE VERIFICATION METHOD
+
+The verification was performed using the Neon SQL Editor.
+
+Selected database environment:
+
+Project: MediChannel
+Branch: production
+Database: medichannel_db
+
+PostgreSQL system catalog queries were used to inspect existing triggers and their associated functions.
+
+The verification used read-only SELECT statements.
+
+No trigger creation, modification or removal was performed.
+
+8. TRIGGER INSPECTION QUERY
+
+The following query was used to inspect custom triggers associated with the users and doctors tables:
+
+SELECT
+    c.relname AS table_name,
+    t.tgname AS trigger_name,
+    t.tgenabled AS trigger_status,
+    p.proname AS function_name,
+    pg_get_triggerdef(t.oid) AS trigger_definition
+FROM pg_trigger t
+JOIN pg_class c
+    ON t.tgrelid = c.oid
+JOIN pg_namespace n
+    ON c.relnamespace = n.oid
+JOIN pg_proc p
+    ON t.tgfoid = p.oid
+WHERE n.nspname = 'public'
+    AND c.relname IN ('users', 'doctors')
+    AND NOT t.tgisinternal
+ORDER BY c.relname, t.tgname;
+
+The query inspected:
+
+- Table names.
+- Trigger names.
+- Trigger execution status.
+- Associated function names.
+- Complete trigger definitions.
+
+Internal PostgreSQL triggers were excluded from this inspection.
+
+9. TRIGGER INSPECTION RESULTS
+
+Total custom triggers returned: 2
+
+Doctors table:
+
+Trigger Name: trg_set_updated_at
+Trigger Status: O
+Function Name: set_updated_at
+Trigger Timing: BEFORE
+Trigger Event: UPDATE
+Execution Level: FOR EACH ROW
+
+Users table:
+
+Trigger Name: trg_set_updated_at
+Trigger Status: O
+Function Name: set_updated_at
+Trigger Timing: BEFORE
+Trigger Event: UPDATE
+Execution Level: FOR EACH ROW
+
+Both inspected tables contained one custom trigger.
+
+Both triggers were enabled for normal PostgreSQL execution.
+
+No separate custom trigger dedicated to doctor active status synchronisation was identified on either table.
+
+10. DOCTORS TABLE TRIGGER DEFINITION
+
+The observed doctors table trigger definition was equivalent to:
+
+CREATE TRIGGER trg_set_updated_at
+BEFORE UPDATE ON public.doctors
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+The trigger executes before each updated doctor record is written.
+
+The associated function is responsible for timestamp maintenance.
+
+The definition was retrieved from the existing database configuration.
+
+It was not executed as a new CREATE TRIGGER statement during verification.
+
+11. USERS TABLE TRIGGER DEFINITION
+
+The observed users table trigger definition was equivalent to:
+
+CREATE TRIGGER trg_set_updated_at
+BEFORE UPDATE ON public.users
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+The trigger executes before each updated user record is written.
+
+The same timestamp maintenance function is used by both tables.
+
+The definition was retrieved from the existing database configuration.
+
+No replacement or modification of the trigger was performed.
+
+12. TRIGGER EXECUTION STATUS
+
+Both custom triggers returned the PostgreSQL trigger status value O.
+
+The value O indicates that the trigger is enabled for origin and local execution modes.
+
+Observed results:
+
+Users timestamp trigger: Enabled
+Doctors timestamp trigger: Enabled
+
+Trigger configuration verification: PASS
+
+This verification confirmed the observed trigger configuration without performing any additional production record updates.
+
+13. TRIGGER FUNCTION INSPECTION
+
+The associated trigger function was inspected to determine whether its implementation contained additional active status synchronisation logic.
+
+The following read-only query was executed:
+
+SELECT
+    n.nspname AS schema_name,
+    p.proname AS function_name,
+    pg_get_functiondef(p.oid) AS function_definition
+FROM pg_proc p
+JOIN pg_namespace n
+    ON p.pronamespace = n.oid
+WHERE p.oid IN (
+    SELECT DISTINCT t.tgfoid
+    FROM pg_trigger t
+    WHERE t.tgrelid IN (
+        'public.users'::regclass,
+        'public.doctors'::regclass
+    )
+    AND NOT t.tgisinternal
+);
+
+Total function definitions returned: 1
+
+Schema Name: public
+Function Name: set_updated_at
+
+Both inspected triggers referenced the same PostgreSQL function.
+
+14. OBSERVED FUNCTION DEFINITION
+
+The retrieved function definition is presented below with formatting adjusted for readability:
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    NEW.updated_at = clock_timestamp();
+    RETURN NEW;
+END;
+$function$;
+
+This definition represents the existing production database function observed during inspection.
+
+It is included for documentation purposes only.
+
+The CREATE OR REPLACE FUNCTION statement was not executed during this verification.
+
+15. FUNCTION BEHAVIOUR ANALYSIS
+
+The set_updated_at() function performs the following operations:
+
+- Accesses the NEW record associated with the current update.
+- Assigns the current timestamp to NEW.updated_at.
+- Returns the updated record.
+
+The function uses clock_timestamp() to obtain the current timestamp.
+
+The function does not contain:
+
+- An UPDATE statement targeting the doctors table.
+- An UPDATE statement targeting the users table.
+- An assignment to NEW.is_active.
+- A comparison between OLD.is_active and NEW.is_active.
+- A condition checking the associated user role.
+- A condition checking the associated doctor profile.
+- Cross-table active status synchronisation logic.
+
+Therefore, the observed function is responsible only for timestamp maintenance.
+
+16. AUTOMATIC STATUS SYNCHRONISATION VERIFICATION
+
+The following functionality was assessed using the inspected trigger and function definitions.
+
+Automatic updated_at maintenance:
+
+Result: IMPLEMENTED
+
+Automatic modification of users.is_active:
+
+Result: NOT IMPLEMENTED BY THE INSPECTED FUNCTION
+
+Automatic modification of doctors.is_active:
+
+Result: NOT IMPLEMENTED BY THE INSPECTED FUNCTION
+
+Automatic synchronisation between user and doctor active status:
+
+Result: NOT IMPLEMENTED BY THE INSPECTED TRIGGERS
+
+The existing custom triggers on the users and doctors tables do not automatically deactivate the associated doctor profile when the user account is deactivated.
+
+17. EXPECTED ACCOUNT DEACTIVATION BEHAVIOUR
+
+Based on the inspected database configuration, a user account deactivation operation is expected to update the users.is_active value through the supported backend mechanism.
+
+The users table timestamp trigger is expected to refresh the corresponding updated_at value.
+
+However, the inspected database triggers do not propagate the user account status change to the associated doctor profile.
+
+Expected state following backend user deactivation, without a separate doctor profile update:
+
+User ID: 4
+User Active Status: FALSE
+
+Doctor ID: 1
+Doctor Active Status: TRUE
+
+The expected doctor profile status remains unchanged unless another authorised operation explicitly updates it.
+
+These expected results were derived from the observed trigger definitions and the backend team's reported service behaviour.
+
+18. CLEANUP PROCEDURE RECOMMENDATION
+
+Following the trigger inspection, a coordinated deactivation procedure was recommended.
+
+The proposed procedure consisted of:
+
+- Deactivating User ID 4 through the existing backend API.
+- Verifying the resulting user account status.
+- Inspecting the token version.
+- Verifying the USER_DEACTIVATED audit event.
+- Reconfirming Doctor ID 1 and its associated dependencies.
+- Performing an approved database-side doctor profile deactivation.
+- Completing post-cleanup database verification.
+
+The proposed procedure avoided permanent deletion of the temporary account and doctor profile.
+
+The procedure also avoided introducing an unnecessary database trigger or modifying existing security configurations.
+
+19. PRODUCTION DATA PRESERVATION REQUIREMENTS
+
+The following preservation requirements were maintained during trigger verification:
+
+- Preserve existing user accounts.
+- Preserve existing doctor profiles.
+- Preserve existing specialisations.
+- Preserve historical audit records.
+- Preserve existing foreign key constraints.
+- Preserve existing database triggers.
+- Preserve existing trigger functions.
+- Preserve application database role permissions.
+
+No production records were modified during the trigger inspection itself.
+
+Any subsequent approved doctor profile deactivation is documented separately.
+
+20. SECURITY AND VERIFICATION SCOPE
+
+The trigger inspection was performed using read-only PostgreSQL system catalog queries.
+
+The verification did not require:
+
+- Disabling database triggers.
+- Modifying database functions.
+- Granting additional privileges.
+- Removing foreign key constraints.
+- Deleting user accounts.
+- Deleting doctor profiles.
+- Updating audit records.
+- Executing a production deactivation test as part of the trigger inspection.
+
+The verification was limited to custom triggers on the users and doctors tables and their directly associated function definitions.
+
+It does not constitute a comprehensive inspection of every database function, rule, trigger or external application process.
+
+21. VERIFICATION SUMMARY
+
+Production database environment: VERIFIED
+
+Users table custom triggers inspected: 1
+
+Doctors table custom triggers inspected: 1
+
+Total custom triggers inspected: 2
+
+Enabled custom triggers: 2
+
+Associated function definitions inspected: 1
+
+Timestamp maintenance implementation: VERIFIED
+
+Automatic doctor status synchronisation through inspected triggers: NOT IMPLEMENTED
+
+Separate doctor profile deactivation requirement: IDENTIFIED
+
+Database configuration modifications during inspection: NONE
+
+Production record modifications during inspection: NONE
+
+Overall trigger verification result: PASS
+
+The PASS result indicates that the planned inspection was successfully completed.
+
+It does not indicate that automatic doctor status synchronisation is implemented.
+
+22. CONCLUSION
+
+The production PostgreSQL trigger inspection confirmed that the users and doctors tables each contain one enabled custom trigger named trg_set_updated_at.
+
+Both triggers execute the public.set_updated_at() function before each row update.
+
+Inspection of the complete associated function definition confirmed that its only implemented operation is refreshing the updated_at timestamp.
+
+No automatic doctor profile active status synchronisation mechanism was identified within the inspected triggers.
+
+The findings were communicated to the backend team to support the coordinated temporary doctor cleanup procedure.
+
+A separate authorised doctor profile deactivation was therefore required to ensure that both the temporary user account and its associated doctor profile could be maintained in an inactive state.
+
+The trigger inspection was completed without modifying production records, audit logs, constraints, triggers, functions or security permissions.
+
+23. DOCUMENTATION SECURITY NOTE
+
+This document contains database metadata, trigger definitions, verification queries and controlled temporary test record identifiers.
+
+It does not contain database passwords, connection credentials, authentication tokens, password hashes, encrypted email values or other confidential authentication information.
+
+The subsequent backend deactivation results, approved database-side doctor profile update and final post-cleanup verification are covered in separate documentation commits.

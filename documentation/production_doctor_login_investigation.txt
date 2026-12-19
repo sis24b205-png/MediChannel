@@ -1,0 +1,653 @@
+# Production Doctor Login Investigation and Password Verification
+
+## 1. Document Information
+
+- Project: MediChannel
+- Investigation date: December 18, 2026
+- Environment: Production
+- Database provider: Neon PostgreSQL
+- Database branch: production
+- Database name: medichannel_db
+- Backend hosting: Railway
+- Investigation type: Read-only database verification
+- Responsible area: Database management and verification
+
+## 2. Investigation Background
+
+A doctor account experienced HTTP 401 Unauthorized responses during production authentication.
+
+The frontend team reported unsuccessful doctor login attempts. The backend team subsequently reproduced the same authentication failure by calling the Railway production backend directly.
+
+The investigation was initiated to verify the account records, doctor profile mapping, account security status, password storage and associated audit events.
+
+## 3. Reported Authentication Failure
+
+- Endpoint: POST /api/auth/login
+- Frontend authentication response: HTTP 401 Unauthorized
+- Direct production backend response: HTTP 401 Unauthorized
+- Affected User ID: 5
+- Associated Doctor ID: 2
+- Assigned role: DOCTOR
+
+The direct backend authentication failure indicates that the issue is not necessarily limited to the frontend.
+
+The exact authentication failure cause remains unconfirmed.
+
+## 4. Investigation Objectives
+
+The investigation was conducted to verify:
+
+- User account existence.
+- Email-to-user identity mapping.
+- Assigned user role.
+- User account active status.
+- Associated doctor profile.
+- Doctor profile active status.
+- Failed login attempts.
+- Account lock status.
+- Must-change-password status.
+- Current token version.
+- Doctor account creation audit evidence.
+- Recent failed login audit events.
+- Password hash storage.
+- BCrypt format and length.
+- Password reset and password change audit records.
+- SLMC registration number storage.
+- Reported backend password encoding consistency.
+
+## 5. Investigation Safety Requirements
+
+The investigation was restricted to read-only database operations.
+
+The following operations were not performed by the database investigator:
+
+- Creating new user accounts.
+- Creating new doctor profiles.
+- Updating existing database records.
+- Resetting passwords.
+- Changing stored password hashes.
+- Reactivating or deactivating accounts.
+- Deleting database records.
+- Changing database security permissions.
+- Performing additional login attempts.
+
+No actual password hashes, passwords, encryption keys or database credentials were disclosed.
+
+## 6. Production Environment Verification
+
+The Neon SQL Editor was configured with the following environment:
+
+- Project: MediChannel
+- Branch: production
+- Database: medichannel_db
+- Compute: Primary
+
+The database verification queries were successfully executed against the selected production environment.
+
+## 7. Initial Doctor Account Inspection
+
+Two doctor user accounts were identified during the initial database inspection.
+
+| Field | Existing temporary account | Investigated account |
+|---|---|---|
+| User ID | 4 | 5 |
+| Role | DOCTOR | DOCTOR |
+| User active | FALSE | TRUE |
+| Doctor ID | 1 | 2 |
+| Doctor active | FALSE | TRUE |
+| Failed login attempts | 0 | 4 |
+| Must change password | TRUE | TRUE |
+| Token version | 1 | 0 |
+
+User ID 4 and Doctor ID 1 belong to the previously deactivated temporary doctor account.
+
+User ID 5 and Doctor ID 2 were identified as the active account and profile requiring further investigation.
+
+## 8. Email Storage Configuration
+
+The users table stores email information using the following columns:
+
+| Column | Data type | Nullable |
+|---|---|---|
+| email_encrypted | text | NO |
+| email_hash | character varying | NO |
+
+A conventional plaintext email column was not present.
+
+Therefore, direct plaintext email matching was not performed in the database.
+
+The backend team was requested to confirm the email-to-user mapping using the existing application mechanism.
+
+## 9. Email Identity Confirmation
+
+The backend team reported successful identity verification through the existing production Admin API.
+
+Endpoint:
+
+GET /api/admin/users/5
+
+Reported results:
+
+- User ID: 5
+- Email identity: Confirmed against the reported account
+- Role: DOCTOR
+- Active: TRUE
+- Must change password: TRUE
+- Failed login attempts: 4
+- Locked until: Blank
+
+The email-to-user mapping was confirmed through the reported Admin API verification.
+
+The actual email address has been intentionally omitted from this repository document to minimize unnecessary personal information disclosure.
+
+## 10. User Account Verification
+
+The database verification confirmed:
+
+- User ID: 5
+- Assigned role: DOCTOR
+- User account exists: YES
+- User account active: TRUE
+- Failed login attempts: 4
+- Locked until: NULL
+- Must change password: TRUE
+- Token version: 0
+
+The account was active at the time of verification.
+
+## 11. Doctor Profile Mapping Verification
+
+The users and doctors tables were joined using the associated user_id.
+
+The following relationship was confirmed:
+
+- User ID: 5
+- Doctor ID: 2
+- User role: DOCTOR
+- User account active: TRUE
+- Doctor profile active: TRUE
+
+The doctor profile was correctly associated with the investigated user account.
+
+Although the backend team reported that Doctor ID was not populated in the Admin API response, the database relationship was independently verified.
+
+## 12. Account Lock Status Verification
+
+The current account lock status was evaluated using the locked_until column and the current database timestamp.
+
+Results:
+
+- Failed login attempts: 4
+- Locked until: NULL
+- Evaluated lock status: NOT LOCKED
+
+The account was not locked according to its database lock timestamp at the time of verification.
+
+## 13. Failed Login Threshold
+
+The backend team reported the following authentication security configuration:
+
+- Maximum failed password attempts before locking: 5
+- Account lock duration: 15 minutes
+- Recorded failed login attempts: 4
+
+One additional failed password attempt could therefore trigger the configured account locking mechanism.
+
+Additional login attempts were avoided by the database investigator.
+
+## 14. Must-change-password Verification
+
+The investigated account had the following status:
+
+must_change_password = TRUE
+
+This indicates that the account is marked as requiring a password change.
+
+Whether this status contributes to the reported authentication failure was not independently established by the database investigation.
+
+## 15. Token Version Verification
+
+The current token version was verified as:
+
+token_version = 0
+
+No token version modification was performed during this investigation.
+
+The database verification did not involve obtaining, generating or exposing authentication tokens.
+
+## 16. Audit Table Structure Verification
+
+The audit_logs table structure was inspected before completing the audit queries.
+
+The verified columns were:
+
+- audit_log_id
+- actor_user_id
+- action
+- target_type
+- target_id
+- outcome
+- ip_address
+- occurred_at
+
+An initial read-only query referenced an incorrect column name and returned SQLSTATE 42703.
+
+The query was corrected using the verified table structure.
+
+No database records were modified as a result of the unsuccessful query.
+
+## 17. Doctor Account Creation Audit Verification
+
+A successful doctor account creation audit event was identified.
+
+| Field | Verified value |
+|---|---|
+| Audit Log ID | 84 |
+| Actor User ID | 1 |
+| Action | DOCTOR_ACCOUNT_CREATED |
+| Target type | USER |
+| Target ID | 5 |
+| Outcome | SUCCESS |
+| Date | December 18, 2026 |
+| Time (SLST) | 22:45:13.083928 |
+
+The audit evidence confirms that a successful doctor account creation event was recorded for User ID 5.
+
+## 18. Recent Failed Login Audit Verification
+
+Four LOGIN_FAILED audit events associated with User ID 5 were identified.
+
+| Audit Log ID | Target ID | Outcome | Time (SLST) |
+|---|---|---|---|
+| 85 | 5 | FAILURE | 22:47:09 |
+| 86 | 5 | FAILURE | 23:06:29 |
+| 87 | 5 | FAILURE | 23:07:29 |
+| 90 | 5 | FAILURE | 23:19:11 |
+
+All four events occurred on December 18, 2026.
+
+Each event had:
+
+- Action: LOGIN_FAILED
+- Target type: USER
+- Target ID: 5
+- Outcome: FAILURE
+
+The audit records establish that authentication failures were recorded against the investigated account.
+
+## 19. Failed Login Counter Comparison
+
+The following values were compared:
+
+- Recorded failed_login_attempts: 4
+- Matching LOGIN_FAILED audit events returned: 4
+
+The observed counts were consistent.
+
+However, matching counts alone do not establish the precise authentication failure reason or prove that every historical login attempt was captured by the selected audit query.
+
+## 20. Password Storage Verification
+
+A read-only conditional query was used to verify whether the stored password hash was missing, empty or present.
+
+Result:
+
+- User ID: 5
+- Password storage status: PRESENT
+- Must change password: TRUE
+- Failed login attempts: 4
+
+A non-empty password hash was present.
+
+The actual password hash was not returned by the query.
+
+## 21. BCrypt Hash Length Verification
+
+The stored password hash length was inspected using CHAR_LENGTH.
+
+Results:
+
+- Expected BCrypt hash length: 60 characters
+- Actual stored hash length: 60 characters
+- Length verification: PASS
+
+The stored hash length was consistent with the expected standard BCrypt representation.
+
+## 22. BCrypt Format Verification
+
+A read-only regular expression check was performed against the stored password hash.
+
+The format check evaluated:
+
+- Supported BCrypt version marker.
+- Two-digit cost parameter within the checked range.
+- Expected BCrypt character pattern.
+- Expected overall hash structure.
+
+Result:
+
+VALID BCRYPT FORMAT
+
+The stored password hash matched the checked BCrypt format.
+
+The actual hash value was not disclosed.
+
+This was a structural verification only and did not establish that the supplied password matches the stored hash.
+
+## 23. Password Reset Audit Verification
+
+Password-related audit records were searched using the following conditions:
+
+- User ID 5 as the target user or actor.
+- Audit action containing the word PASSWORD.
+
+The query executed successfully and returned no matching records.
+
+Password reset audit events found under the applied conditions: 0.
+
+## 24. Password Change Audit Verification
+
+The same password-related audit search was used to identify possible password change events.
+
+Password change audit events found under the applied conditions: 0.
+
+The absence of matching audit records does not conclusively establish that no historical password reset or password change has ever occurred.
+
+## 25. SLMC Column Configuration
+
+The doctor profile registration number column was independently inspected.
+
+- Table: public.doctors
+- Column: slmc_registration_number
+- Data type: character varying
+- Nullable: NO
+
+The correct column was identified before performing the stored registration number verification.
+
+## 26. SLMC Registration Number Verification
+
+The frontend team reported entering the value 3 during doctor registration.
+
+The database verification returned:
+
+- User ID: 5
+- Doctor ID: 2
+- Reported input: 3
+- Stored value: SLMC-03
+- Exact string comparison: MISMATCH
+
+The stored registration number differs from the reported input in its textual representation.
+
+## 27. SLMC Formatting Investigation
+
+The difference between the reported input and stored registration number may involve application-level formatting or another registration processing step.
+
+The exact source of the formatting difference was not independently established.
+
+The investigation did not verify the validity of the registration number against an external medical registration authority.
+
+No relationship between the SLMC formatting difference and the HTTP 401 authentication failure has been established.
+
+No SLMC registration number was modified.
+
+## 28. Reported Backend Authentication Code Verification
+
+The backend team reported successful verification of the following implementation areas:
+
+- Password encoding.
+- BCrypt password comparison.
+- Active account validation.
+- Account locking.
+- Failed login attempt handling.
+
+A password mismatch was identified as a possible explanation for the authentication failure.
+
+However, the actual supplied password had not been independently compared with the stored production hash.
+
+## 29. Backend Password Encoding Consistency
+
+The backend team subsequently reported completion of password encoding consistency verification between doctor registration and authentication.
+
+Reported configuration:
+
+- Password encoder: BCryptPasswordEncoder
+- Encoder strength: 12
+- Expected hash length: 60 characters
+
+No unintended password transformations were identified by the backend team.
+
+The configured encoder strength was reported by the backend team and was not independently extracted from the production account's stored hash during the database investigation.
+
+## 30. Reported Local BCrypt Runtime Testing
+
+The backend team reported the following local runtime test results:
+
+| Test | Reported result |
+|---|---|
+| Password encoding | PASS |
+| Hash length verification | PASS |
+| Correct password matching | PASS |
+| Incorrect password rejection | PASS |
+| Case sensitivity | PASS |
+| Whitespace sensitivity | PASS |
+| Random salt generation | PASS |
+
+Total reported tests: 7
+
+Passed: 7
+
+Failed: 0
+
+Reported pass rate: 100%
+
+These were local backend runtime tests reported by the backend team, not independently executed production authentication tests by the database investigator.
+
+## 31. Backend Password Transformation Verification
+
+The backend team reported that no unintended password transformations were identified.
+
+The local testing also confirmed the expected case-sensitive and whitespace-sensitive password matching behavior.
+
+The actual production frontend password submission remained subject to further investigation.
+
+## 32. Pre-reset Account Baseline
+
+A final read-only account status verification was performed before considering any separately authorized password reset.
+
+| Field | Verified baseline |
+|---|---|
+| User ID | 5 |
+| Role | DOCTOR |
+| User active | TRUE |
+| Doctor ID | 2 |
+| Doctor active | TRUE |
+| Failed login attempts | 4 |
+| Locked until | NULL |
+| Account lock status | NOT LOCKED |
+| Must change password | TRUE |
+| Token version | 0 |
+| Password storage | PRESENT |
+
+The observed values remained consistent with the earlier verification.
+
+The precise verification timestamp was not visible in the captured result and is therefore not asserted.
+
+## 33. Password Reset Consideration
+
+The existing Admin Password Reset API was discussed as a possible future recovery mechanism.
+
+Any production password reset would require appropriate authorization and coordination with the relevant team members.
+
+Before an authorized reset, the expected behavior should be established for:
+
+- Password encoding.
+- Failed login counter.
+- Account lock status.
+- Must-change-password status.
+- Token version and token revocation.
+- Password reset audit logging.
+- Secure delivery of the temporary password.
+
+No password reset was performed by the database investigator.
+
+## 34. Current Password Reset Decision
+
+The latest backend team instruction confirmed that no further database modifications or login attempts were required at this stage.
+
+The password reset was therefore not executed as part of this investigation.
+
+Any future password reset must be treated as a separate authorized production operation.
+
+Direct database password updates are not part of the approved investigation procedure.
+
+## 35. Remaining Authentication Investigation
+
+The remaining investigation areas identified by the backend team include:
+
+- Frontend password submission verification.
+- Confirmation of the exact supplied password through an authorized procedure.
+- Secure password-to-hash comparison if necessary.
+- Identification of the precise production authentication failure cause.
+
+Any password-to-hash comparison must avoid disclosing credentials or triggering unnecessary failed login attempts.
+
+## 36. Consolidated Database Findings
+
+| Verification | Result |
+|---|---|
+| Account existence | CONFIRMED |
+| Email identity | CONFIRMED BY ADMIN API |
+| Assigned role | DOCTOR |
+| User account active | TRUE |
+| Doctor profile mapping | CONFIRMED |
+| Doctor profile active | TRUE |
+| Account lock status | NOT LOCKED AT VERIFICATION |
+| Failed login attempts | 4 |
+| Must change password | TRUE |
+| Token version | 0 |
+| Account creation audit | SUCCESS |
+| Matching failed login events | 4 |
+| Password hash storage | PRESENT |
+| BCrypt length | PASS |
+| BCrypt format | PASS |
+| Matching password reset audit records | 0 |
+| Matching password change audit records | 0 |
+| SLMC exact string comparison | MISMATCH |
+
+## 37. Evidence Classification
+
+Independently verified database evidence:
+
+- Account existence and status.
+- Doctor profile mapping and status.
+- Account lock timestamp and failed login counter.
+- Must-change-password status.
+- Token version.
+- Account creation audit event.
+- Four matching failed login audit events.
+- Password hash presence, length and structural format.
+- Password-related audit search results.
+- Stored SLMC registration number.
+
+Reported backend and frontend evidence:
+
+- Email identity verification through the Admin API.
+- Frontend HTTP 401 response.
+- Direct Railway backend HTTP 401 response.
+- Backend authentication code verification.
+- BCrypt encoder strength configuration.
+- Seven successful local BCrypt runtime tests.
+- Password transformation verification.
+- Reported SLMC registration input.
+
+Unconfirmed evidence:
+
+- Actual supplied password matching the production hash.
+- Exact production authentication failure cause.
+- Frontend password submission correctness.
+- Source of the SLMC formatting difference.
+
+## 38. Verification Limitations
+
+A valid BCrypt format and expected hash length do not establish password correctness.
+
+Successful local BCrypt tests do not independently prove successful authentication for the investigated production account.
+
+The absence of matching password-related audit records does not conclusively establish the complete password history.
+
+The direct backend HTTP 401 response prevents attributing the issue exclusively to the frontend.
+
+The exact cause of the authentication failure remains unresolved.
+
+## 39. Production Data Protection
+
+No database records were modified by the database investigator during this investigation.
+
+The existing user account and doctor profile were preserved.
+
+No direct password updates, password resets, account deletions or security permission changes were performed.
+
+No additional login attempts were performed by the database investigator.
+
+## 40. Sensitive Information Protection
+
+This document intentionally excludes:
+
+- Actual account email address.
+- Plaintext passwords.
+- Stored password hashes.
+- Email hash values.
+- Encrypted email values.
+- Database connection credentials.
+- Encryption keys.
+- Authentication tokens.
+- IP addresses.
+
+Internal record identifiers and non-sensitive verification outcomes are retained for technical traceability.
+
+## 41. Investigation Communication
+
+Database verification results were communicated to the relevant team members.
+
+The backend team was informed of:
+
+- Confirmed account and doctor profile status.
+- Account lock status and failed login counter.
+- Account creation and failed login audit evidence.
+- Password hash presence, format and length.
+- Password-related audit search results.
+- Remaining password verification limitations.
+
+The frontend team was informed of the stored SLMC registration number and the exact string comparison result.
+
+## 42. Final Verification Status
+
+- Requested database-side read-only verification: COMPLETED
+- Email identity confirmation: COMPLETED THROUGH REPORTED ADMIN API VERIFICATION
+- Backend password encoding consistency: REPORTED PASS
+- Local BCrypt runtime testing: REPORTED 7/7 PASS
+- SLMC formatting explanation: PENDING
+- Actual password-to-hash comparison: NOT COMPLETED
+- Frontend password submission verification: PENDING
+- Production HTTP 401 root cause: UNCONFIRMED
+- Production password reset: NOT PERFORMED BY DATABASE INVESTIGATOR
+
+## 43. Conclusion
+
+The production database investigation confirmed that User ID 5 exists, is assigned the DOCTOR role, is active and is correctly associated with active Doctor ID 2.
+
+The account was not locked at the time of verification, although four failed login attempts were recorded.
+
+A successful doctor account creation audit event and four associated failed login audit events were verified.
+
+The stored password hash was present and matched the expected BCrypt structural format and length.
+
+No matching password reset or password change audit records were identified under the applied search conditions.
+
+The backend team reported successful password encoding consistency verification and seven successful local BCrypt runtime tests.
+
+No database hash format issue or backend implementation defect was identified within the completed verification scope.
+
+The precise production authentication failure cause remains unconfirmed. Further investigation should focus on the remaining application-side checks and, if necessary, a secure and authorized password-to-hash comparison.
+
+All requested database-side verification was completed without modifying production database records or exposing sensitive credentials.

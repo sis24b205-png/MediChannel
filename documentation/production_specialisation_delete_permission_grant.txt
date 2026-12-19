@@ -1,0 +1,168 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION DELETE PERMISSION GRANT
+
+1. PERMISSION ADJUSTMENT INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Target Schema: public
+Target Table: specialisations
+Granted Privilege: DELETE
+
+2. BACKGROUND
+
+The administrator specialisation management functionality requires appropriate database permissions to support create, read, update and delete operations.
+
+During local backend testing, the application database role was identified as lacking the DELETE permission on the specialisations table.
+
+Following the successful local permission adjustment and CRUD testing, the backend team requested the corresponding permission adjustment in the production database.
+
+3. PERMISSION ADJUSTMENT OBJECTIVES
+
+The production permission adjustment focused on the following objectives:
+
+- Enable the required specialisation deletion operation.
+- Grant only the necessary database privilege.
+- Preserve existing application database role permissions.
+- Maintain existing foreign key protection.
+- Avoid unnecessary changes to production data.
+- Preserve the existing database security configuration.
+
+4. INITIAL PERMISSION STATUS
+
+Before executing the requested permission adjustment, the application database role permissions were inspected.
+
+Database Role: medichannel_app
+Target Table: public.specialisations
+
+SELECT Permission: GRANTED
+INSERT Permission: GRANTED
+UPDATE Permission: GRANTED
+DELETE Permission: NOT GRANTED
+
+The initial verification confirmed that the DELETE privilege was missing.
+
+Initial DELETE Permission Verification: FALSE
+
+5. REQUESTED PERMISSION ADJUSTMENT
+
+The backend team requested a targeted table-level DELETE privilege for the application database role.
+
+The permission adjustment was limited to the public.specialisations table.
+
+No additional DELETE privileges on unrelated database tables were required for this adjustment.
+
+6. EXECUTED SQL COMMAND
+
+The following SQL command was executed against the Neon production database:
+
+    GRANT DELETE ON TABLE public.specialisations TO medichannel_app;
+
+The command granted the DELETE privilege on the specified table to the existing application database role.
+
+The command did not grant database ownership, unrestricted database access or additional privileges on unrelated tables.
+
+7. SQL EXECUTION RESULT
+
+The requested GRANT command was executed successfully.
+
+Database Branch: production
+Database Name: medichannel_db
+Target Table: public.specialisations
+Target Role: medichannel_app
+Granted Privilege: DELETE
+
+SQL Execution Status: SUCCESSFUL
+
+Permission Adjustment Status: COMPLETED
+
+8. POST-ADJUSTMENT PERMISSION STATUS
+
+Following the permission adjustment, the application database role permissions were inspected.
+
+SELECT Permission: GRANTED
+INSERT Permission: GRANTED
+UPDATE Permission: GRANTED
+DELETE Permission: GRANTED
+
+The previously missing DELETE privilege was successfully granted.
+
+The existing SELECT, INSERT and UPDATE privileges remained available.
+
+Post-Adjustment DELETE Permission Verification: TRUE
+
+Detailed post-adjustment permission verification is documented separately.
+
+9. FOREIGN KEY PROTECTION
+
+The existing foreign key relationship between the doctors and specialisations tables remained applicable after the permission adjustment.
+
+Foreign Key Constraint: fk_doctors_specialisation
+Referencing Table: public.doctors
+Referenced Table: public.specialisations
+Delete Action: ON DELETE RESTRICT
+
+The granted DELETE privilege does not override the existing foreign key constraint.
+
+Specialisation records referenced by doctor profiles remain protected against deletion by the ON DELETE RESTRICT configuration.
+
+No foreign key removal or modification was required to complete the permission adjustment.
+
+10. LEAST PRIVILEGE SECURITY PRINCIPLE
+
+The permission adjustment followed the principle of least privilege by granting only the required table-level permission.
+
+The following security principles were maintained within the scope of the adjustment:
+
+- Use the existing dedicated application database role.
+- Grant only the required DELETE privilege.
+- Limit the privilege to the specialisations table.
+- Preserve existing database constraints.
+- Avoid granting unrestricted administrative access.
+- Avoid granting additional permissions on unrelated tables.
+- Preserve existing audit log protection mechanisms.
+
+Database-level DELETE permission does not independently authorize every application user to delete specialisation records.
+
+The backend application remains responsible for enforcing the appropriate administrator authorization rules.
+
+11. PRODUCTION DATA SAFETY
+
+The GRANT command modified database access permissions rather than the contents of the specialisations table.
+
+The permission adjustment itself did not insert, update or delete specialisation records.
+
+The existing specialisation records were required to remain protected during subsequent controlled production testing.
+
+Production CRUD testing and temporary record cleanup are documented separately.
+
+12. PERMISSION ADJUSTMENT SUMMARY
+
+Initial DELETE Permission: NOT GRANTED
+Requested Privilege: DELETE
+SQL Command Execution: SUCCESSFUL
+Post-Adjustment DELETE Permission: GRANTED
+Existing SELECT Permission: GRANTED
+Existing INSERT Permission: GRANTED
+Existing UPDATE Permission: GRANTED
+Foreign Key Protection: RETAINED
+Permission Adjustment Scope: public.specialisations
+
+Production Permission Adjustment Status: COMPLETED
+
+13. SCOPE AND SECURITY NOTE
+
+This document records the targeted DELETE permission adjustment performed on the Neon production database for the medichannel_app role.
+
+The permission adjustment was limited to the public.specialisations table.
+
+The successful GRANT command and subsequent permission verification establish that the requested database privilege was available.
+
+These results do not independently establish the correctness of all backend authorization rules or production API operations.
+
+Detailed permission verification, referential integrity verification and controlled production API CRUD testing are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

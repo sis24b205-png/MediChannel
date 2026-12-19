@@ -1,0 +1,251 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION READ API VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+Operation: READ
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+Following the reported successful creation of a temporary specialisation record, the backend team performed the READ operation as part of controlled production API CRUD testing.
+
+The purpose of the READ operation was to verify whether the deployed backend application could successfully retrieve specialisation information from the production database.
+
+The READ operation formed part of the controlled CREATE, READ, UPDATE and DELETE testing sequence.
+
+3. VERIFICATION OBJECTIVES
+
+The READ API verification focused on the following objectives:
+
+- Verify the reported successful retrieval of specialisation information.
+- Confirm the reported HTTP response status.
+- Identify the temporary record associated with controlled testing.
+- Confirm the availability of the required database SELECT privilege.
+- Assess the production backend and database integration.
+- Maintain the integrity of the original production records.
+- Support subsequent UPDATE and DELETE operations.
+
+4. PRE-TEST DATABASE BASELINE
+
+Before controlled production API CRUD testing, the production specialisations table contained five existing active records.
+
+Original Specialisation Records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Initial Total Specialisation Count: 5
+Initial Active Specialisation Count: 5
+Initial Inactive Specialisation Count: 0
+
+The original five specialisation records were required to remain preserved throughout controlled testing.
+
+5. PRECEDING CREATE API RESULT
+
+The backend team reported successful creation of a temporary specialisation before performing the READ operation.
+
+Reported CREATE API Response: 201 Created
+Reported Temporary Specialisation ID: 6
+Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+
+The temporary record provided the test resource associated with the controlled CRUD testing sequence.
+
+The expected intermediate specialisation count following CREATE was six records.
+
+An independently captured database snapshot of that intermediate state is not reproduced in this document.
+
+6. DATABASE SELECT PERMISSION
+
+The application database role had the required SELECT privilege on the production specialisations table.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+SELECT Privilege: TRUE
+
+The SELECT privilege supported the database permission requirements for retrieving specialisation records through the backend application.
+
+Database SELECT Permission Verification: PASS
+
+7. TEMPORARY TEST RECORD INFORMATION
+
+The following temporary record was associated with the controlled production API CRUD testing sequence:
+
+Reported Specialisation ID: 6
+Original Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+Record Purpose: Controlled Production CRUD Testing
+
+The temporary record was distinguishable from the original production specialisation records.
+
+The complete READ API response body is not reproduced in this document.
+
+8. PRODUCTION READ API EXECUTION
+
+The backend team reported successful execution of the READ operation through the deployed production backend application.
+
+The reported result was as follows:
+
+Operation: READ
+Expected HTTP Method: GET
+Reported HTTP Response Status: 200 OK
+Execution Environment: Production
+
+The reported HTTP 200 response indicated successful completion of the READ request according to the backend team's test results.
+
+The exact request URL, HTTP method and complete returned payload are not independently reproduced in this document.
+
+Production READ API Result: PASS BASED ON REPORTED API EVIDENCE
+
+9. DATABASE INTEGRATION ASSESSMENT
+
+The reported successful READ operation was consistent with the previously verified database configuration.
+
+The relevant database requirements included:
+
+- Availability of the production PostgreSQL database.
+- Availability of the specialisations table.
+- Availability of the application database role.
+- Availability of the SELECT privilege.
+- Availability of the requested specialisation information.
+
+The reported READ result supported the assessment that the deployed backend application could retrieve specialisation information during controlled production testing.
+
+The HTTP response status alone does not independently establish the accuracy of every returned field.
+
+10. EXPECTED DATABASE STATE AFTER READ
+
+A normal READ operation retrieves existing information without intentionally inserting, updating or deleting specialisation records.
+
+Following the preceding CREATE operation and successful READ operation, the expected intermediate database state was as follows:
+
+Original Specialisation Records: 5
+Temporary Specialisation Records: 1
+Expected Total Specialisation Records: 6
+
+The temporary record was expected to remain available for subsequent UPDATE and DELETE operations.
+
+The original five specialisation records were expected to remain unchanged.
+
+These values represent the expected intermediate database state rather than independently captured database query results.
+
+11. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries can be used to inspect the relevant database permission and specialisation information.
+
+SELECT Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'SELECT'
+        ) AS can_select;
+
+Temporary Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active,
+        created_at,
+        updated_at
+    FROM public.specialisations
+    WHERE specialisation_id = 6;
+
+Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active
+    FROM public.specialisations
+    ORDER BY specialisation_id;
+
+Specialisation Record Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations
+    FROM public.specialisations;
+
+These reference queries support reproducibility of selected database verification checks.
+
+They are not presented as an exact historical SQL execution transcript.
+
+Executing these queries after temporary record cleanup retrieves the database state at the time of execution and does not reconstruct the historical intermediate state.
+
+12. DATABASE SECURITY AND DATA INTEGRITY CONSIDERATIONS
+
+The READ operation was supported by the existing SELECT privilege assigned to the application database role.
+
+No additional table-level privilege was required specifically for the READ operation.
+
+The relevant security and data integrity requirements included:
+
+- Using the designated application database role.
+- Maintaining the existing database permission configuration.
+- Maintaining the existing database constraints.
+- Avoiding unnecessary modification of production records.
+- Protecting sensitive database connection information.
+- Limiting verification to the relevant specialisation information.
+
+The reported successful READ operation does not independently establish that every authentication, authorization or invalid request scenario was tested through the production API.
+
+13. ORIGINAL PRODUCTION DATA PRESERVATION
+
+Controlled production CRUD testing was intended to use the temporary specialisation record rather than modify the original five production records.
+
+The READ operation was expected to preserve both the original production records and the temporary record required for subsequent testing.
+
+The following requirements remained applicable:
+
+- Preserve the original specialisation identifiers.
+- Preserve the original specialisation names.
+- Preserve the original descriptions and active status.
+- Maintain existing database constraints.
+- Maintain the required application database role permissions.
+
+Final production data integrity was assessed separately following completion of the controlled CRUD testing sequence.
+
+14. READ API VERIFICATION SUMMARY
+
+Initial Production Specialisation Count: 5
+
+Database SELECT Permission: PASS
+
+Reported Temporary Specialisation ID: 6
+
+Reported READ API HTTP Response: 200 OK
+
+Reported READ API Execution: PASS
+
+Complete READ API Response Payload: NOT DOCUMENTED
+
+Independent Intermediate Database Snapshot: NOT DOCUMENTED
+
+Production Specialisation READ API Verification: COMPLETED BASED ON REPORTED API EVIDENCE
+
+15. SCOPE AND SECURITY NOTE
+
+This document records the production specialisation READ API verification based on the backend team's reported execution results and previously verified database configuration.
+
+The document distinguishes reported API results from independently verified database permissions and expected intermediate database states.
+
+The exact API endpoint, complete request details and complete response body are not reproduced in this document.
+
+The reference SQL queries are provided to support reproducibility and are not presented as historical execution evidence.
+
+The subsequent UPDATE and DELETE operations, temporary record cleanup and final production data integrity verification are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

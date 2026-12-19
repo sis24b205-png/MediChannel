@@ -1,0 +1,114 @@
+MEDICHANNEL – PRODUCTION AUTHENTICATION INITIAL INVESTIGATION
+
+INVESTIGATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Investigation Date: 12 December 2026
+
+INVESTIGATION BACKGROUND
+
+An initial customer registration and authentication issue was reported during production application testing.
+
+A database-side investigation was conducted to determine whether the reported issue was associated with customer account availability, database configuration or database access restrictions.
+
+INVESTIGATION OBJECTIVES
+
+The investigation focused on the following areas:
+
+Production database identification.
+
+Existing user account availability.
+
+Customer account availability.
+
+Affected customer account lookup.
+
+Row-Level Security configuration.
+
+Identification of possible database-side causes.
+
+PRODUCTION DATABASE IDENTIFICATION
+
+Database Provider: Neon
+Database Name: medichannel_db
+Database Branch: production
+
+The investigation was conducted against the identified production database.
+
+INITIAL USER ACCOUNT VERIFICATION
+
+The initial database inspection returned the following account counts:
+
+ADMIN Accounts: 1
+CUSTOMER Accounts: 0
+
+An administrator account was present in the production database.
+
+No customer accounts were found at the time of the initial investigation.
+
+CUSTOMER ACCOUNT LOOKUP
+
+A database lookup was performed for the affected customer account.
+
+Matching Customer Records: 0
+
+The lookup confirmed that the affected customer account was not present in the inspected production database at that time.
+
+The actual customer email address is excluded from this documentation.
+
+ROW-LEVEL SECURITY VERIFICATION
+
+Row-Level Security was inspected as part of the database-side investigation.
+
+Observed RLS Status: Disabled (False)
+
+No enabled Row-Level Security restriction was identified in the inspected configuration.
+
+This finding alone did not establish that all application database permissions were correctly configured.
+
+INITIAL INVESTIGATION FINDINGS
+
+The initial investigation established the following observations:
+
+The production database was available for inspection.
+
+An administrator account existed.
+
+No customer accounts were present at the time of inspection.
+
+The affected customer account lookup returned no matching records.
+
+Row-Level Security was not enabled in the inspected configuration.
+
+INITIAL ASSESSMENT
+
+The absence of the affected customer account indicated that the expected customer record was not available in the production database at the time of investigation.
+
+However, the available database findings were insufficient to establish the definitive root cause of the reported registration and authentication issue.
+
+Further investigation of backend database connectivity, application role permissions, registration operations and authentication logs was required.
+
+DATA PROTECTION AND INVESTIGATION SCOPE
+
+The initial investigation focused on database inspection and diagnostic queries.
+
+This document records the initial database findings before subsequent successful customer registration and login verification.
+
+Later authentication results and additional diagnostic activities are documented separately.
+
+Database credentials, customer email addresses, password hashes, authentication tokens and other sensitive information are excluded from this documentation.
+
+INVESTIGATION SUMMARY
+
+Production Database Identification: VERIFIED
+Administrator Account Availability: VERIFIED
+Initial Customer Account Count: 0
+Affected Customer Account Matches: 0
+Observed Row-Level Security Status: Disabled
+Initial Database Inspection: COMPLETED
+Definitive Root Cause: Not established at this stage
+Further Investigation: Required

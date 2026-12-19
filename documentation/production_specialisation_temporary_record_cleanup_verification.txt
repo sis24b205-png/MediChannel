@@ -1,0 +1,351 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION TEMPORARY RECORD CLEANUP VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+Verification Type: Post-CRUD Temporary Record Cleanup
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+The backend team performed controlled production specialisation API CRUD testing using a temporary fictional specialisation record.
+
+The purpose of using a temporary record was to verify the production backend and database integration without unnecessarily modifying the original production specialisation records.
+
+Following the reported successful CREATE, READ, UPDATE and DELETE operations, database verification was performed to confirm the removal of the temporary test record.
+
+The post-test verification also assessed whether the production specialisation count had returned to its original baseline.
+
+3. VERIFICATION OBJECTIVES
+
+The temporary record cleanup verification focused on the following objectives:
+
+- Confirm the removal of the temporary specialisation record.
+- Confirm that no matching temporary test records remained.
+- Verify the final production specialisation count.
+- Compare the final record count with the pre-test baseline.
+- Confirm the continued availability of the original five specialisation records.
+- Avoid unnecessary additional database modifications.
+- Maintain existing database permissions and constraints.
+- Support final production data integrity verification.
+
+4. PRE-TEST DATABASE BASELINE
+
+Before controlled production specialisation API CRUD testing, the production specialisations table contained five existing active records.
+
+Original Specialisation Records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Initial Total Specialisation Count: 5
+Initial Active Specialisation Count: 5
+Initial Inactive Specialisation Count: 0
+
+The original five specialisation records provided the baseline for post-test database verification.
+
+5. TEMPORARY TEST RECORD IDENTIFICATION
+
+The backend team reported the following temporary specialisation information:
+
+Temporary Specialisation ID: 6
+Original Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+Record Purpose: Controlled Production API CRUD Testing
+
+The temporary record was created for testing purposes and was not intended to remain as permanent production data.
+
+The original temporary specialisation name and reported identifier provided references for the cleanup verification.
+
+The exact modified field values following the UPDATE operation are not independently reproduced in this document.
+
+6. PRODUCTION CRUD TESTING RESULTS
+
+The backend team reported the following controlled production specialisation API results:
+
+CREATE API Response: 201 Created
+READ API Response: 200 OK
+UPDATE API Response: 200 OK
+DELETE API Response: 204 No Content
+
+Total Reported CRUD Operations: 4
+Reported Successful CRUD Operations: 4
+Reported Failed CRUD Operations: 0
+
+The reported DELETE response indicated successful completion of the temporary record deletion request.
+
+However, an HTTP success response alone does not independently confirm the final database state.
+
+Post-test database verification was therefore performed to assess the cleanup result.
+
+7. EXPECTED POST-TEST DATABASE STATE
+
+Following the reported successful DELETE operation, the expected database state was as follows:
+
+Original Specialisation Records: 5
+Remaining Temporary Specialisation Records: 0
+Expected Total Specialisation Records: 5
+
+The expected final record count was equal to the original pre-test baseline.
+
+The temporary specialisation was not expected to remain in the production database.
+
+The original production records were expected to remain available and unaffected by the temporary record cleanup.
+
+8. POST-TEST DATABASE VERIFICATION
+
+Read-only database verification was performed against the Neon production database following the controlled CRUD testing sequence.
+
+The verification focused on the following areas:
+
+- Total specialisation record count.
+- Remaining temporary specialisation records.
+- Availability of the original specialisation records.
+- Existing application database role permissions.
+- Existing foreign key configuration.
+
+The cleanup verification did not require an additional DELETE operation.
+
+The database checks were used to assess the state following the backend team's reported deletion of the temporary specialisation.
+
+9. TEMPORARY RECORD CLEANUP RESULTS
+
+The post-test production database verification returned the following results:
+
+Final Total Specialisation Count: 5
+Remaining Matching Temporary Records: 0
+
+Temporary Record Cleanup Verification: PASS
+
+The verified final count matched the original production specialisation count.
+
+No matching temporary specialisation records were identified by the cleanup check.
+
+The result was consistent with the backend team's reported successful DELETE API operation.
+
+The complete historical SQL execution transcript is not reproduced in this document.
+
+10. ORIGINAL SPECIALISATION RECORD AVAILABILITY
+
+The post-test database inspection confirmed the continued availability of the following original production specialisation records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Original Specialisation Records Expected: 5
+Original Specialisation Records Observed: 5
+Missing Original Specialisation Records: 0
+
+Original Specialisation Record Availability: PASS
+
+The original record identifiers, names, descriptions and active status were reviewed during post-test verification.
+
+The detailed assessment of original record preservation and timestamp evidence is addressed separately in the final production data integrity documentation.
+
+11. BEFORE-AND-AFTER RECORD COUNT COMPARISON
+
+Pre-Test Database State:
+
+Total Specialisation Records: 5
+Original Specialisation Records: 5
+
+Expected Intermediate Database State After CREATE:
+
+Total Specialisation Records: 6
+Original Specialisation Records: 5
+Temporary Specialisation Records: 1
+
+Verified Post-Test Database State:
+
+Total Specialisation Records: 5
+Original Specialisation Records: 5
+Remaining Matching Temporary Records: 0
+
+Final Record Count Difference Compared with Baseline: 0
+
+Baseline Record Count Restoration: PASS
+
+The intermediate count of six records represents the expected state following the reported CREATE operation.
+
+It is not presented as an independently captured intermediate database query result.
+
+The final count of five records was confirmed through post-test database verification.
+
+12. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries can be used to reproduce selected temporary record cleanup verification checks.
+
+Total Specialisation Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations
+    FROM public.specialisations;
+
+Temporary Specialisation ID Verification:
+
+    SELECT
+        COUNT(*) AS temporary_id_count
+    FROM public.specialisations
+    WHERE specialisation_id = 6;
+
+Original Temporary Specialisation Name Verification:
+
+    SELECT
+        COUNT(*) AS temporary_name_count
+    FROM public.specialisations
+    WHERE name = 'TEMP-CRUD-0911380439f8';
+
+Combined Temporary Record Verification:
+
+    SELECT
+        COUNT(*) AS temporary_record_count
+    FROM public.specialisations
+    WHERE specialisation_id = 6
+       OR name = 'TEMP-CRUD-0911380439f8';
+
+Original Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active,
+        created_at,
+        updated_at
+    FROM public.specialisations
+    ORDER BY specialisation_id;
+
+Active and Inactive Specialisation Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = TRUE
+        ) AS active_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = FALSE
+        ) AS inactive_specialisations
+    FROM public.specialisations;
+
+The combined temporary record verification query uses both the reported temporary identifier and the original temporary name.
+
+This approach supports identification of the temporary record even if its name was modified during UPDATE testing.
+
+These queries are provided as reproducible reference checks rather than an exact historical SQL execution transcript.
+
+Executing these queries retrieves the database state at the time of execution.
+
+13. DATABASE PERMISSION PRESERVATION
+
+The post-test verification confirmed that the application database role retained the required privileges on the specialisations table.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+
+SELECT Privilege: TRUE
+INSERT Privilege: TRUE
+UPDATE Privilege: TRUE
+DELETE Privilege: TRUE
+
+Application Database Role Permission Verification: PASS
+
+The approved DELETE privilege remained available following completion of the controlled CRUD testing.
+
+No additional privilege escalation was required for the read-only cleanup verification.
+
+The temporary record cleanup verification did not require modification of the existing application database role permissions.
+
+14. FOREIGN KEY PROTECTION PRESERVATION
+
+The existing foreign key relationship between the doctors and specialisations tables was reviewed following controlled CRUD testing.
+
+Foreign Key Constraint: fk_doctors_specialisation
+Referencing Table: public.doctors
+Referencing Column: specialisation_id
+Referenced Table: public.specialisations
+Referenced Column: specialisation_id
+Delete Rule: RESTRICT
+Constraint Validation Status: TRUE
+
+Foreign Key Configuration Preservation: PASS
+
+The verified foreign key configuration continued to protect specialisation records referenced by doctor profiles.
+
+No removal or disabling of the foreign key constraint was required for the cleanup verification.
+
+This verification concerns the existing constraint configuration and does not represent a new destructive foreign key test against production records.
+
+15. CLEANUP SAFETY AND SECURITY CONSIDERATIONS
+
+The temporary record cleanup verification followed the following safety principles:
+
+- Use a temporary fictional record for controlled API testing.
+- Avoid deletion of original production specialisation records.
+- Verify the final database state using read-only queries.
+- Avoid unnecessary additional DELETE statements.
+- Preserve existing database constraints.
+- Preserve the approved application database permissions.
+- Avoid unnecessary database privilege escalation.
+- Protect sensitive database connection information.
+
+The database verification stage did not require additional INSERT, UPDATE, DELETE or TRUNCATE operations.
+
+The successful cleanup result was assessed using the reported backend API outcome and the observed post-test database state.
+
+16. TEMPORARY RECORD CLEANUP VERIFICATION SUMMARY
+
+Initial Production Specialisation Count: 5
+
+Reported Temporary Specialisation ID: 6
+
+Reported DELETE API Response: 204 No Content
+
+Verified Final Production Specialisation Count: 5
+
+Verified Remaining Matching Temporary Records: 0
+
+Original Specialisation Record Availability: PASS
+
+Baseline Record Count Restoration: PASS
+
+Temporary Record Cleanup Verification: PASS
+
+Application Database Role Permission Verification: PASS
+
+Foreign Key Configuration Preservation: PASS
+
+Additional Database Deletion Required: NO
+
+Temporary Specialisation Record Cleanup Status: COMPLETED
+
+17. SCOPE AND SECURITY NOTE
+
+This document records the temporary specialisation cleanup verification performed following controlled production API CRUD testing.
+
+The document distinguishes the backend team's reported API execution results from the independently observed post-test database state.
+
+The expected intermediate record count is not presented as an independently captured database snapshot.
+
+The reference SQL queries are provided to support reproducibility and are not presented as historical execution evidence.
+
+The verification results describe the database state observed during the relevant post-test verification period.
+
+This document concerns only the temporary specialisation record associated with controlled specialisation CRUD testing.
+
+Temporary doctor account registration and any subsequent doctor account cleanup are outside the scope of this document.
+
+Detailed final production data integrity and security verification are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

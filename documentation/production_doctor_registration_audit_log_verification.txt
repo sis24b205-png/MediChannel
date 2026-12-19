@@ -1,0 +1,829 @@
+MEDICHANNEL – PRODUCTION DOCTOR REGISTRATION AUDIT LOG VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Type: Doctor Registration Audit Log Verification
+Verification Environment: Production
+Time Zone: Sri Lanka Standard Time (UTC+05:30)
+
+2. VERIFICATION BACKGROUND
+
+Following the controlled production doctor registration API test, the backend team reported a successful HTTP 201 Created response.
+
+The production database verification confirmed the creation of a temporary doctor user account with user ID 4 and an associated doctor profile with doctor ID 1.
+
+Additional read-only audit log verification was performed to identify the recorded doctor account creation event.
+
+The verification focused on the audit trail associated with the controlled doctor registration operation and the preservation of existing audit log protection mechanisms.
+
+3. VERIFICATION OBJECTIVES
+
+The doctor registration audit log verification focused on the following objectives:
+
+- Confirm the existence of a doctor account creation audit event.
+- Verify the audit log record identifier.
+- Verify the recorded audit action.
+- Verify the actor user identifier.
+- Verify the target type.
+- Verify the target user identifier.
+- Verify the recorded operation outcome.
+- Verify the recorded event timestamp.
+- Inspect the preceding authentication audit event.
+- Distinguish the actor user from the target user.
+- Compare the audit event with the observed doctor account creation results.
+- Preserve existing production audit log records.
+- Preserve existing audit log protection mechanisms.
+- Identify audit preservation requirements for subsequent temporary doctor cleanup.
+
+4. RELATED DOCUMENTATION
+
+The production doctor registration pre-test verification is documented in:
+
+documentation/production_doctor_registration_pre_test_verification.txt
+
+The reported doctor registration API result and associated database verification are documented in:
+
+documentation/production_doctor_registration_api_verification.txt
+
+The detailed doctor account and profile mapping verification is documented in:
+
+documentation/production_doctor_account_profile_mapping_verification.txt
+
+This document provides additional detail regarding the production audit trail associated with the controlled doctor registration operation.
+
+5. AUDIT LOG TABLE INSPECTION
+
+Target Table: public.audit_logs
+
+The production audit log table column information was inspected to identify the appropriate fields for audit event verification.
+
+Observed Audit Log Table Columns:
+
+- audit_log_id
+- actor_user_id
+- action
+- target_type
+- target_id
+- outcome
+- ip_address
+- occurred_at
+
+The following columns were selected for the audit event verification:
+
+- audit_log_id
+- actor_user_id
+- action
+- target_type
+- target_id
+- outcome
+- occurred_at
+
+The ip_address column was excluded from the audit event result selection because it was not required for the doctor registration verification.
+
+The verification did not require the retrieval of authentication credentials, authentication tokens or sensitive account information.
+
+6. AUDIT LOG COLUMN PURPOSES
+
+audit_log_id:
+
+Identifies an individual audit log record.
+
+actor_user_id:
+
+Identifies the user recorded as performing the audited operation.
+
+action:
+
+Identifies the recorded operation or event.
+
+target_type:
+
+Identifies the type of resource associated with the audited operation.
+
+target_id:
+
+Identifies the target resource within the recorded target type.
+
+outcome:
+
+Identifies the recorded result of the audited operation.
+
+occurred_at:
+
+Records the timestamp associated with the audit event.
+
+The actor user identifier and target identifier serve different purposes and must not be treated as interchangeable values.
+
+The target identifier must be interpreted together with the recorded target type.
+
+7. REPORTED DOCTOR REGISTRATION RESULT
+
+The backend team reported the following controlled production registration result:
+
+Operation: Doctor Registration
+
+HTTP Status Code: 201
+
+HTTP Status Description: Created
+
+Reported Registration Result: SUCCESS
+
+Assigned User ID: 4
+
+Assigned Doctor ID: 1
+
+Assigned User Role: DOCTOR
+
+Requested Doctor Full Name: Temporary Test Doctor
+
+Requested Specialisation ID: 4
+
+Requested Specialisation Name: Neurology
+
+Subsequent read-only database verification confirmed the existence of the expected user account and associated doctor profile.
+
+The reported registration information was used to identify the relevant audit log event.
+
+8. AUDIT LOG VERIFICATION METHOD
+
+The production audit logs were inspected using read-only SQL queries.
+
+The verification focused on audit records associated with the relevant user and doctor identifiers within a limited time window surrounding the controlled registration operation.
+
+The selected audit records were inspected using their action, actor user identifier, target type, target identifier, outcome and timestamp.
+
+The event target type was considered when interpreting the target identifier.
+
+The verification identified two relevant audit records:
+
+- Audit Log ID 75: LOGIN_SUCCESS
+- Audit Log ID 76: DOCTOR_ACCOUNT_CREATED
+
+No audit log records were modified during the verification.
+
+9. PRECEDING AUTHENTICATION AUDIT EVENT
+
+Observed Audit Log ID: 75
+
+Observed Actor User ID: 1
+
+Observed Audit Action: LOGIN_SUCCESS
+
+Observed Target Type: USER
+
+Observed Target ID: 1
+
+Observed Audit Outcome: SUCCESS
+
+Observed Event Date: 18 December 2026
+
+Observed Event Time: 16:45:32.40492
+
+Time Zone: Sri Lanka Standard Time
+
+Authentication Audit Event Verification: PASS
+
+The audit log contained a successful authentication event associated with user ID 1.
+
+The recorded actor user identifier and target user identifier were both 1.
+
+This event occurred before the observed doctor account creation audit event.
+
+The authentication event provides relevant context for the subsequent doctor registration operation.
+
+However, the audit record alone does not establish that the exact authentication token or session associated with this login event was used for the subsequent registration request.
+
+10. DOCTOR ACCOUNT CREATION AUDIT EVENT
+
+Observed Audit Log ID: 76
+
+Observed Actor User ID: 1
+
+Observed Audit Action: DOCTOR_ACCOUNT_CREATED
+
+Observed Target Type: USER
+
+Observed Target ID: 4
+
+Observed Audit Outcome: SUCCESS
+
+Observed Event Date: 18 December 2026
+
+Observed Event Time: 16:45:46.7391
+
+Time Zone: Sri Lanka Standard Time
+
+Doctor Account Creation Audit Event Exists: YES
+
+Doctor Account Creation Action Verification: PASS
+
+Actor User Identifier Verification: PASS
+
+Target Type Verification: PASS
+
+Target User Identifier Verification: PASS
+
+Audit Outcome Verification: PASS
+
+Audit Event Timestamp Verification: PASS
+
+The observed audit record documented a successful doctor account creation event associated with target user ID 4.
+
+The recorded target user identifier matched the temporary doctor user account identified during the post-registration database verification.
+
+The audit event was consistent with the reported successful doctor registration API operation.
+
+11. AUDIT EVENT COMPARISON
+
+Authentication Audit Event:
+
+Audit Log ID: 75
+Actor User ID: 1
+Action: LOGIN_SUCCESS
+Target Type: USER
+Target ID: 1
+Outcome: SUCCESS
+Event Time: 16:45:32.40492
+
+Doctor Account Creation Audit Event:
+
+Audit Log ID: 76
+Actor User ID: 1
+Action: DOCTOR_ACCOUNT_CREATED
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+Event Time: 16:45:46.7391
+
+Both audit events recorded actor user ID 1.
+
+Both audit events recorded a successful outcome.
+
+The authentication event targeted user ID 1.
+
+The doctor account creation event targeted user ID 4.
+
+The observed audit records were consistent with a successful authentication event followed by a successful doctor account creation event.
+
+12. AUDIT EVENT TIMESTAMP COMPARISON
+
+Authentication Event Timestamp:
+
+18 December 2026, 16:45:32.40492 SLST
+
+Doctor Account Creation Event Timestamp:
+
+18 December 2026, 16:45:46.7391 SLST
+
+Calculated Time Difference:
+
+14.33418 seconds
+
+The doctor account creation audit event occurred approximately 14.33 seconds after the observed authentication audit event.
+
+Observed Event Order:
+
+1. Successful authentication event.
+2. Successful doctor account creation event.
+
+Timestamp Order Verification: PASS
+
+The recorded event timestamps establish the chronological order of the two inspected audit records.
+
+The calculated time difference is derived from the observed audit timestamps.
+
+The time difference is not presented as the doctor registration API response time or backend processing duration.
+
+The timestamp comparison does not independently establish an exact request-level correlation between the two audit events.
+
+13. ACTOR USER IDENTIFIER VERIFICATION
+
+Observed Actor User ID: 1
+
+Associated Audit Events:
+
+- LOGIN_SUCCESS
+- DOCTOR_ACCOUNT_CREATED
+
+The actor_user_id column identifies the user recorded as performing the audited operation.
+
+The doctor account creation audit event recorded user ID 1 as the actor.
+
+The temporary doctor user account was not recorded as the actor of its own account creation event.
+
+Actor User Identifier Verification: PASS
+
+The verification establishes the recorded actor identifier.
+
+It does not independently establish every backend authorization decision or authentication session attribute associated with the registration operation.
+
+14. TARGET USER IDENTIFIER VERIFICATION
+
+Observed Doctor Account Creation Target Type: USER
+
+Observed Doctor Account Creation Target ID: 4
+
+Observed Temporary Doctor User ID: 4
+
+Target Identifier Match: YES
+
+Target User Identifier Verification: PASS
+
+The doctor account creation audit event targeted the newly created temporary doctor user account.
+
+The target_type value of USER establishes that the recorded target identifier refers to a user resource.
+
+The target_id value of 4 corresponds to the temporary doctor user account.
+
+The associated doctor profile identifier is 1.
+
+The doctor profile identifier must not be confused with the audit target user identifier.
+
+15. AUDIT EVENT AND DATABASE RECORD CORRELATION
+
+The post-registration database verification established the following temporary doctor account information:
+
+User ID: 4
+
+User Role: DOCTOR
+
+User Active Status: TRUE
+
+Doctor ID: 1
+
+Associated Doctor User ID: 4
+
+Doctor Full Name: Temporary Test Doctor
+
+Doctor Profile Active Status: TRUE
+
+Associated Specialisation ID: 4
+
+Associated Specialisation Name: Neurology
+
+Associated Specialisation Active Status: TRUE
+
+The doctor account creation audit event established the following recorded information:
+
+Audit Log ID: 76
+
+Action: DOCTOR_ACCOUNT_CREATED
+
+Target Type: USER
+
+Target ID: 4
+
+Outcome: SUCCESS
+
+The audit target user identifier matched the observed temporary doctor user account identifier.
+
+The recorded successful outcome was consistent with the existence of the expected doctor user account and associated doctor profile.
+
+Audit Event and Database Record Correlation: PASS
+
+This correlation is based on the inspected database identifiers and recorded event information.
+
+The complete backend request trace was not independently inspected during this verification.
+
+16. API RESULT AND AUDIT OUTCOME COMPARISON
+
+Reported Doctor Registration API Status: HTTP 201 Created
+
+Observed Doctor Account Creation Audit Action: DOCTOR_ACCOUNT_CREATED
+
+Observed Audit Outcome: SUCCESS
+
+Observed Temporary User Account Exists: YES
+
+Observed Temporary Doctor Profile Exists: YES
+
+API Result and Audit Outcome Consistency: PASS
+
+The reported successful API response, observed database records and recorded audit outcome were consistent with successful controlled doctor registration.
+
+The reported HTTP response was provided by the backend team.
+
+The audit event and associated database records were inspected through read-only database verification.
+
+The verification does not establish the completeness of audit logging for every backend operation.
+
+17. AUDIT LOG PROTECTION VERIFICATION
+
+The production audit log protection configuration had been inspected during the doctor registration pre-test verification.
+
+Protected Table: public.audit_logs
+
+Trigger Name: trg_audit_logs_prevent_changes
+
+Trigger Function: prevent_audit_log_changes()
+
+Observed Trigger Enabled State: O
+
+Trigger Timing: BEFORE
+
+Protected Operations:
+
+- UPDATE
+- DELETE
+- TRUNCATE
+
+Trigger Execution Level: FOR EACH STATEMENT
+
+The observed trigger configuration was intended to prevent unauthorized modification or removal of existing audit log records through the protected operations.
+
+The application database role had previously been verified as having the required audit log SELECT and INSERT privileges.
+
+The application database role did not have DELETE permission on the audit log table during the pre-test verification.
+
+The previously verified audit log protection configuration was required to remain unchanged throughout the controlled doctor registration verification and subsequent cleanup planning.
+
+No additional audit log mutation tests were performed as part of this post-registration audit verification.
+
+No audit log protection mechanisms were modified during this verification.
+
+18. AUDIT LOG IMMUTABILITY AND DATA INTEGRITY
+
+The audit log provides a historical record of application operations and their recorded outcomes.
+
+The doctor account creation audit event is relevant to the traceability of the controlled temporary doctor registration operation.
+
+The preceding successful authentication audit event provides additional operational context.
+
+Both audit records must be preserved.
+
+The following actions were not performed during the audit verification:
+
+- Updating existing audit log records.
+- Deleting existing audit log records.
+- Truncating the audit log table.
+- Disabling audit log protection triggers.
+- Modifying audit log protection functions.
+- Granting additional audit log mutation privileges.
+- Removing historical audit information.
+
+Audit Log Verification Method: READ-ONLY
+
+Audit Log Modifications During Verification: NONE
+
+Audit Log Protection Configuration Changes During Verification: NONE
+
+19. AUDIT ACTOR AND TARGET DEPENDENCY CONSIDERATIONS
+
+The temporary doctor user account was identified by user ID 4.
+
+The doctor account creation audit event recorded actor user ID 1 and target user ID 4.
+
+These identifiers represent different relationships.
+
+The audit log actor relationship references the user recorded as performing the operation.
+
+The target_type and target_id columns describe the resource associated with the recorded operation.
+
+The presence of an audit event targeting user ID 4 must not be interpreted as evidence that user ID 4 was the actor of that event.
+
+Similarly, the absence of audit records with actor_user_id equal to 4 would not establish that no audit records refer to user ID 4 as a target.
+
+The audit target reference must be considered during temporary doctor cleanup planning.
+
+The detailed foreign key dependency verification and cleanup readiness assessment are documented separately.
+
+20. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries are provided to support reproducibility of selected audit log verification checks.
+
+Audit Log Column Inspection:
+
+    SELECT
+        column_name,
+        data_type,
+        is_nullable
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'audit_logs'
+    ORDER BY ordinal_position;
+
+Selected Audit Event Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE audit_log_id IN (75, 76)
+    ORDER BY occurred_at;
+
+Authentication Audit Event Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE audit_log_id = 75
+      AND action = 'LOGIN_SUCCESS'
+      AND target_type = 'USER'
+      AND target_id = 1;
+
+Doctor Account Creation Audit Event Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE audit_log_id = 76
+      AND action = 'DOCTOR_ACCOUNT_CREATED'
+      AND target_type = 'USER'
+      AND target_id = 4;
+
+Temporary Doctor Target Audit Event Verification:
+
+    SELECT
+        audit_log_id,
+        actor_user_id,
+        action,
+        target_type,
+        target_id,
+        outcome,
+        occurred_at
+    FROM public.audit_logs
+    WHERE target_type = 'USER'
+      AND target_id = 4
+    ORDER BY occurred_at DESC;
+
+Temporary Doctor Actor Audit Event Verification:
+
+    SELECT
+        COUNT(*) AS temporary_doctor_actor_events
+    FROM public.audit_logs
+    WHERE actor_user_id = 4;
+
+Audit Event Timestamp Conversion:
+
+    SELECT
+        audit_log_id,
+        action,
+        occurred_at AT TIME ZONE 'Asia/Colombo'
+            AS occurred_at_slst
+    FROM public.audit_logs
+    WHERE audit_log_id IN (75, 76)
+    ORDER BY occurred_at;
+
+Audit Event Time Difference Verification:
+
+    SELECT
+        registration.occurred_at - authentication.occurred_at
+            AS event_time_difference,
+        EXTRACT(
+            EPOCH FROM (
+                registration.occurred_at
+                - authentication.occurred_at
+            )
+        ) AS difference_seconds
+    FROM public.audit_logs authentication
+    CROSS JOIN public.audit_logs registration
+    WHERE authentication.audit_log_id = 75
+      AND registration.audit_log_id = 76;
+
+Audit Event and Temporary User Account Correlation:
+
+    SELECT
+        a.audit_log_id,
+        a.actor_user_id,
+        a.action,
+        a.target_type,
+        a.target_id,
+        a.outcome,
+        u.user_id,
+        u.role,
+        u.is_active
+    FROM public.audit_logs a
+    JOIN public.users u
+        ON a.target_type = 'USER'
+       AND a.target_id = u.user_id
+    WHERE a.audit_log_id = 76
+      AND u.user_id = 4;
+
+Audit Log Protection Trigger Inspection:
+
+    SELECT
+        t.tgname AS trigger_name,
+        t.tgenabled AS enabled_state,
+        pg_get_triggerdef(t.oid) AS trigger_definition
+    FROM pg_trigger t
+    WHERE t.tgrelid = 'public.audit_logs'::regclass
+      AND NOT t.tgisinternal
+      AND t.tgname = 'trg_audit_logs_prevent_changes';
+
+Application Audit Log Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'SELECT'
+        ) AS can_select,
+
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'INSERT'
+        ) AS can_insert,
+
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'UPDATE'
+        ) AS can_update,
+
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'DELETE'
+        ) AS can_delete,
+
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'TRUNCATE'
+        ) AS can_truncate;
+
+These queries are provided as reference verification queries.
+
+They are not presented as an exact historical SQL execution transcript.
+
+The timestamp difference query, audit correlation query and expanded permission query are additional reproducibility queries and are not presented as separately executed historical tests.
+
+Executing these queries retrieves the database state at the time of execution.
+
+The reference queries do not reconstruct the complete historical database snapshot.
+
+The audit event result queries do not retrieve IP addresses, authentication tokens, passwords, password hashes, encrypted email values or email hashes.
+
+21. TEMPORARY DOCTOR CLEANUP AUDIT REQUIREMENTS
+
+Temporary User ID: 4
+
+Temporary Doctor ID: 1
+
+Associated Doctor Account Creation Audit Log ID: 76
+
+Preceding Authentication Audit Log ID: 75
+
+Temporary Doctor Cleanup Status: PENDING
+
+The controlled registration test created a temporary doctor account and associated doctor profile.
+
+A separate cleanup process was required following the completion of the registration verification.
+
+The preferred cleanup approach is the supported deactivation of both the temporary user account and its associated doctor profile, subject to backend capability confirmation and appropriate authorization.
+
+Any subsequent cleanup operation must preserve the existing audit log records.
+
+The cleanup process must not require disabling audit log protection mechanisms or deleting the recorded doctor account creation event.
+
+If the supported backend cleanup mechanism generates an additional audit event, that event should be inspected as part of the post-cleanup verification.
+
+The exact cleanup audit action and expected response must be determined from the supported backend implementation.
+
+No cleanup audit event is claimed to exist as part of this verification.
+
+No temporary doctor cleanup operation was executed during this audit log verification.
+
+22. SECURITY AND DATA PROTECTION
+
+The audit log verification was performed using read-only database inspection.
+
+The verification focused on the minimum information required to establish the relevant audit trail.
+
+The following security principles were maintained:
+
+- Retrieve only the necessary audit event attributes.
+- Exclude IP addresses from audit event result selection.
+- Avoid retrieving authentication credentials.
+- Avoid retrieving authentication tokens.
+- Avoid retrieving password hashes.
+- Avoid retrieving encrypted email values.
+- Avoid retrieving email hashes.
+- Preserve historical audit log records.
+- Preserve existing database permissions.
+- Preserve database constraints.
+- Preserve audit log protection triggers.
+- Preserve audit log protection functions.
+- Avoid unauthorized production database modifications.
+
+No production database records were modified during this audit log verification.
+
+No additional database privileges were granted.
+
+No existing audit log protection mechanisms were disabled or modified.
+
+23. AUDIT LOG VERIFICATION SUMMARY
+
+Preceding Authentication Audit Event Exists: PASS
+
+Authentication Audit Log ID: 75
+
+Authentication Audit Action: LOGIN_SUCCESS
+
+Authentication Audit Outcome: SUCCESS
+
+Doctor Account Creation Audit Event Exists: PASS
+
+Doctor Account Creation Audit Log ID: 76
+
+Doctor Account Creation Audit Action: DOCTOR_ACCOUNT_CREATED
+
+Doctor Account Creation Audit Outcome: SUCCESS
+
+Recorded Actor User ID: 1
+
+Recorded Target Type: USER
+
+Recorded Target User ID: 4
+
+Target User Identifier Match: PASS
+
+Audit Event Timestamp Verification: PASS
+
+Audit Event Chronological Order Verification: PASS
+
+Calculated Event Time Difference: 14.33418 seconds
+
+Audit Event and Database Record Correlation: PASS
+
+Reported API Result and Audit Outcome Consistency: PASS
+
+Previously Verified Audit Log Protection Configuration: DOCUMENTED
+
+Audit Log Modifications During Verification: NONE
+
+Audit Log Protection Configuration Changes: NONE
+
+Temporary Doctor Cleanup: PENDING
+
+Doctor Registration Audit Log Verification: COMPLETED
+
+24. VERIFICATION CONCLUSION
+
+The production doctor registration audit log verification confirmed the existence of a successful doctor account creation audit event associated with the controlled temporary doctor registration operation.
+
+Audit log ID 76 recorded the DOCTOR_ACCOUNT_CREATED action with actor user ID 1, target type USER, target user ID 4 and a successful outcome.
+
+The recorded target user identifier matched the temporary doctor user account identified during the post-registration database verification.
+
+The preceding authentication audit event, identified by audit log ID 75, recorded a successful login associated with user ID 1.
+
+The doctor account creation audit event occurred approximately 14.33 seconds after the observed authentication audit event.
+
+The reported HTTP 201 Created response, observed doctor account and profile records, and successful doctor account creation audit event were consistent with successful controlled doctor registration.
+
+The audit log verification was completed without modifying production audit records, database permissions, constraints or audit log protection mechanisms.
+
+Both inspected audit records must be preserved during subsequent temporary doctor cleanup.
+
+The temporary doctor cleanup remained a separate pending activity.
+
+25. SCOPE AND SECURITY NOTE
+
+This document records the selected production audit log verification results associated with the controlled temporary doctor registration test.
+
+The documented audit event information represents the database records observed during the relevant verification period.
+
+The reported HTTP status was provided by the backend team.
+
+The audit log records and associated database account information were inspected through read-only database verification.
+
+The reference SQL queries support reproducibility of selected verification checks.
+
+The verification does not establish an exact request-level correlation between the authentication and registration events.
+
+The verification does not establish successful temporary doctor login, complete backend authorization, public doctor listing availability or completed temporary doctor cleanup.
+
+The verification does not establish that every production backend operation is correctly audited.
+
+The previously verified audit log protection configuration is documented as historical verification evidence and is not presented as a newly executed post-registration mutation test.
+
+The verification does not constitute a comprehensive production database security audit.
+
+Database passwords, connection strings, authentication tokens, password hashes, encrypted email values, email hashes, IP address values, test account email addresses and other sensitive information are excluded from this documentation.

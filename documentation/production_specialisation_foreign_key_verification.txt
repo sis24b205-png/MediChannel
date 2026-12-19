@@ -1,0 +1,206 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION FOREIGN KEY PROTECTION VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Database Schema: public
+Referenced Table: specialisations
+Referencing Table: doctors
+Foreign Key Constraint: fk_doctors_specialisation
+
+2. VERIFICATION BACKGROUND
+
+The production specialisation management functionality required an additional DELETE privilege for the medichannel_app database role.
+
+Following the identification of this permission requirement, the existing foreign key relationship between the doctors and specialisations tables was reviewed.
+
+The verification focused on ensuring that the database retained its referential integrity protection when the application database role received the requested DELETE privilege.
+
+3. VERIFICATION OBJECTIVES
+
+The foreign key verification focused on the following objectives:
+
+- Confirm the existence of the foreign key constraint.
+- Identify the referencing table.
+- Identify the referenced table.
+- Confirm the foreign key column relationship.
+- Verify the configured delete action.
+- Confirm the constraint validation status.
+- Confirm that foreign key protection remained available after the permission adjustment.
+- Document the relationship between database permissions and referential integrity.
+
+4. FOREIGN KEY RELATIONSHIP
+
+The production database contains a relationship between the doctors and specialisations tables.
+
+Foreign Key Constraint: fk_doctors_specialisation
+
+Referencing Table: public.doctors
+Referencing Column: specialisation_id
+
+Referenced Table: public.specialisations
+Referenced Column: specialisation_id
+
+The relationship requires non-null specialisation references in doctor profiles to correspond to valid specialisation records.
+
+Foreign Key Relationship Verification: PASS
+
+5. FOREIGN KEY DELETE ACTION
+
+The foreign key constraint was inspected to determine the configured delete action.
+
+Constraint Name: fk_doctors_specialisation
+Delete Action: ON DELETE RESTRICT
+
+The ON DELETE RESTRICT configuration prevents deletion of a specialisation record when an existing doctor profile references that record.
+
+This configuration protects the relationship between doctor profiles and their associated medical specialisations.
+
+Delete Action Verification: PASS
+
+6. CONSTRAINT VALIDATION STATUS
+
+The PostgreSQL constraint validation status was inspected during the production database verification.
+
+Constraint Name: fk_doctors_specialisation
+Constraint Type: FOREIGN KEY
+Constraint Validation Status: TRUE
+
+The foreign key constraint was confirmed as validated.
+
+Constraint Validation Verification: PASS
+
+7. REFERENCE VERIFICATION SQL
+
+The following read-only SQL query can be used to reproduce the foreign key metadata verification:
+
+    SELECT
+        c.conname AS constraint_name,
+        c.conrelid::regclass AS referencing_table,
+        c.confrelid::regclass AS referenced_table,
+        pg_get_constraintdef(c.oid) AS constraint_definition,
+        c.convalidated AS is_validated
+    FROM pg_constraint c
+    WHERE c.contype = 'f'
+      AND c.conname = 'fk_doctors_specialisation'
+      AND c.conrelid = 'public.doctors'::regclass
+      AND c.confrelid = 'public.specialisations'::regclass;
+
+This reference query retrieves the foreign key constraint name, table relationship, constraint definition and validation status.
+
+The query reads PostgreSQL system catalog metadata without modifying production records or database constraints.
+
+8. OBSERVED VERIFICATION RESULTS
+
+The following foreign key configuration was confirmed during the production database verification:
+
+Constraint Name: fk_doctors_specialisation
+Referencing Table: doctors
+Referenced Table: specialisations
+Referencing Column: specialisation_id
+Referenced Column: specialisation_id
+Delete Action: ON DELETE RESTRICT
+Constraint Validated: TRUE
+
+The observed configuration confirmed that the required foreign key relationship and deletion protection were present.
+
+Foreign Key Metadata Verification: PASS
+
+9. EXPECTED REFERENTIAL INTEGRITY BEHAVIOUR
+
+The verified foreign key configuration provides the following expected database behaviour:
+
+Scenario 1: Deletion of a Referenced Specialisation
+
+If an existing doctor profile references a specialisation record, the ON DELETE RESTRICT constraint prevents deletion of that specialisation record.
+
+Expected Result: DELETION REJECTED
+
+Scenario 2: Deletion of an Unreferenced Specialisation
+
+If no doctor profile references a specialisation record, this particular foreign key constraint does not prevent its deletion.
+
+The deletion remains subject to other applicable database constraints, permissions and application authorization.
+
+Expected Result: DELETION MAY BE PERMITTED
+
+These scenarios describe the expected behaviour of the verified foreign key configuration.
+
+They do not represent newly executed production deletion tests.
+
+10. RELATIONSHIP BETWEEN PERMISSIONS AND CONSTRAINTS
+
+Database permissions and database constraints provide different layers of protection.
+
+The DELETE privilege determines whether the database role is permitted to attempt a deletion operation on the specified table.
+
+The foreign key constraint determines whether the deletion would violate the defined referential integrity relationship.
+
+Granting DELETE permission to the medichannel_app role does not override the ON DELETE RESTRICT foreign key constraint.
+
+Both the required database privilege and the applicable database integrity rules must be satisfied for a deletion operation to succeed.
+
+11. POST-ADJUSTMENT FOREIGN KEY VERIFICATION
+
+Following the production DELETE permission adjustment, the foreign key configuration was verified.
+
+Foreign Key Constraint: PRESENT
+Delete Action: ON DELETE RESTRICT
+Constraint Validation Status: TRUE
+
+The existing foreign key configuration remained available after the permission adjustment.
+
+No foreign key removal or modification was required to grant the requested DELETE privilege.
+
+Post-Adjustment Foreign Key Verification: PASS
+
+12. PRODUCTION DATABASE SAFETY
+
+The foreign key verification was performed using database metadata inspection.
+
+The verification did not require deleting existing specialisation records or modifying doctor profiles.
+
+The following database safety principles were maintained:
+
+- Preserve existing foreign key relationships.
+- Preserve existing specialisation records during metadata verification.
+- Avoid unnecessary production data modifications.
+- Avoid disabling referential integrity constraints.
+- Maintain the existing database security configuration.
+- Separate metadata verification from controlled functional testing.
+
+13. VERIFICATION SUMMARY
+
+Foreign Key Constraint Existence: PASS
+Referencing Table Verification: PASS
+Referenced Table Verification: PASS
+Column Relationship Verification: PASS
+ON DELETE RESTRICT Verification: PASS
+Constraint Validation Verification: PASS
+Post-Adjustment Foreign Key Verification: PASS
+
+Total Metadata Verification Areas: 7
+Successful Verification Areas: 7
+Failed Verification Areas: 0
+
+Metadata Verification Success Rate: 100%
+
+Production Specialisation Foreign Key Protection Verification: COMPLETED
+
+14. SCOPE AND SECURITY NOTE
+
+This document records the production foreign key metadata verification associated with the specialisation management permission adjustment.
+
+The verification confirms the existence, relationship, delete action and validation status of the fk_doctors_specialisation constraint.
+
+The reference SQL query is provided to support reproducibility of the metadata verification.
+
+The expected deletion scenarios are based on the verified ON DELETE RESTRICT configuration and are not presented as independently executed production functional tests.
+
+Controlled production API CRUD testing and temporary record cleanup are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

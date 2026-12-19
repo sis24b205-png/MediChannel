@@ -1,0 +1,105 @@
+MEDICHANNEL – PRODUCTION DATABASE SECURITY AND ROLE PERMISSIONS VERIFICATION
+
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Verification Period: 11–12 December 2026
+
+2. VERIFICATION OBJECTIVE
+
+The objective was to verify the initial production database security configuration, application role permissions and audit log protection mechanisms.
+
+3. APPLICATION DATABASE ROLE
+
+Role Name: medichannel_app
+
+A dedicated database role was configured to support backend application operations without requiring the application to use the database owner account.
+
+Role Configuration: VERIFIED
+
+4. TABLE-LEVEL PERMISSIONS
+
+The following tables were verified with SELECT, INSERT and UPDATE permissions for the application database role:
+
+01. appointments
+02. chat_messages
+03. consultations
+04. doctors
+05. feedback
+06. notices
+07. notifications
+08. patients
+09. rooms
+10. sessions
+11. specialisations
+12. users
+
+The initial application permissions were configured according to the database security requirements.
+
+Verification Result: PASS
+
+5. AUDIT LOG PERMISSIONS
+
+Table Name: audit_logs
+Application Role: medichannel_app
+
+SELECT: Granted
+INSERT: Granted
+UPDATE: Not granted
+DELETE: Not granted
+
+The application role was permitted to create and read audit records without being granted permission to modify or delete existing audit records.
+
+Additional audit log protection was provided by the prevent_audit_log_changes() function and its associated trigger.
+
+Verification Result: PASS
+
+6. DATABASE SEQUENCE PERMISSIONS
+
+The required primary key sequences were inspected to confirm application role access for automatic identifier generation.
+
+Sequence access supports the insertion of new records into the database.
+
+Verification Result: PASS
+
+7. SECURITY PRINCIPLES
+
+The initial production database security configuration supports the following principles:
+
+- Separation of database owner and application roles.
+- Controlled application access to database tables.
+- Restricted modification of audit log records.
+- Preservation of database constraints and relationships.
+- Least privilege access according to application requirements.
+- Secure handling of database connection credentials.
+
+8. VERIFICATION METHOD
+
+PostgreSQL database metadata and privilege inspection queries were used to verify the application database role, table-level permissions and sequence access.
+
+Audit log protection was also verified through database trigger inspection and functional tests.
+
+9. VERIFICATION SUMMARY
+
+Application Database Role: VERIFIED
+Table-Level Permissions: PASS
+Audit Log Permissions: PASS
+Sequence Access: PASS
+Audit Log Protection: PASS
+
+The initial production database security configuration and application role permissions were successfully verified.
+
+10. SCOPE AND SECURITY NOTE
+
+This document records the initial production database security configuration verified during the deployment period.
+
+Subsequent permission changes and production troubleshooting activities are documented separately.
+
+Database passwords, connection strings, authentication secrets and personal information are excluded from this documentation.
+

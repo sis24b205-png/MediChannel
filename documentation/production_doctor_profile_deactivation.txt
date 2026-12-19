@@ -1,0 +1,1373 @@
+MEDICHANNEL – PRODUCTION DOCTOR PROFILE DEACTIVATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Environment: Production
+Verification Type: Approved Doctor Profile Deactivation
+
+2. VERIFICATION BACKGROUND
+
+A controlled temporary doctor registration test was previously completed in the MediChannel production environment.
+
+The registration operation successfully created a temporary doctor user account and its associated doctor profile.
+
+Following registration verification, the backend and database teams coordinated an approved cleanup procedure.
+
+The cleanup procedure was designed to deactivate the temporary account and its associated doctor profile without permanently deleting either record.
+
+The backend team first performed the user account deactivation through the existing administrative API.
+
+Subsequent database verification confirmed that the user account was inactive while the associated doctor profile remained active.
+
+A separate approved database-side doctor profile deactivation was therefore required.
+
+3. VERIFICATION OBJECTIVES
+
+The objectives of this operation were to:
+
+- Confirm authorisation for the doctor profile deactivation.
+- Verify the target doctor profile identity.
+- Confirm the associated user account identity.
+- Verify that the associated user account was already inactive.
+- Confirm the current doctor profile status.
+- Verify the associated specialisation.
+- Inspect relevant database dependencies.
+- Perform a controlled doctor profile deactivation.
+- Restrict the update to the intended temporary doctor profile.
+- Verify the number of updated records.
+- Confirm the resulting inactive doctor profile status.
+- Verify the updated_at timestamp behaviour.
+- Preserve the associated user account.
+- Preserve the doctor profile record.
+- Preserve existing database relationships.
+- Preserve historical audit information.
+- Maintain existing database security configurations.
+- Document the operation and its verification limitations.
+
+4. RELATED DOCUMENTATION
+
+This operation follows the previously completed production doctor registration and user account deactivation activities.
+
+Related documentation files:
+
+- production_doctor_registration_pre_test_verification.txt
+- production_doctor_registration_api_verification.txt
+- production_doctor_account_profile_mapping_verification.txt
+- production_doctor_registration_audit_log_verification.txt
+- production_doctor_dependency_and_cleanup_readiness_verification.txt
+- production_doctor_deactivation_trigger_verification.txt
+- production_user_account_deactivation_api_verification.txt
+- production_user_deactivation_audit_log_verification.txt
+
+These documents establish the temporary account identity, registration results, database relationships, audit history and approved cleanup requirements.
+
+5. CLEANUP AUTHORISATION
+
+The team leader confirmed that the temporary doctor user account had been successfully deactivated through the existing production backend API.
+
+The database team was authorised to proceed with the agreed cleanup procedure.
+
+The approved database responsibilities included:
+
+- Verify the persisted inactive user account status.
+- Inspect the current token version.
+- Verify the USER_DEACTIVATED audit event.
+- Reconfirm the doctor profile identity.
+- Reconfirm relevant database dependencies.
+- Perform the approved doctor profile deactivation.
+- Complete the final database verification.
+- Preserve historical records and existing security configurations.
+
+The authorised doctor profile operation was limited to Doctor ID 1 associated with User ID 4.
+
+Permanent deletion was not authorised.
+
+6. TEMPORARY DOCTOR PROFILE IDENTIFICATION
+
+The target temporary doctor profile was identified using the following information:
+
+Doctor ID: 1
+Associated User ID: 4
+Doctor Name: Temporary Test Doctor
+User Role: DOCTOR
+Specialisation ID: 4
+Specialisation Name: Neurology
+
+The profile was created specifically for controlled production testing.
+
+The approved cleanup procedure required the profile to remain in the database with an inactive status.
+
+The associated user account and specialisation relationship were required to remain intact.
+
+7. BACKEND USER ACCOUNT DEACTIVATION
+
+The backend team reported performing the following operation:
+
+PATCH /api/admin/users/4/status
+
+Reported HTTP Status: 200 OK
+Target User ID: 4
+Associated Doctor ID: 1
+Previous User Status: Active
+Current User Status: Inactive
+Reported Test Result: PASSED
+
+The backend team also reported that a subsequent GET request confirmed the inactive user account status.
+
+The database team independently verified the persisted account status using read-only SQL queries.
+
+The database team did not independently reproduce the backend API requests.
+
+8. USER ACCOUNT STATUS VERIFICATION
+
+The production database returned the following user account information:
+
+User ID: 4
+Role: DOCTOR
+Active Status: FALSE
+Token Version: 1
+Failed Login Attempts: 0
+Locked Until: NULL
+Must Change Password: TRUE
+
+The user account remained present in the users table.
+
+The observed inactive status was consistent with the reported backend deactivation operation.
+
+The database team did not directly update the users table during the doctor profile cleanup.
+
+User Account Inactive Status Verification: PASS
+
+User Account Preservation Verification: PASS
+
+9. TOKEN VERSION VERIFICATION
+
+The current token version of User ID 4 was observed as one.
+
+The token_version column configuration was verified as:
+
+Data Type: bigint
+Default Value: 0
+Nullable: NO
+
+The current value was consistent with a token version increment.
+
+However, the actual token version immediately before the backend deactivation operation was not captured in the available database evidence.
+
+The configured default value does not independently establish the actual previous value.
+
+Current Token Version Verification: PASS
+
+Exact Before-and-After Increment: NOT FULLY CONFIRMED
+
+Previously Issued JWT Rejection: REQUIRES BACKEND RUNTIME EVIDENCE
+
+No token version modification was performed as part of the database-side doctor profile update.
+
+10. USER DEACTIVATION AUDIT VERIFICATION
+
+The production audit_logs table contained the following event:
+
+Audit Log ID: 78
+Actor User ID: 1
+Action: USER_DEACTIVATED
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+
+Occurrence Date: 18 December 2026
+Occurrence Time: 21:40:02.785816
+Time Zone: Asia/Colombo
+
+The observed event was consistent with the reported successful backend user account deactivation.
+
+The audit event related to the user account operation.
+
+It did not independently establish deactivation of the associated doctor profile.
+
+The audit record was preserved during the subsequent database-side cleanup.
+
+11. DOCTOR PROFILE STATUS AFTER BACKEND DEACTIVATION
+
+Following the backend user account deactivation, the associated doctor profile was inspected.
+
+Observed database state:
+
+User ID: 4
+User Active Status: FALSE
+Doctor ID: 1
+Doctor Active Status: TRUE
+
+The associated doctor profile remained active even though its user account was inactive.
+
+The doctor-to-user relationship remained intact.
+
+This status difference established the requirement for a separate approved doctor profile deactivation.
+
+12. BACKEND STATUS MANAGEMENT BEHAVIOUR
+
+The backend team reported that the existing user account deactivation service supports:
+
+- User account deactivation.
+- JWT token revocation.
+- Prevention of further login.
+- Rejection of existing JWT access.
+- USER_DEACTIVATED audit logging.
+- Doctor directory cache eviction.
+- Exclusion of doctors associated with inactive users from the customer doctor directory.
+
+The backend team also reported that the existing Java service does not explicitly deactivate the associated doctor profile.
+
+These findings were reported following backend source code inspection.
+
+The database verification did not independently establish runtime enforcement of all reported authentication and directory behaviours.
+
+13. DATABASE TRIGGER STATUS SYNCHRONISATION
+
+The production users and doctors tables were previously inspected for custom triggers.
+
+Observed Users Table Trigger:
+
+Trigger Name: trg_set_updated_at
+Trigger Timing: BEFORE UPDATE
+Execution Level: FOR EACH ROW
+Associated Function: set_updated_at()
+Trigger Status: O
+
+Observed Doctors Table Trigger:
+
+Trigger Name: trg_set_updated_at
+Trigger Timing: BEFORE UPDATE
+Execution Level: FOR EACH ROW
+Associated Function: set_updated_at()
+Trigger Status: O
+
+The associated function refreshes the updated_at timestamp.
+
+The function does not automatically synchronise the is_active values between the users and doctors tables.
+
+No custom trigger responsible for automatic user-to-doctor active status synchronisation was identified during the inspection.
+
+The observed status difference was consistent with this configuration.
+
+14. TIMESTAMP FUNCTION CONFIGURATION
+
+The previously inspected timestamp function was:
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    NEW.updated_at = clock_timestamp();
+    RETURN NEW;
+END;
+$function$;
+
+The function assigns the current database clock timestamp to the updated_at column when invoked by the configured update trigger.
+
+The function does not:
+
+- Modify the associated user account status.
+- Modify the associated doctor profile status automatically.
+- Change token_version values.
+- Delete production records.
+- Synchronise active statuses between related tables.
+
+The existing function was not modified during the approved cleanup.
+
+15. CLEANUP APPROACH SELECTION
+
+The agreed cleanup approach was controlled deactivation rather than permanent deletion.
+
+The selected approach involved two separate operations.
+
+Operation 1:
+
+Deactivate the temporary user account through the existing backend API.
+
+Operation 2:
+
+Deactivate the associated doctor profile through an explicitly authorised and restricted database update.
+
+This approach was selected to preserve:
+
+- The temporary user account.
+- The associated doctor profile.
+- Existing doctor-to-user relationships.
+- Existing doctor-to-specialisation relationships.
+- Historical audit records.
+- Existing foreign key constraints.
+- Existing database triggers and functions.
+- Existing application database role permissions.
+
+No DELETE operation was required.
+
+16. PRE-CLEANUP SAFETY REQUIREMENTS
+
+Before executing the doctor profile update, the following conditions were required:
+
+- The selected database environment must be the intended production database.
+- Doctor ID 1 must exist.
+- Doctor ID 1 must be associated with User ID 4.
+- The doctor name must match the controlled temporary test profile.
+- The associated user role must be DOCTOR.
+- The associated user account must already be inactive.
+- The doctor profile must currently be active.
+- The specialisation identifier must match the expected value.
+- The associated specialisation must remain available.
+- No sessions must exist for the temporary doctor profile.
+- Relevant dependencies must be inspected.
+- The operation must not permanently delete records.
+
+These requirements were used to reduce the risk of modifying an unintended production record.
+
+17. PRODUCTION ENVIRONMENT VERIFICATION
+
+The database operation was performed using the Neon SQL Editor.
+
+Selected Project:
+
+MediChannel
+
+Selected Branch:
+
+production
+
+Selected Database:
+
+medichannel_db
+
+The current_database() function was included in the pre-cleanup verification query.
+
+Observed Database Name:
+
+medichannel_db
+
+The production branch was selected in the Neon interface.
+
+The database name result and selected Neon branch were consistent with the intended cleanup environment.
+
+Production Environment Verification: PASS
+
+18. DEPENDENCY VERIFICATION OBJECTIVES
+
+Relevant dependencies were inspected before the approved doctor profile update.
+
+The dependency verification was intended to establish whether the temporary account or doctor profile had associated operational records.
+
+The selected dependency areas included:
+
+- Patient profiles.
+- Doctor sessions.
+- Appointments associated with doctor sessions.
+- Chat messages sent by the temporary user.
+- Notifications received by the temporary user.
+- Feedback moderated by the temporary user.
+- Notices created by the temporary user.
+- Notices updated by the temporary user.
+- Audit records where the temporary user was the recorded actor.
+
+The dependency inspection did not require modification of any production records.
+
+19. DEPENDENCY VERIFICATION REFERENCE QUERY
+
+The following read-only reference query represents the selected dependency checks performed before cleanup:
+
+SELECT
+    (
+        SELECT COUNT(*)
+        FROM public.patients
+        WHERE user_id = 4
+    ) AS patient_profiles,
+
+    (
+        SELECT COUNT(*)
+        FROM public.sessions
+        WHERE doctor_id = 1
+    ) AS doctor_sessions,
+
+    (
+        SELECT COUNT(*)
+        FROM public.appointments a
+        JOIN public.sessions s
+            ON a.session_id = s.session_id
+        WHERE s.doctor_id = 1
+    ) AS doctor_appointments,
+
+    (
+        SELECT COUNT(*)
+        FROM public.chat_messages
+        WHERE sender_user_id = 4
+    ) AS chat_messages,
+
+    (
+        SELECT COUNT(*)
+        FROM public.notifications
+        WHERE recipient_user_id = 4
+    ) AS notifications,
+
+    (
+        SELECT COUNT(*)
+        FROM public.feedback
+        WHERE moderated_by_user_id = 4
+    ) AS moderated_feedback,
+
+    (
+        SELECT COUNT(*)
+        FROM public.notices
+        WHERE created_by_user_id = 4
+    ) AS created_notices,
+
+    (
+        SELECT COUNT(*)
+        FROM public.notices
+        WHERE updated_by_user_id = 4
+    ) AS updated_notices,
+
+    (
+        SELECT COUNT(*)
+        FROM public.audit_logs
+        WHERE actor_user_id = 4
+    ) AS audit_actor_records;
+
+The reference query retrieves counts for the selected relationships.
+
+It does not modify or delete records.
+
+20. DEPENDENCY VERIFICATION RESULTS
+
+The selected dependency inspection returned the following results:
+
+Patient Profiles: 0
+
+Doctor Sessions: 0
+
+Doctor Appointments: 0
+
+Chat Messages Sent: 0
+
+Notifications Received: 0
+
+Moderated Feedback Records: 0
+
+Created Notices: 0
+
+Updated Notices: 0
+
+Audit Actor Records: 0
+
+Total Selected Dependency Checks: 9
+
+Selected Dependency Checks Returning Zero: 9
+
+The results indicated that no records were found in the selected dependency categories at the time of inspection.
+
+The existing doctor profile and its associated user and specialisation relationships remained present.
+
+The selected zero counts were not interpreted as evidence that every possible database relationship was absent.
+
+Selected Dependency Verification: PASS
+
+21. AUDIT ACTOR DEPENDENCY RECONFIRMATION
+
+The audit actor dependency count was separately reconfirmed using the following read-only query:
+
+SELECT
+    COUNT(*) AS audit_actor_records
+FROM public.audit_logs
+WHERE actor_user_id = 4;
+
+Observed Result:
+
+audit_actor_records: 0
+
+The temporary doctor user account was not recorded as the actor in any audit records returned by this inspection.
+
+However, historical audit records targeting User ID 4 remained present.
+
+These included:
+
+- DOCTOR_ACCOUNT_CREATED.
+- USER_DEACTIVATED.
+
+The actor dependency count does not represent the total number of audit events associated with the temporary user account.
+
+Historical audit records were required to remain preserved.
+
+22. PRE-CLEANUP DOCTOR PROFILE VERIFICATION QUERY
+
+The following read-only query was executed before the approved doctor profile update:
+
+SELECT
+    current_database() AS database_name,
+    d.doctor_id,
+    d.user_id,
+    d.full_name,
+    u.role,
+    u.is_active AS user_active,
+    d.is_active AS doctor_active,
+    s.name AS specialisation,
+    s.is_active AS specialisation_active,
+    d.updated_at AS doctor_updated_at
+FROM public.doctors d
+JOIN public.users u
+    ON u.user_id = d.user_id
+JOIN public.specialisations s
+    ON s.specialisation_id = d.specialisation_id
+WHERE d.doctor_id = 1
+    AND d.user_id = 4;
+
+The query was used to reconfirm the target profile identity, associated user account status, specialisation relationship and existing doctor profile timestamp.
+
+23. PRE-CLEANUP DOCTOR PROFILE RESULTS
+
+The production database returned one matching record.
+
+Observed Database Name: medichannel_db
+
+Doctor ID: 1
+
+Associated User ID: 4
+
+Doctor Name: Temporary Test Doctor
+
+User Role: DOCTOR
+
+User Active Status: FALSE
+
+Doctor Active Status: TRUE
+
+Specialisation Name: Neurology
+
+Specialisation Active Status: TRUE
+
+Doctor Updated At:
+
+2026-12-18 11:15:46.7391+00
+
+The observed doctor profile matched the intended temporary test record.
+
+The associated user account was already inactive.
+
+The associated doctor profile was still active.
+
+The associated Neurology specialisation remained active.
+
+Pre-Cleanup Doctor Profile Verification: PASS
+
+24. PRE-CLEANUP SAFETY VERIFICATION SUMMARY
+
+Production Database Identification: PASS
+
+Target Doctor ID: PASS
+
+Associated User ID: PASS
+
+Temporary Doctor Name: PASS
+
+Associated User Role: PASS
+
+Inactive User Account Status: PASS
+
+Active Doctor Profile Status: PASS
+
+Associated Specialisation Verification: PASS
+
+Selected Dependency Verification: PASS
+
+Existing Doctor Timestamp Captured: PASS
+
+Cleanup Authorisation: CONFIRMED
+
+The observed results were consistent with the approved cleanup requirements.
+
+The database team proceeded with the restricted doctor profile update.
+
+25. APPROVED DOCTOR PROFILE DEACTIVATION QUERY
+
+The following SQL statement was executed to perform the authorised doctor profile deactivation:
+
+UPDATE public.doctors AS d
+SET is_active = FALSE
+WHERE d.doctor_id = 1
+    AND d.user_id = 4
+    AND d.full_name = 'Temporary Test Doctor'
+    AND d.specialisation_id = 4
+    AND d.is_active = TRUE
+    AND EXISTS (
+        SELECT 1
+        FROM public.users u
+        WHERE u.user_id = d.user_id
+            AND u.role = 'DOCTOR'
+            AND u.is_active = FALSE
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM public.sessions s
+        WHERE s.doctor_id = d.doctor_id
+    )
+RETURNING
+    doctor_id,
+    user_id,
+    full_name,
+    is_active,
+    specialisation_id,
+    updated_at;
+
+The statement was restricted to the intended temporary doctor profile.
+
+The update assigned FALSE to the doctor profile is_active column.
+
+The existing timestamp trigger was responsible for refreshing the updated_at value.
+
+The statement did not explicitly modify any other doctor profile column.
+
+This statement is retained as historical execution evidence.
+
+It is not an instruction to repeat the completed production update.
+
+26. UPDATE SAFETY CONDITION ANALYSIS
+
+The approved UPDATE statement contained multiple restrictions.
+
+Doctor Identifier Restriction:
+
+d.doctor_id = 1
+
+This condition restricted the operation to the intended doctor profile identifier.
+
+Associated User Restriction:
+
+d.user_id = 4
+
+This condition required the profile to remain associated with the expected temporary user account.
+
+Doctor Name Restriction:
+
+d.full_name = 'Temporary Test Doctor'
+
+This condition required the expected temporary test profile name.
+
+Specialisation Restriction:
+
+d.specialisation_id = 4
+
+This condition required the expected specialisation identifier.
+
+Current Status Restriction:
+
+d.is_active = TRUE
+
+This condition required the doctor profile to be active before the update.
+
+Associated User Verification:
+
+The EXISTS condition required a matching user account with the DOCTOR role and an inactive status.
+
+Session Dependency Verification:
+
+The NOT EXISTS condition required the absence of doctor sessions for the target profile.
+
+The combined restrictions reduced the risk of updating an unintended record.
+
+The statement did not contain an unrestricted table-wide UPDATE.
+
+27. UPDATE EXECUTION SCOPE
+
+Target Table:
+
+public.doctors
+
+Explicitly Modified Column:
+
+is_active
+
+Assigned Value:
+
+FALSE
+
+Target Doctor ID:
+
+1
+
+Associated User ID:
+
+4
+
+Expected Number of Updated Records:
+
+1
+
+The update was intended to deactivate only the identified temporary doctor profile.
+
+The statement did not directly update the users, specialisations, sessions, appointments or audit_logs tables.
+
+The existing doctor timestamp trigger was expected to refresh the updated_at column.
+
+No database schema modification was required.
+
+28. RETURNING CLAUSE VERIFICATION
+
+The UPDATE statement included a RETURNING clause.
+
+The returned columns were:
+
+- doctor_id
+- user_id
+- full_name
+- is_active
+- specialisation_id
+- updated_at
+
+The returned values were used to verify the identity and resulting status of the updated doctor profile.
+
+The RETURNING clause provided immediate evidence of the record affected by the update.
+
+Sensitive authentication information was not retrieved.
+
+29. OBSERVED UPDATE EXECUTION RESULTS
+
+The approved UPDATE statement returned one record.
+
+Observed Doctor ID: 1
+
+Observed Associated User ID: 4
+
+Observed Doctor Name: Temporary Test Doctor
+
+Observed Doctor Active Status: FALSE
+
+Observed Specialisation ID: 4
+
+Observed Updated At:
+
+2026-12-18 16:17:21.355703+00
+
+Number of Returned Updated Records: 1
+
+The returned doctor identifier matched the intended temporary profile.
+
+The returned associated user identifier matched the expected temporary account.
+
+The returned active status was FALSE.
+
+The returned specialisation identifier remained unchanged.
+
+Doctor Profile Deactivation Execution: PASS
+
+Target Record Verification: PASS
+
+Updated Record Count Verification: PASS
+
+30. BEFORE AND AFTER DOCTOR STATUS COMPARISON
+
+Before Approved Database Update:
+
+Doctor ID: 1
+Associated User ID: 4
+Doctor Name: Temporary Test Doctor
+Doctor Active Status: TRUE
+Specialisation ID: 4
+Record Status: PRESENT
+
+After Approved Database Update:
+
+Doctor ID: 1
+Associated User ID: 4
+Doctor Name: Temporary Test Doctor
+Doctor Active Status: FALSE
+Specialisation ID: 4
+Record Status: PRESENT
+
+The doctor profile active status changed from TRUE to FALSE.
+
+The doctor identifier remained unchanged.
+
+The associated user identifier remained unchanged.
+
+The doctor name remained unchanged.
+
+The specialisation identifier remained unchanged.
+
+The doctor profile was not permanently deleted.
+
+Doctor Profile Status Transition Verification: PASS
+
+Doctor Profile Record Preservation: PASS
+
+31. TIMESTAMP UPDATE VERIFICATION
+
+The doctor profile updated_at value was captured before and after the approved update.
+
+Before Update:
+
+2026-12-18 11:15:46.7391+00
+
+After Update:
+
+2026-12-18 16:17:21.355703+00
+
+The after-update timestamp was later than the previously observed timestamp.
+
+The timestamp change was consistent with the existing trg_set_updated_at trigger configuration.
+
+The UPDATE statement did not explicitly assign a value to updated_at.
+
+The observed timestamp refresh was consistent with the behaviour of the existing set_updated_at() function.
+
+Timestamp Refresh Verification: PASS
+
+32. TIMESTAMP TIME ZONE INTERPRETATION
+
+The returned after-update timestamp was:
+
+2026-12-18 16:17:21.355703 UTC
+
+Sri Lanka Standard Time Offset:
+
+UTC+05:30
+
+Equivalent Sri Lanka Standard Time:
+
+2026-12-18 21:47:21.355703
+
+The local time value is derived from the returned UTC timestamp.
+
+The timestamp represents the updated_at value associated with the doctor profile update.
+
+It does not independently establish the exact SQL request start time, completion time or total execution duration.
+
+33. UPDATE REPEAT SAFETY
+
+The approved UPDATE statement required:
+
+d.is_active = TRUE
+
+Following successful execution, the target doctor profile had:
+
+is_active = FALSE
+
+Under the same unchanged database state, the active-status restriction would prevent the already inactive profile from matching the update condition.
+
+This is an expected consequence of the SQL condition.
+
+The database team did not repeat the completed production update to test this behaviour.
+
+The completed deactivation did not require another UPDATE statement.
+
+Repeat Execution: NOT PERFORMED
+
+34. POST-DEACTIVATION VERIFICATION QUERY
+
+Following the approved doctor profile update, the following read-only query was executed:
+
+SELECT
+    u.user_id,
+    u.role,
+    u.is_active AS user_active,
+    u.token_version,
+    d.doctor_id,
+    d.is_active AS doctor_active,
+    s.name AS specialisation,
+    s.is_active AS specialisation_active
+FROM public.users u
+JOIN public.doctors d
+    ON d.user_id = u.user_id
+JOIN public.specialisations s
+    ON s.specialisation_id = d.specialisation_id
+WHERE u.user_id = 4
+    AND d.doctor_id = 1;
+
+The query was used to independently verify the resulting account and doctor profile states.
+
+The query also verified the continued availability of the associated specialisation relationship.
+
+No records were modified during this verification.
+
+35. POST-DEACTIVATION VERIFICATION RESULTS
+
+The production database returned one matching record.
+
+Observed User ID: 4
+
+Observed User Role: DOCTOR
+
+Observed User Active Status: FALSE
+
+Observed Token Version: 1
+
+Observed Doctor ID: 1
+
+Observed Doctor Active Status: FALSE
+
+Observed Specialisation Name: Neurology
+
+Observed Specialisation Active Status: TRUE
+
+The temporary user account remained inactive.
+
+The associated doctor profile was now inactive.
+
+The token version remained one in the observed result.
+
+The doctor-to-user relationship remained intact.
+
+The associated Neurology specialisation remained active.
+
+Post-Deactivation Database Verification: PASS
+
+36. USER AND DOCTOR STATUS COMPARISON
+
+Initial Registration State:
+
+User Active Status: TRUE
+Doctor Active Status: TRUE
+
+After Backend User Account Deactivation:
+
+User Active Status: FALSE
+Doctor Active Status: TRUE
+
+After Approved Doctor Profile Deactivation:
+
+User Active Status: FALSE
+Doctor Active Status: FALSE
+
+The final observed database state was consistent with the agreed cleanup objective.
+
+Both the temporary user account and associated doctor profile remained present in an inactive state.
+
+The final matching statuses resulted from the two coordinated operations.
+
+They were not produced by automatic database status synchronisation.
+
+Final User and Doctor Status Verification: PASS
+
+37. USER ACCOUNT PRESERVATION
+
+The approved database-side operation targeted the doctors table.
+
+The associated User ID 4 account remained present.
+
+Observed User Role: DOCTOR
+
+Observed User Active Status: FALSE
+
+Observed Token Version: 1
+
+The doctor profile update did not require a direct modification of the users table.
+
+No user account deletion was performed.
+
+The associated user account remained available for existing relationships and historical references.
+
+User Account Preservation: PASS
+
+38. DOCTOR PROFILE PRESERVATION
+
+The approved database-side operation changed the doctor profile active status.
+
+The Doctor ID 1 record remained present.
+
+The profile retained the expected:
+
+- Doctor identifier.
+- Associated user identifier.
+- Temporary doctor name.
+- Specialisation identifier.
+
+The profile was maintained in an inactive state rather than permanently deleted.
+
+The continued presence of the profile was independently confirmed using the post-deactivation joined query.
+
+Doctor Profile Preservation: PASS
+
+39. DOCTOR-TO-USER RELATIONSHIP PRESERVATION
+
+The doctor profile remained associated with User ID 4.
+
+The post-deactivation joined query successfully retrieved the related user and doctor records.
+
+The existing doctor-to-user relationship remained available.
+
+The operation did not modify the doctor user_id column.
+
+The existing foreign key configuration was not modified.
+
+The related foreign key was subsequently verified as validated during the final database integrity inspection.
+
+Doctor-to-User Relationship Preservation: PASS
+
+40. DOCTOR-TO-SPECIALISATION RELATIONSHIP PRESERVATION
+
+The temporary doctor profile remained associated with Specialisation ID 4.
+
+Associated Specialisation:
+
+Neurology
+
+Observed Specialisation Active Status:
+
+TRUE
+
+The approved doctor profile update did not modify the specialisation_id column.
+
+The associated specialisation was not deactivated or deleted.
+
+The post-deactivation joined query confirmed the continued availability of the relationship.
+
+The final database verification also confirmed that all five existing specialisations remained active.
+
+Doctor-to-Specialisation Relationship Preservation: PASS
+
+41. HISTORICAL AUDIT RECORD PRESERVATION
+
+Following the approved doctor profile deactivation, selected historical audit records were inspected.
+
+Selected Audit Log IDs:
+
+75
+76
+78
+
+Observed Actions:
+
+LOGIN_SUCCESS
+DOCTOR_ACCOUNT_CREATED
+USER_DEACTIVATED
+
+All three selected records remained present.
+
+Their displayed actor identifiers, target identifiers, actions, outcomes and occurrence timestamps remained consistent with the previously observed results.
+
+Selected Audit Records Preserved: 3/3
+
+No audit record was deliberately updated, deleted or truncated during the approved doctor profile cleanup.
+
+The selected audit preservation verification did not represent a comprehensive comparison of every audit record or column.
+
+42. DOCTOR PROFILE UPDATE AUDIT SCOPE
+
+The existing USER_DEACTIVATED audit event was associated with the backend user account deactivation.
+
+Audit Log ID: 78
+Target Type: USER
+Target ID: 4
+
+The approved database-side doctor profile update was a separate operation.
+
+Target Doctor ID: 1
+
+The USER_DEACTIVATED event must not be interpreted as a separate audit event for the database-side doctor profile update.
+
+No separate doctor profile deactivation audit event was independently verified as part of the cleanup inspection.
+
+The executed SQL statement, returned record and subsequent read-only verification provide the documented evidence for the doctor profile update.
+
+43. FOREIGN KEY CONFIGURATION PRESERVATION
+
+The approved doctor profile update did not require modification of foreign key constraints.
+
+The final database integrity verification inspected ten selected foreign key constraints associated with the relevant user, doctor and specialisation relationships.
+
+Observed Selected Foreign Key Constraints: 10
+
+Validated Selected Foreign Key Constraints: 10
+
+The inspected constraints retained ON DELETE RESTRICT behaviour.
+
+Relevant doctor profile constraints included:
+
+fk_doctors_user
+
+Referencing Column: doctors.user_id
+Referenced Column: users.user_id
+
+fk_doctors_specialisation
+
+Referencing Column: doctors.specialisation_id
+Referenced Column: specialisations.specialisation_id
+
+sessions_doctor_id_fkey
+
+Referencing Column: sessions.doctor_id
+Referenced Column: doctors.doctor_id
+
+The selected constraints remained validated.
+
+Detailed foreign key verification is covered in the final database integrity documentation.
+
+44. DATABASE TRIGGER CONFIGURATION PRESERVATION
+
+The final database verification inspected the custom triggers associated with the users, doctors and audit_logs tables.
+
+Observed Selected Triggers:
+
+Users:
+
+trg_set_updated_at
+
+Doctors:
+
+trg_set_updated_at
+
+Audit Logs:
+
+trg_audit_logs_prevent_changes
+
+All three selected triggers remained enabled with status O.
+
+The doctor profile update did not require disabling or modifying the existing triggers.
+
+The observed doctor updated_at timestamp refresh was consistent with the configured timestamp trigger behaviour.
+
+The final trigger inspection was based on database metadata.
+
+No new destructive trigger tests were performed during cleanup.
+
+45. APPLICATION DATABASE ROLE PERMISSIONS
+
+The final database security verification inspected selected effective table privileges for the medichannel_app role.
+
+Observed Users Table Privileges:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: FALSE
+TRUNCATE: FALSE
+
+Observed Doctors Table Privileges:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: FALSE
+TRUNCATE: FALSE
+
+Observed Audit Logs Table Privileges:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: FALSE
+DELETE: FALSE
+TRUNCATE: FALSE
+
+Observed Specialisations Table Privileges:
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: TRUE
+TRUNCATE: FALSE
+
+Total Selected Permission Checks: 20
+
+Selected Permission Checks Matching Expected Configuration: 20
+
+The approved doctor profile cleanup did not require granting or revoking additional application role privileges.
+
+The previously approved specialisations DELETE permission remained available.
+
+The verification covered selected effective table privileges rather than every possible database access path.
+
+46. FINAL DATABASE RECORD COUNTS
+
+The final database verification returned the following selected record counts:
+
+Total User Accounts: 4
+
+Total Doctor User Accounts: 1
+
+Active Doctor User Accounts: 0
+
+Total Doctor Profiles: 1
+
+Active Doctor Profiles: 0
+
+Total Specialisations: 5
+
+Active Specialisations: 5
+
+The results were consistent with the intended cleanup approach.
+
+The temporary doctor user account and doctor profile remained present.
+
+Neither remained active.
+
+The existing specialisations remained available and active.
+
+The cleanup did not require permanent removal of the temporary doctor records.
+
+47. BACKEND RUNTIME VERIFICATION LIMITATIONS
+
+The database verification confirmed that the temporary user account and associated doctor profile were inactive.
+
+However, the final database state does not independently establish every application-level security behaviour.
+
+The following areas require supporting backend runtime evidence:
+
+- Prevention of login using the inactive doctor account.
+- Rejection of previously issued JWT tokens.
+- Exact before-and-after token version increment.
+- Public doctor directory exclusion.
+- Runtime effectiveness of the reported doctor directory cache eviction.
+
+These limitations do not invalidate the confirmed database-side doctor profile deactivation.
+
+No additional production database update is required solely to establish these application-level behaviours.
+
+48. OPERATIONAL SAFETY AND SECURITY
+
+The approved cleanup procedure was performed using a restricted database update.
+
+The operation did not require:
+
+- Permanent deletion of the temporary user account.
+- Permanent deletion of the temporary doctor profile.
+- Deletion of historical audit records.
+- Modification of foreign key constraints.
+- Disabling of database triggers.
+- Modification of database functions.
+- Additional application role permission grants.
+- Modification of existing specialisation records.
+- Retrieval of confidential authentication credentials.
+
+The database-side update was limited to the approved doctor profile.
+
+The existing timestamp trigger refreshed the doctor profile updated_at value.
+
+The resulting database state was independently inspected using read-only queries.
+
+49. VERIFICATION SUMMARY
+
+Production Environment: VERIFIED
+
+Cleanup Authorisation: CONFIRMED
+
+Target Doctor ID: 1
+
+Associated User ID: 4
+
+Doctor Name: Temporary Test Doctor
+
+Associated Specialisation: Neurology
+
+User Active Status Before Doctor Update: FALSE
+
+Doctor Active Status Before Update: TRUE
+
+Selected Dependency Checks: 9/9 RETURNED ZERO
+
+Approved Doctor Profile Update: SUCCESSFUL
+
+Updated Records Returned: 1
+
+Doctor Active Status After Update: FALSE
+
+User Active Status After Update: FALSE
+
+Current Token Version: 1
+
+Exact Token Version Increment: NOT FULLY CONFIRMED
+
+Doctor Updated At Timestamp: REFRESHED
+
+User Account Preservation: VERIFIED
+
+Doctor Profile Preservation: VERIFIED
+
+Doctor-to-User Relationship: PRESERVED
+
+Doctor-to-Specialisation Relationship: PRESERVED
+
+Associated Specialisation Active Status: TRUE
+
+Selected Historical Audit Records Preserved: 3/3
+
+Selected Foreign Key Constraints Validated: 10/10
+
+Selected Custom Triggers Enabled: 3/3
+
+Selected Application Role Permission Checks: 20/20
+
+Active Doctor User Accounts After Cleanup: 0
+
+Active Doctor Profiles After Cleanup: 0
+
+Permanent Record Deletion During Cleanup: NONE PERFORMED
+
+Repeated Doctor Profile Update: NOT PERFORMED
+
+Overall Doctor Profile Deactivation Verification: PASS
+
+50. CONCLUSION
+
+The approved production doctor profile deactivation was successfully completed in the MediChannel Neon PostgreSQL database.
+
+The backend team first performed the temporary user account deactivation through the existing administrative API.
+
+Subsequent database verification confirmed that User ID 4 was inactive while the associated Doctor ID 1 profile remained active.
+
+The previously inspected database trigger configuration did not provide automatic active-status synchronisation between the users and doctors tables.
+
+The database team therefore performed the separately authorised doctor profile deactivation.
+
+Before executing the update, the target profile identity, associated user account status, specialisation relationship and selected dependencies were verified.
+
+The restricted UPDATE statement returned exactly one updated doctor profile.
+
+The returned doctor active status was FALSE.
+
+The doctor profile updated_at timestamp was refreshed.
+
+The subsequent read-only database verification confirmed that both the temporary user account and its associated doctor profile were inactive.
+
+Both records remained present.
+
+The doctor-to-user and doctor-to-specialisation relationships remained intact.
+
+The associated Neurology specialisation remained active.
+
+The selected historical audit records, foreign key constraints, database triggers and application role permission configurations remained consistent with the established preservation requirements.
+
+The approved cleanup was completed without permanently deleting the temporary doctor records or changing the existing database security configuration.
+
+The database-side doctor profile deactivation was successfully verified within the documented scope.
+
+51. DOCUMENTATION SCOPE AND SECURITY NOTE
+
+This document covers the approved database-side doctor profile deactivation and the associated production verification activities.
+
+The backend API response and reported backend security capabilities were supplied by the backend team.
+
+The database team independently verified the relevant persisted database state.
+
+The exact token version increment and application-level authentication and directory enforcement require additional supporting backend evidence.
+
+The executed UPDATE statement is included as historical evidence and should not be repeated as part of documentation review.
+
+This document contains controlled temporary test record identifiers, database verification queries, observed results and selected security configuration information.
+
+It does not contain:
+
+- Database passwords.
+- Database connection credentials.
+- Authentication tokens.
+- Password hashes.
+- Encrypted email values.
+- User email addresses.
+- IP addresses.
+- Confidential API request headers.
+- Confidential authentication information.
+
+The detailed post-cleanup database verification and final data integrity assessment are covered in separate documentation commits.
