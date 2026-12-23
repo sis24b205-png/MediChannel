@@ -153,12 +153,12 @@ export default function LoginPage() {
 
       <nav className="flex items-center justify-between border-b border-blue-300/20 px-5 py-5 sm:px-8 md:px-12">
 
-        <Link href="/patient/Home" aria-label="Patient Home">
+        <Link href="/patient/home" aria-label="Patient Home">
           <MedicalLogo />
         </Link>
 
         <Link
-          href="/patient/Home"
+          href="/patient/home"
           className="rounded-xl border border-blue-300/30 px-4 py-3 text-sm font-semibold text-blue-200 transition hover:bg-white/10 hover:text-white"
         >
           ← Back to Home
