@@ -1,0 +1,178 @@
+MEDICHANNEL – PRODUCTION USER ACCOUNT STATUS VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Verification Date: 14 December 2026
+
+2. VERIFICATION BACKGROUND
+
+Following the production customer registration and authentication investigation, additional database-side checks were conducted to inspect user account availability and account status.
+
+The verification focused on identifying existing user roles, active accounts, inactive accounts, locked accounts and failed login attempt counters.
+
+3. VERIFICATION OBJECTIVES
+
+The verification focused on the following areas:
+
+- User account availability by role.
+- Administrator account status.
+- Customer account status.
+- Doctor account availability.
+- Manager account availability.
+- Active and inactive account counts.
+- Locked account counts.
+- Failed login attempt counters.
+
+4. USER ACCOUNT DISTRIBUTION
+
+The following user account distribution was observed in the production database:
+
+ADMIN: 1
+CUSTOMER: 1
+DOCTOR: 0
+MANAGER: 0
+
+Total User Accounts: 2
+
+The production database contained one administrator account and one customer account at the time of verification.
+
+Verification Result: CONFIRMED
+
+5. ADMINISTRATOR ACCOUNT STATUS
+
+Account Role: ADMIN
+Total Accounts: 1
+Active Accounts: 1
+Inactive Accounts: 0
+Locked Accounts: 0
+Failed Login Attempts: 0
+
+The existing administrator account was active and was not locked at the time of verification.
+
+Account Status Verification: PASS
+
+6. CUSTOMER ACCOUNT STATUS
+
+Account Role: CUSTOMER
+Total Accounts: 1
+Active Accounts: 1
+Inactive Accounts: 0
+Locked Accounts: 0
+Failed Login Attempts: 0
+
+The existing customer account was active and was not locked at the time of verification.
+
+Account Status Verification: PASS
+
+7. DOCTOR ACCOUNT AVAILABILITY
+
+Account Role: DOCTOR
+Total Accounts: 0
+Active Accounts: 0
+Inactive Accounts: 0
+Locked Accounts: 0
+
+No doctor user accounts were present in the production database at the time of verification.
+
+Doctor Account Availability: NOT PRESENT
+
+Doctor authentication could not be validated using an existing production doctor account at this stage.
+
+8. MANAGER ACCOUNT AVAILABILITY
+
+Account Role: MANAGER
+Total Accounts: 0
+Active Accounts: 0
+Inactive Accounts: 0
+Locked Accounts: 0
+
+No manager user accounts were present in the production database at the time of verification.
+
+Manager Account Availability: NOT PRESENT
+
+9. ACTIVE AND INACTIVE ACCOUNT VERIFICATION
+
+Total User Accounts: 2
+Total Active Accounts: 2
+Total Inactive Accounts: 0
+
+Both existing user accounts were active at the time of verification.
+
+Verification Result: PASS
+
+10. ACCOUNT LOCK STATUS VERIFICATION
+
+Total User Accounts: 2
+Locked Accounts: 0
+Unlocked Accounts: 2
+
+Neither of the existing user accounts was locked at the time of verification.
+
+Verification Result: PASS
+
+11. FAILED LOGIN ATTEMPT COUNTER VERIFICATION
+
+The failed login attempt counters of the existing user accounts were inspected.
+
+ADMIN Account Failed Login Attempts: 0
+CUSTOMER Account Failed Login Attempts: 0
+
+Both existing accounts had zero failed login attempts recorded in their current account counters at the time of verification.
+
+These counter values do not establish that no failed authentication events had occurred previously.
+
+Historical failed authentication events were inspected separately through the production audit logs.
+
+Verification Result: PASS
+
+12. VERIFICATION FINDINGS
+
+The production account status verification confirmed the following observations:
+
+- One administrator account was present.
+- One customer account was present.
+- Both existing user accounts were active.
+- No inactive user accounts were identified.
+- No locked user accounts were identified.
+- Both existing accounts had zero failed login attempts in their current account counters.
+- No doctor user accounts were present.
+- No manager user accounts were present.
+
+The inspected account status information did not independently establish that all application authentication operations were functioning correctly.
+
+13. VERIFICATION SUMMARY
+
+User Account Distribution: CONFIRMED
+Administrator Account Status: PASS
+Customer Account Status: PASS
+Doctor Account Availability: NOT PRESENT
+Manager Account Availability: NOT PRESENT
+Active and Inactive Account Verification: PASS
+Account Lock Status Verification: PASS
+Failed Login Attempt Counter Verification: PASS
+
+Total User Accounts: 2
+Total Active Accounts: 2
+Total Inactive Accounts: 0
+Total Locked Accounts: 0
+
+Database Account Status Inspection: COMPLETED
+
+14. SCOPE AND SECURITY NOTE
+
+This document records the production user account status observed on 14 December 2026.
+
+The recorded account counts and status values represent the database state at the time of verification and should not be interpreted as current or permanent account totals.
+
+Subsequent account creation, registration and authentication activities are outside the scope of this verification.
+
+The absence of doctor and manager accounts represents an observed database condition rather than a failed database constraint or permission test.
+
+Administrator and doctor authentication investigations are documented separately.
+
+User email addresses, personal information, database passwords, connection strings, password hashes, authentication tokens and other sensitive information are excluded from this documentation.

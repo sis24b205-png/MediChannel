@@ -1,0 +1,116 @@
+MEDICHANNEL – PRODUCTION DATABASE FUNCTIONS AND TRIGGERS VERIFICATION
+
+VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Verification Period: 11–12 December 2026
+
+VERIFICATION OBJECTIVE
+
+The objective was to verify the database functions and triggers deployed in the Neon production environment and confirm that automatic timestamp management and audit log protection mechanisms were available.
+
+DATABASE FUNCTIONS
+
+The following two database functions were verified:
+
+set_updated_at()
+
+Purpose:
+Automatically updates the updated_at timestamp when an existing database record is modified.
+
+Verification Result: PASS
+
+prevent_audit_log_changes()
+
+Purpose:
+Prevents prohibited modifications to existing audit log records and supports audit log integrity.
+
+Verification Result: PASS
+
+AUTOMATIC TIMESTAMP TRIGGERS
+
+Trigger Name: trg_set_updated_at
+Trigger Timing: BEFORE
+Trigger Event: UPDATE
+Associated Function: set_updated_at()
+
+The trigger was verified on the following 11 tables:
+
+appointments
+
+consultations
+
+doctors
+
+feedback
+
+notices
+
+notifications
+
+patients
+
+rooms
+
+sessions
+
+specialisations
+
+users
+
+Expected Table Count: 11
+Verified Table Count: 11
+Verification Result: PASS
+
+AUDIT LOG PROTECTION TRIGGER
+
+Table Name: audit_logs
+Trigger Name: trg_audit_logs_prevent_changes
+Trigger Timing: BEFORE
+Verified Trigger Events: UPDATE and DELETE
+Associated Function: prevent_audit_log_changes()
+
+The audit log protection trigger was verified in the production database.
+
+Verification Result: PASS
+
+FUNCTIONAL VERIFICATION
+
+The following functional checks were performed:
+
+Updating a room record refreshed its updated_at timestamp.
+
+An attempted audit log update was rejected.
+
+An attempted audit log deletion was rejected.
+
+Automatic Timestamp Update: PASS
+Audit Log Update Protection: PASS
+Audit Log Delete Protection: PASS
+
+VERIFICATION METHOD
+
+PostgreSQL database metadata and trigger inspection queries were used to verify the deployed functions and triggers.
+
+Functional database tests were used to confirm selected trigger behaviour.
+
+VERIFICATION SUMMARY
+
+Database Functions: 2 verified
+Automatic Timestamp Triggers: 11 verified
+Audit Log Protection Trigger: 1 verified
+Total Verified Triggers: 12
+
+Function Verification: PASS
+Trigger Verification: PASS
+Selected Functional Tests: PASS
+
+The required database functions and triggers were successfully verified in the Neon production environment.
+
+SECURITY NOTE
+
+Database credentials, connection strings, passwords and personal information are excluded from this documentation.

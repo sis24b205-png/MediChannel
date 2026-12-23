@@ -1,0 +1,95 @@
+MEDICHANNEL – BACKEND DATABASE CONNECTION CONFIGURATION
+
+PROJECT INFORMATION
+
+Project Name: MediChannel
+Backend Technology: Spring Boot
+Database Technology: PostgreSQL
+Database Provider: Neon
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+
+OBJECTIVE
+
+The objective was to prepare the production PostgreSQL database connection required for the MediChannel Spring Boot backend deployment.
+
+DATABASE CONNECTION REQUIREMENTS
+
+The backend required the following database connection information:
+
+JDBC Database URL
+
+Database Username
+
+Database Password
+
+Secure SSL Connection Configuration
+
+The connection configuration was prepared using the Neon production database.
+
+APPLICATION DATABASE ROLE
+
+Application Role: medichannel_app
+
+A dedicated application database role was configured to support backend operations without requiring the backend to use the database owner account.
+
+The application role was provided with the required database permissions according to the initial security configuration.
+
+BACKEND CONFIGURATION
+
+The Spring Boot backend can receive its database connection configuration through the following environment variables:
+
+SPRING_DATASOURCE_URL
+SPRING_DATASOURCE_USERNAME
+SPRING_DATASOURCE_PASSWORD
+
+These environment variable names represent the standard Spring Boot datasource configuration approach.
+
+Actual credential values are excluded from this documentation.
+
+SECURE CONNECTION REQUIREMENTS
+
+The database connection configuration should support the following security requirements:
+
+Encrypted database connections using SSL.
+
+Dedicated application database credentials.
+
+Secure storage of database passwords.
+
+Restricted database access permissions.
+
+Separation of application and database owner accounts.
+
+TEAM COORDINATION
+
+Database connection information was prepared for the team member responsible for the Spring Boot backend deployment.
+
+The initial backend deployment plan used Render, with the Singapore region selected to align with the planned database hosting region.
+
+DATABASE CONNECTION READINESS
+
+Production Database: Available
+Application Database Role: Configured
+Database Schema: Verified
+Database Permissions: Verified
+Initial Seed Data: Available
+
+The database was prepared to support backend integration.
+
+SECURITY AND CREDENTIAL MANAGEMENT
+
+Database credentials must not be committed to the GitHub repository.
+
+Sensitive connection information must be shared through an appropriate private communication method and stored securely in the backend deployment environment.
+
+SCOPE AND VERIFICATION NOTE
+
+This document records the initial database connection preparation and backend integration requirements.
+
+Backend deployment results, authentication testing and subsequent production troubleshooting are documented separately.
+
+The environment variable names and SSL requirements describe the recommended configuration approach rather than an independently verified snapshot of the deployed backend settings.
+
+No actual database passwords, connection strings, authentication secrets or personal information are included.

@@ -1,0 +1,290 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION UPDATE API VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+Operation: UPDATE
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+Following the reported successful CREATE and READ operations, the backend team performed the UPDATE operation as part of controlled production API CRUD testing.
+
+The purpose of the UPDATE operation was to verify whether the deployed backend application could successfully modify an existing specialisation record in the production PostgreSQL database.
+
+The temporary fictional specialisation was used to avoid modifying the original production records.
+
+3. VERIFICATION OBJECTIVES
+
+The UPDATE API verification focused on the following objectives:
+
+- Verify the reported successful modification of a temporary specialisation record.
+- Confirm the reported HTTP response status.
+- Identify the temporary record associated with the UPDATE operation.
+- Confirm the availability of the required database UPDATE privilege.
+- Assess the production backend and database integration.
+- Maintain existing database constraints.
+- Preserve the original production specialisation records.
+- Support subsequent DELETE testing and temporary record cleanup.
+
+4. PRE-TEST DATABASE BASELINE
+
+Before controlled production API CRUD testing, the production specialisations table contained five existing active records.
+
+Original Specialisation Records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Initial Total Specialisation Count: 5
+Initial Active Specialisation Count: 5
+Initial Inactive Specialisation Count: 0
+
+The original five specialisation records were required to remain preserved throughout controlled testing.
+
+5. PRECEDING API VERIFICATION RESULTS
+
+The backend team reported successful completion of the preceding CREATE and READ operations.
+
+Reported CREATE API Response: 201 Created
+Reported READ API Response: 200 OK
+
+Reported Temporary Specialisation ID: 6
+Original Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+
+The temporary record provided the test resource associated with the controlled UPDATE operation.
+
+The expected intermediate specialisation count following CREATE and READ was six records.
+
+An independently captured database snapshot of that intermediate state is not reproduced in this document.
+
+6. DATABASE UPDATE PERMISSION
+
+The application database role had the required UPDATE privilege on the production specialisations table.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+UPDATE Privilege: TRUE
+
+The verified UPDATE privilege supported the database permission requirements for modifying existing specialisation records through the backend application.
+
+Database UPDATE Permission Verification: PASS
+
+7. TEMPORARY TEST RECORD INFORMATION
+
+The following temporary record was associated with the controlled production UPDATE API testing:
+
+Reported Specialisation ID: 6
+Original Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+Record Purpose: Controlled Production CRUD Testing
+
+The temporary record was distinguishable from the original five production specialisation records.
+
+The exact modified field values and complete UPDATE request payload are not reproduced in this document.
+
+8. PRODUCTION UPDATE API EXECUTION
+
+The backend team reported successful execution of the UPDATE operation through the deployed production backend application.
+
+The reported result was as follows:
+
+Operation: UPDATE
+Reported HTTP Response Status: 200 OK
+Associated Temporary Specialisation ID: 6
+Execution Environment: Production
+
+The reported HTTP 200 response indicated successful completion of the UPDATE request according to the backend team's test results.
+
+UPDATE operations are commonly implemented using HTTP PUT or PATCH methods.
+
+The exact HTTP method, API endpoint, request payload and complete response body are not independently reproduced in this document.
+
+Production UPDATE API Result: PASS BASED ON REPORTED API EVIDENCE
+
+9. DATABASE INTEGRATION ASSESSMENT
+
+The reported successful UPDATE operation was consistent with the previously verified database configuration.
+
+The relevant database requirements included:
+
+- Availability of the production PostgreSQL database.
+- Availability of the specialisations table.
+- Availability of the application database role.
+- Availability of the UPDATE privilege.
+- Availability of the target specialisation record.
+- Compliance with applicable database constraints.
+
+The reported successful UPDATE operation supported the assessment that the deployed backend application could modify specialisation information during controlled production testing.
+
+The HTTP response status alone does not independently establish the exact persisted values of every modified field.
+
+10. AUTOMATIC TIMESTAMP MANAGEMENT
+
+The production database included an automatic timestamp management function named set_updated_at().
+
+The specialisations table was configured with the trg_set_updated_at trigger.
+
+Trigger Name: trg_set_updated_at
+Target Table: public.specialisations
+Trigger Timing: BEFORE
+Trigger Event: UPDATE
+Associated Function: set_updated_at()
+
+The trigger configuration supports automatic management of the updated_at column when a specialisation record is updated.
+
+The temporary record's updated_at value was expected to reflect the UPDATE operation when the database trigger was executed.
+
+An independent before-and-after timestamp comparison for the temporary specialisation is not reproduced in this document.
+
+Therefore, the reported UPDATE API result is not presented as an independent functional verification of the timestamp trigger.
+
+11. EXPECTED DATABASE STATE AFTER UPDATE
+
+A normal UPDATE operation modifies an existing record without intentionally creating or deleting additional specialisation records.
+
+Following the preceding CREATE and READ operations and the reported successful UPDATE operation, the expected intermediate database state was as follows:
+
+Original Specialisation Records: 5
+Temporary Specialisation Records: 1
+Expected Total Specialisation Records: 6
+
+Expected Temporary Specialisation ID: 6
+
+The temporary record was expected to contain the updated information and remain available for subsequent DELETE testing.
+
+The original five specialisation records were expected to remain unchanged.
+
+These values represent the expected intermediate database state rather than independently captured database query results.
+
+12. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries can be used to inspect the relevant database configuration and temporary specialisation information.
+
+UPDATE Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'UPDATE'
+        ) AS can_update;
+
+Temporary Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active,
+        created_at,
+        updated_at
+    FROM public.specialisations
+    WHERE specialisation_id = 6;
+
+Timestamp Trigger Configuration Verification:
+
+    SELECT
+        trigger_name,
+        action_timing,
+        event_manipulation,
+        action_statement
+    FROM information_schema.triggers
+    WHERE event_object_schema = 'public'
+      AND event_object_table = 'specialisations'
+      AND trigger_name = 'trg_set_updated_at';
+
+Specialisation Record Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations
+    FROM public.specialisations;
+
+These reference queries support reproducibility of selected database verification checks.
+
+They are not presented as an exact historical SQL execution transcript.
+
+Executing these queries after temporary record cleanup retrieves the database state at the time of execution and does not reconstruct the historical intermediate state.
+
+13. DATABASE CONSTRAINT AND SECURITY CONSIDERATIONS
+
+The UPDATE operation remained subject to the applicable database constraints.
+
+The relevant specialisation table protections included:
+
+- Primary key protection.
+- Required specialisation name.
+- Non-blank specialisation name validation.
+- Normalized specialisation name uniqueness.
+- Existing foreign key relationships.
+
+The controlled UPDATE operation did not require additional table-level UPDATE privileges because the required privilege was already available.
+
+The database constraints and security configuration were required to remain intact throughout controlled testing.
+
+The reported successful UPDATE operation does not independently establish that every invalid input, authorization failure or constraint violation was tested through the production API.
+
+14. ORIGINAL PRODUCTION DATA PRESERVATION
+
+Controlled production CRUD testing was intended to modify the temporary specialisation record rather than the original five production records.
+
+The following data preservation requirements remained applicable:
+
+- Preserve the original specialisation identifiers.
+- Preserve the original specialisation names.
+- Preserve the original specialisation descriptions.
+- Preserve the original active status.
+- Avoid unnecessary modification of original record timestamps.
+- Maintain existing database constraints.
+- Maintain the required application database role permissions.
+
+The temporary record was expected to remain available for subsequent DELETE testing.
+
+Final production data integrity and temporary record cleanup were assessed separately following completion of the controlled CRUD testing sequence.
+
+15. UPDATE API VERIFICATION SUMMARY
+
+Initial Production Specialisation Count: 5
+
+Database UPDATE Permission: PASS
+
+Reported Temporary Specialisation ID: 6
+
+Reported UPDATE API HTTP Response: 200 OK
+
+Reported UPDATE API Execution: PASS
+
+Timestamp Trigger Configuration: PREVIOUSLY VERIFIED
+
+Exact Updated Field Values: NOT DOCUMENTED
+
+Complete UPDATE API Request and Response Payloads: NOT DOCUMENTED
+
+Independent Intermediate Database Snapshot: NOT DOCUMENTED
+
+Independent Temporary Record Timestamp Comparison: NOT DOCUMENTED
+
+Production Specialisation UPDATE API Verification: COMPLETED BASED ON REPORTED API EVIDENCE
+
+16. SCOPE AND SECURITY NOTE
+
+This document records the production specialisation UPDATE API verification based on the backend team's reported execution results and previously verified database configuration.
+
+The document distinguishes reported API results from independently verified database permissions, existing trigger configuration and expected intermediate database states.
+
+The exact API endpoint, HTTP method, complete request payload, complete response body and independently verified updated field values are not reproduced in this document.
+
+The reference SQL queries are provided to support reproducibility and are not presented as historical execution evidence.
+
+The subsequent DELETE operation, temporary record cleanup and final production database integrity verification are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

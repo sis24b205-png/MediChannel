@@ -1,0 +1,127 @@
+MEDICHANNEL – PRODUCTION DATABASE SEED DATA AND CONSTRAINT TESTING VERIFICATION
+
+VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Verification Period: 11–12 December 2026
+
+VERIFICATION OBJECTIVE
+
+The objective was to verify the initial seed data and confirm that selected database constraints and business validation rules operated correctly in the Neon production environment.
+
+INITIAL SEED DATA VERIFICATION
+
+Seed Script: database/seed.sql
+
+Specialisations:
+Expected Records: 5
+Verified Records: 5
+Result: PASS
+
+Rooms:
+Expected Records: 5
+Verified Records: 5
+Result: PASS
+
+Total Initial Seed Records: 10
+
+UNIQUE AND MANDATORY FIELD VALIDATION
+
+Test 01: Duplicate specialisation name rejected.
+Result: PASS
+
+Test 02: Duplicate room number rejected.
+Result: PASS
+
+Test 03: Blank room number rejected.
+Result: PASS
+
+Test 04: Blank specialisation name rejected.
+Result: PASS
+
+SESSION VALIDATION
+
+Test 05: Session capacity above 60 rejected.
+Result: PASS
+
+Test 06: ONLINE session with a room rejected.
+Result: PASS
+
+Test 07: PHYSICAL session without a room rejected.
+Result: PASS
+
+Test 08: Invalid session times rejected.
+Result: PASS
+
+DOCTOR SESSION OVERLAP VALIDATION
+
+Test 09: Overlapping sessions for the same doctor rejected.
+Result: PASS
+
+Test 10: Back-to-back doctor sessions accepted.
+Result: PASS
+
+Test 11: Session delay causing a doctor session overlap rejected.
+Result: PASS
+
+Test 12: Cancelled sessions excluded from overlap validation.
+Result: PASS
+
+ROOM SESSION OVERLAP VALIDATION
+
+Test 13: Overlapping sessions in the same room rejected.
+Result: PASS
+
+Test 14: Back-to-back room sessions accepted.
+Result: PASS
+
+APPOINTMENT VALIDATION
+
+Test 15: Duplicate appointment number rejected.
+Result: PASS
+
+Test 16: Second active booking by the same patient for the same session rejected.
+Result: PASS
+
+FEEDBACK VALIDATION
+
+Test 17: Feedback rating above 5 rejected.
+Result: PASS
+
+VERIFICATION METHOD
+
+PostgreSQL queries and controlled database test blocks were used to verify seed records and selected database validation rules.
+
+Both valid and invalid operations were tested to confirm expected database behaviour.
+
+TEST SUMMARY
+
+Initial Specialisation Records: 5
+Initial Room Records: 5
+Total Initial Seed Records: 10
+
+Unique and Mandatory Field Tests: 4 PASS
+Session Validation Tests: 4 PASS
+Doctor Session Overlap Tests: 4 PASS
+Room Session Overlap Tests: 2 PASS
+Appointment Validation Tests: 2 PASS
+Feedback Validation Tests: 1 PASS
+
+Total Constraint Tests Documented: 17
+Passed: 17
+Failed: 0
+Pass Rate: 100%
+
+Overall Verification Result: PASS
+
+SCOPE AND SECURITY NOTE
+
+This document records selected seed data and constraint tests performed during the initial Neon production database verification.
+
+The 17 tests documented here represent a selected group of previously completed tests, rather than the entire MediChannel database test suite.
+
+Database credentials, connection strings, passwords and personal information are excluded from this documentation.

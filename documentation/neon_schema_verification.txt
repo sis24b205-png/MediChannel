@@ -1,0 +1,99 @@
+MEDICHANNEL – PRODUCTION DATABASE SCHEMA VERIFICATION
+
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Verification Period: 11–12 December 2026
+
+2. VERIFICATION OBJECTIVE
+
+The objective was to verify the deployed PostgreSQL database structure and confirm that the required database tables, primary keys, foreign keys and validation constraints were available in the production environment.
+
+3. TABLE VERIFICATION
+
+The following 13 tables were verified:
+
+01. appointments
+02. audit_logs
+03. chat_messages
+04. consultations
+05. doctors
+06. feedback
+07. notices
+08. notifications
+09. patients
+10. rooms
+11. sessions
+12. specialisations
+13. users
+
+Expected Table Count: 13
+Verified Table Count: 13
+Result: PASS
+
+4. PRIMARY KEY AND SEQUENCE VERIFICATION
+
+Primary key sequences were verified for all 13 database tables.
+
+The required sequences were available in the production database to support automatic record identifier generation.
+
+Result: PASS
+
+5. FOREIGN KEY RELATIONSHIPS
+
+The deployed database schema includes foreign key relationships supporting:
+
+- User and patient relationships.
+- User and doctor relationships.
+- Doctor and specialisation relationships.
+- Doctor and session relationships.
+- Room and session relationships.
+- Patient and appointment relationships.
+- Session and appointment relationships.
+
+These relationships support referential integrity between related database records.
+
+6. DATABASE VALIDATION CONSTRAINTS
+
+The following validation rules were included in the deployed database structure:
+
+- Primary key constraints.
+- Foreign key constraints.
+- Unique constraints.
+- NOT NULL constraints.
+- CHECK constraints.
+
+Session validation rules include:
+
+- Maximum patient capacity between 1 and 60.
+- Non-negative session delay.
+- Non-negative consultation fee.
+- Consultation duration between 5 and 30 minutes.
+- Room allocation according to session type.
+- Valid appointment queue number ranges.
+
+7. VERIFICATION METHOD
+
+Database metadata and PostgreSQL system catalog queries were used to inspect deployed database objects and constraints.
+
+Additional functional constraint tests were performed separately.
+
+8. VERIFICATION SUMMARY
+
+Table Verification: PASS
+Primary Key Sequence Verification: PASS
+Schema and Constraint Inspection: COMPLETED
+
+The required production database tables and primary key sequences were successfully verified.
+
+Detailed functional test results, trigger verification and application role permission checks are documented separately.
+
+9. SECURITY NOTE
+
+Database credentials, connection strings, passwords and patient information are excluded from this documentation.
+

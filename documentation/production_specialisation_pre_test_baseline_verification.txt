@@ -1,0 +1,270 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION PRE-TEST BASELINE VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Application Database Role: medichannel_app
+Target Schema: public
+Target Table: specialisations
+Verification Stage: Pre-Test Baseline
+
+2. VERIFICATION BACKGROUND
+
+Following the production specialisation management permission adjustment, controlled API CRUD testing was planned to verify the specialisation management functionality of the deployed backend application.
+
+Before evaluating the production API testing results, the existing production database state was identified as the baseline for comparison.
+
+The baseline included the existing specialisation records, active record count, application database role permissions and foreign key protection.
+
+This baseline provided a reference for evaluating production data integrity following controlled testing.
+
+3. BASELINE VERIFICATION OBJECTIVES
+
+The pre-test baseline verification focused on the following objectives:
+
+- Identify the existing production specialisation records.
+- Confirm the initial total specialisation count.
+- Confirm the initial active specialisation count.
+- Identify the original specialisation names.
+- Confirm the required CRUD privileges.
+- Confirm the existing foreign key protection.
+- Establish a reference for post-test data comparison.
+- Support verification of temporary test record cleanup.
+
+4. INITIAL PRODUCTION RECORD COUNT
+
+The production specialisations table contained five existing records before the controlled production API CRUD testing.
+
+Total Specialisation Records: 5
+Active Specialisation Records: 5
+Inactive Specialisation Records: 0
+
+The initial record count provided a reference for evaluating the final database state after controlled testing and temporary record cleanup.
+
+Initial Record Count Verification: PASS
+
+5. EXISTING SPECIALISATION RECORDS
+
+The following five specialisation records were identified as the original production records:
+
+Record 1
+
+Specialisation Name: Cardiology
+Active Status: TRUE
+
+Record 2
+
+Specialisation Name: Paediatrics
+Active Status: TRUE
+
+Record 3
+
+Specialisation Name: Dermatology
+Active Status: TRUE
+
+Record 4
+
+Specialisation Name: Neurology
+Active Status: TRUE
+
+Record 5
+
+Specialisation Name: General Medicine
+Active Status: TRUE
+
+All five original specialisation records were active.
+
+Existing Specialisation Records Verification: PASS
+
+6. BASELINE DATA PRESERVATION REQUIREMENTS
+
+The original five specialisation records represented the existing production data that needed to be preserved during controlled API testing.
+
+The following record attributes were relevant to the post-test comparison:
+
+- Specialisation identifiers.
+- Specialisation names.
+- Specialisation descriptions.
+- Active status.
+- Record creation timestamps.
+- Record update timestamps.
+
+The available baseline evidence established the original record count, specialisation names and active status.
+
+A complete field-by-field historical snapshot is not reproduced in this document.
+
+Any subsequent comparison of descriptions and timestamps must remain limited to the available pre-test and post-test evidence.
+
+7. BASELINE DATABASE PERMISSIONS
+
+The application database role permissions were verified following the requested production DELETE permission adjustment.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+
+SELECT: TRUE
+INSERT: TRUE
+UPDATE: TRUE
+DELETE: TRUE
+
+Total Required Privileges: 4
+Available Required Privileges: 4
+Missing Required Privileges: 0
+
+All four required table-level CRUD privileges were available before controlled production API testing.
+
+Baseline Database Permission Verification: PASS
+
+8. BASELINE FOREIGN KEY PROTECTION
+
+The existing foreign key relationship between the doctors and specialisations tables was verified.
+
+Foreign Key Constraint: fk_doctors_specialisation
+Referencing Table: public.doctors
+Referenced Table: public.specialisations
+Referencing Column: specialisation_id
+Referenced Column: specialisation_id
+Delete Action: ON DELETE RESTRICT
+Constraint Validated: TRUE
+
+The verified foreign key configuration protects specialisation records that are referenced by existing doctor profiles.
+
+The availability of the DELETE privilege does not override the existing foreign key constraint.
+
+Baseline Foreign Key Protection Verification: PASS
+
+9. REFERENCE BASELINE VERIFICATION SQL
+
+The following read-only SQL queries can be used to reproduce selected baseline verification checks.
+
+Specialisation Record Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = TRUE
+        ) AS active_specialisations,
+        COUNT(*) FILTER (
+            WHERE is_active = FALSE
+        ) AS inactive_specialisations
+    FROM public.specialisations;
+
+Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active,
+        created_at,
+        updated_at
+    FROM public.specialisations
+    ORDER BY specialisation_id;
+
+Database Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'SELECT'
+        ) AS can_select,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'INSERT'
+        ) AS can_insert,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'UPDATE'
+        ) AS can_update,
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'DELETE'
+        ) AS can_delete;
+
+Foreign Key Configuration Verification:
+
+    SELECT
+        c.conname AS constraint_name,
+        pg_get_constraintdef(c.oid) AS constraint_definition,
+        c.convalidated AS is_validated
+    FROM pg_constraint c
+    WHERE c.contype = 'f'
+      AND c.conname = 'fk_doctors_specialisation'
+      AND c.conrelid = 'public.doctors'::regclass
+      AND c.confrelid = 'public.specialisations'::regclass;
+
+These reference queries support reproducibility of the baseline verification.
+
+Executing the queries at a later date retrieves the database state at that time and does not reconstruct the historical pre-test state.
+
+10. CONTROLLED TESTING DATA REQUIREMENTS
+
+Controlled production API CRUD testing was intended to use a temporary specialisation record rather than modifying the original production records.
+
+The following requirements were identified:
+
+- Use fictional temporary specialisation data.
+- Distinguish the temporary record from existing production records.
+- Perform CREATE, READ, UPDATE and DELETE operations on the temporary record.
+- Preserve the original five specialisation records.
+- Maintain existing database permissions and constraints.
+- Remove the temporary record following successful controlled testing.
+- Verify the final production database state.
+
+These requirements provided a reference for assessing controlled production testing and cleanup results.
+
+11. EXPECTED POST-TEST DATABASE STATE
+
+Following successful controlled CRUD testing and temporary record cleanup, the expected production database state was as follows:
+
+Total Specialisation Records: 5
+Active Original Specialisation Records: 5
+Temporary Test Records Remaining: 0
+
+Required CRUD Privileges: 4 of 4
+
+Foreign Key Constraint: PRESENT
+Delete Action: ON DELETE RESTRICT
+Constraint Validation Status: TRUE
+
+The original specialisation names and active status were expected to remain unchanged.
+
+These values represent the expected post-test database state rather than the actual post-test verification results.
+
+12. BASELINE VERIFICATION SUMMARY
+
+Initial Specialisation Count Verification: PASS
+Active Specialisation Count Verification: PASS
+Original Specialisation Names Verification: PASS
+Database CRUD Permission Verification: PASS
+Foreign Key Protection Verification: PASS
+
+Total Baseline Verification Areas: 5
+Successful Verification Areas: 5
+Failed Verification Areas: 0
+
+Baseline Verification Success Rate: 100%
+
+Production Specialisation Pre-Test Baseline Verification: COMPLETED
+
+13. SCOPE AND SECURITY NOTE
+
+This document records the identified production database baseline associated with controlled specialisation API CRUD testing.
+
+The baseline is limited to the available evidence concerning the original specialisation records, record counts, active status, database permissions and foreign key configuration.
+
+The reference SQL queries are provided to support reproducibility and are not presented as an exact historical execution transcript.
+
+The baseline verification does not independently establish successful execution of the production API CRUD operations.
+
+Actual API execution results, temporary record cleanup and final production data integrity verification are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

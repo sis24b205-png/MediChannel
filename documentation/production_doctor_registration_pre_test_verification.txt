@@ -1,0 +1,402 @@
+MEDICHANNEL – PRODUCTION DOCTOR REGISTRATION PRE-TEST VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Type: Doctor Registration Pre-Test Verification
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+The backend team requested approval to perform a controlled doctor registration API test in the production environment.
+
+The proposed test involved creating one fictional temporary doctor account and its associated doctor profile.
+
+Before approving the proposed test, read-only database verification was performed to establish the existing production database state and assess relevant database security and data integrity requirements.
+
+The verification focused on existing user accounts, doctor accounts, doctor profiles, available specialisations, foreign key relationships, database permissions and audit log protection.
+
+3. VERIFICATION OBJECTIVES
+
+The pre-test database verification focused on the following objectives:
+
+- Establish the existing production user account count.
+- Confirm the existing doctor account count.
+- Confirm the existing doctor profile count.
+- Verify the availability of active specialisations.
+- Review relevant foreign key relationships.
+- Review application database role permissions.
+- Confirm the existing audit log protection configuration.
+- Establish appropriate production testing safety requirements.
+- Establish a baseline for subsequent post-registration verification.
+
+4. PRE-TEST PRODUCTION USER ACCOUNT BASELINE
+
+The production users table was inspected before the proposed temporary doctor registration test.
+
+Observed Total User Accounts: 3
+
+Observed Doctor Accounts: 0
+
+The verification confirmed that no user accounts with the DOCTOR role existed at the time of the pre-test inspection.
+
+This baseline was established specifically for the controlled doctor registration test.
+
+The total user account count reflects the database state observed during the relevant verification period.
+
+5. PRE-TEST DOCTOR PROFILE BASELINE
+
+The production doctors table was inspected before the proposed registration test.
+
+Observed Doctor Profiles: 0
+
+Existing Doctor Profile Verification: COMPLETED
+
+The production database did not contain any doctor profiles at the time of the pre-test inspection.
+
+The absence of existing doctor accounts and doctor profiles provided a clear baseline for assessing the creation of one temporary doctor account and its associated doctor profile.
+
+6. ACTIVE SPECIALISATION AVAILABILITY
+
+The production specialisations table was reviewed to confirm that active specialisation records were available for the proposed doctor registration test.
+
+Observed Active Specialisations: 5
+
+Available Active Specialisations:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Active Specialisation Availability: PASS
+
+The proposed temporary doctor profile could be associated with an existing active specialisation.
+
+No additional specialisation record was required for the controlled doctor registration test.
+
+7. PRE-TEST BASELINE SUMMARY
+
+Total User Accounts: 3
+
+Doctor Accounts: 0
+
+Doctor Profiles: 0
+
+Active Specialisations: 5
+
+Pre-Test Baseline Verification: COMPLETED
+
+The established baseline provided reference values for subsequent post-registration database verification.
+
+8. RELEVANT FOREIGN KEY RELATIONSHIPS
+
+The foreign key relationships referencing the production users and doctors tables were inspected.
+
+The following nine relevant referencing relationships were identified:
+
+01. patients.user_id references users.user_id.
+
+02. doctors.user_id references users.user_id.
+
+03. chat_messages.sender_user_id references users.user_id.
+
+04. notifications.recipient_user_id references users.user_id.
+
+05. feedback.moderated_by_user_id references users.user_id.
+
+06. notices.created_by_user_id references users.user_id.
+
+07. notices.updated_by_user_id references users.user_id.
+
+08. audit_logs.actor_user_id references users.user_id.
+
+09. sessions.doctor_id references doctors.doctor_id.
+
+The inspected foreign key relationships used the ON DELETE RESTRICT configuration.
+
+Relevant Foreign Key Relationships Identified: 9
+
+Foreign Key Delete Rule: RESTRICT
+
+Foreign Key Configuration Review: PASS
+
+These relationships were reviewed to identify potential dependencies that could affect any subsequent temporary doctor account cleanup.
+
+The foreign key configuration was not modified during the pre-test verification.
+
+9. APPLICATION DATABASE ROLE PERMISSION REVIEW
+
+The DELETE privileges of the application database role were inspected for the users, doctors and audit_logs tables.
+
+Application Database Role: medichannel_app
+
+Target Table: public.users
+DELETE Privilege: FALSE
+
+Target Table: public.doctors
+DELETE Privilege: FALSE
+
+Target Table: public.audit_logs
+DELETE Privilege: FALSE
+
+The inspected application database role did not have the DELETE privilege on these three tables.
+
+This configuration was consistent with the existing restricted deletion approach.
+
+No additional DELETE privileges were granted during the pre-test verification.
+
+Any subsequent permanent deletion requirement would require separate authorization and an appropriate database dependency review.
+
+10. AUDIT LOG PROTECTION VERIFICATION
+
+The production audit log protection trigger configuration was inspected before the proposed doctor registration test.
+
+Target Table: public.audit_logs
+
+Trigger Name: trg_audit_logs_prevent_changes
+
+Trigger Function: prevent_audit_log_changes()
+
+Trigger Timing: BEFORE
+
+Protected Operations:
+
+- UPDATE
+- DELETE
+- TRUNCATE
+
+Trigger Execution Level: FOR EACH STATEMENT
+
+Trigger Enabled Status: O
+
+The observed trigger configuration indicated that the audit log protection trigger was enabled for ordinary database operations.
+
+Audit Log Protection Configuration Review: PASS
+
+The existing audit log protection mechanism was required to remain unchanged throughout the controlled doctor registration test and any subsequent cleanup.
+
+No new destructive audit log operation was performed during this pre-test verification.
+
+11. CONTROLLED PRODUCTION TESTING REQUIREMENTS
+
+The proposed doctor registration test was subject to the following safety requirements:
+
+- Create only one fictional temporary doctor account.
+- Create only the associated temporary doctor profile.
+- Use fictional test information rather than real personal information.
+- Associate the temporary doctor profile with an existing active specialisation.
+- Avoid creating unnecessary doctor sessions.
+- Avoid creating unnecessary appointments.
+- Preserve existing production user accounts.
+- Preserve existing production specialisation records.
+- Preserve database constraints and foreign key relationships.
+- Preserve existing database role permissions.
+- Preserve audit log records and protection mechanisms.
+- Perform post-registration database verification.
+- Review the appropriate cleanup method separately.
+
+These requirements were established to limit the impact of controlled testing on the production database.
+
+12. EXPECTED POST-REGISTRATION DATABASE STATE
+
+If the controlled doctor registration operation completed successfully and no unrelated concurrent database changes occurred, the expected database state would be as follows:
+
+Expected Total User Accounts: 4
+
+Expected Doctor Accounts: 1
+
+Expected Doctor Profiles: 1
+
+Expected Active Specialisations: 5
+
+Expected Doctor Account Role: DOCTOR
+
+Expected Doctor Account and Profile Relationship: Valid
+
+Expected Specialisation Relationship: Valid
+
+The expected database state was established for comparison with subsequent post-registration verification results.
+
+These expected values do not represent actual post-registration observations in this pre-test document.
+
+13. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries are provided to support reproducibility of selected pre-test database verification checks.
+
+Production User Account Count:
+
+    SELECT COUNT(*) AS total_users
+    FROM public.users;
+
+Doctor Account Count:
+
+    SELECT COUNT(*) AS doctor_accounts
+    FROM public.users
+    WHERE role = 'DOCTOR';
+
+Doctor Profile Count:
+
+    SELECT COUNT(*) AS doctor_profiles
+    FROM public.doctors;
+
+Active Specialisation Count:
+
+    SELECT COUNT(*) AS active_specialisations
+    FROM public.specialisations
+    WHERE is_active = TRUE;
+
+Active Specialisation Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        is_active
+    FROM public.specialisations
+    WHERE is_active = TRUE
+    ORDER BY specialisation_id;
+
+Relevant Foreign Key Configuration:
+
+    SELECT
+        conname AS constraint_name,
+        conrelid::regclass AS referencing_table,
+        confrelid::regclass AS referenced_table,
+        pg_get_constraintdef(oid) AS constraint_definition
+    FROM pg_constraint
+    WHERE contype = 'f'
+      AND confrelid IN (
+          'public.users'::regclass,
+          'public.doctors'::regclass
+      )
+    ORDER BY referencing_table, constraint_name;
+
+Application Role DELETE Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.users',
+            'DELETE'
+        ) AS can_delete_users,
+        has_table_privilege(
+            'medichannel_app',
+            'public.doctors',
+            'DELETE'
+        ) AS can_delete_doctors,
+        has_table_privilege(
+            'medichannel_app',
+            'public.audit_logs',
+            'DELETE'
+        ) AS can_delete_audit_logs;
+
+Audit Log Trigger Configuration:
+
+    SELECT
+        tgname AS trigger_name,
+        tgenabled AS enabled_status,
+        pg_get_triggerdef(oid) AS trigger_definition
+    FROM pg_trigger
+    WHERE tgrelid = 'public.audit_logs'::regclass
+      AND tgname = 'trg_audit_logs_prevent_changes'
+      AND NOT tgisinternal;
+
+These queries are provided as reference verification queries.
+
+They are not presented as an exact historical SQL execution transcript.
+
+Executing these queries retrieves the database state at the time of execution and does not reconstruct the historical pre-test database snapshot.
+
+14. TEMPORARY DOCTOR CLEANUP CONSIDERATIONS
+
+The pre-test verification identified several foreign key relationships that could affect the permanent deletion of a temporary doctor account or doctor profile.
+
+The existing application database role did not have DELETE privileges on the users and doctors tables.
+
+Therefore, permanent deletion was not assumed to be an appropriate routine application operation.
+
+A supported account and profile deactivation mechanism was identified as the preferred cleanup approach, subject to backend capability confirmation.
+
+Any subsequent cleanup process would require consideration of:
+
+- Doctor account active status.
+- Doctor profile active status.
+- Authentication and token invalidation requirements.
+- Public doctor listing visibility.
+- Existing database dependencies.
+- Audit log preservation.
+- Appropriate authorization.
+
+The final cleanup method was not executed or established as complete during the pre-test verification.
+
+15. PRE-TEST VERIFICATION RESULTS SUMMARY
+
+Production User Account Baseline: COMPLETED
+
+Total Existing User Accounts: 3
+
+Existing Doctor Accounts: 0
+
+Existing Doctor Profiles: 0
+
+Active Specialisations: 5
+
+Active Specialisation Availability: PASS
+
+Relevant Foreign Key Relationships Reviewed: 9
+
+Foreign Key Delete Rule: RESTRICT
+
+Users DELETE Privilege: FALSE
+
+Doctors DELETE Privilege: FALSE
+
+Audit Logs DELETE Privilege: FALSE
+
+Application Role Permission Review: PASS
+
+Audit Log Protection Configuration Review: PASS
+
+Production Testing Safety Requirements: ESTABLISHED
+
+Pre-Test Database Modifications: NONE
+
+Pre-Test Database Verification: COMPLETED
+
+16. PRE-TEST VERIFICATION CONCLUSION
+
+The production database was reviewed before the proposed controlled temporary doctor registration test.
+
+The verification established a baseline of three existing user accounts, zero doctor accounts, zero doctor profiles and five active specialisations.
+
+The relevant foreign key relationships, restricted DELETE permissions and audit log protection configuration were reviewed.
+
+The proposed test was considered suitable to proceed within the documented safety requirements.
+
+The established baseline provided the necessary reference information for subsequent doctor registration API verification, doctor account and profile mapping verification, audit log verification and cleanup readiness assessment.
+
+No production database records, database permissions, foreign key constraints or audit log protection mechanisms were modified during the pre-test verification.
+
+17. SCOPE AND SECURITY NOTE
+
+This document records the production database verification performed before the controlled temporary doctor registration test.
+
+The documented baseline applies to the database state observed during the relevant pre-test verification period.
+
+The document does not establish actual doctor registration API success, post-registration database results or completed temporary doctor cleanup.
+
+These subsequent activities are documented separately.
+
+The reference SQL queries are provided to support reproducibility of selected verification checks.
+
+The verification does not constitute a comprehensive production database security audit.
+
+Database passwords, connection strings, authentication tokens, password hashes, real personal information and other sensitive credentials are excluded from this documentation.

@@ -1,0 +1,220 @@
+MEDICHANNEL – PRODUCTION SPECIALISATION CREATE API VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+Operation: CREATE
+Verification Environment: Production
+
+2. VERIFICATION BACKGROUND
+
+Following the production specialisation management permission adjustment, controlled API CRUD testing was performed by the backend team.
+
+The purpose of the CREATE operation was to verify whether the deployed backend application could successfully create a new specialisation record in the production PostgreSQL database.
+
+A temporary fictional specialisation was used to avoid modifying the original production records.
+
+3. VERIFICATION OBJECTIVES
+
+The CREATE API verification focused on the following objectives:
+
+- Verify successful creation of a temporary specialisation through the deployed backend API.
+- Confirm the reported HTTP response status.
+- Identify the temporary specialisation record.
+- Confirm the availability of the required database INSERT privilege.
+- Preserve the original production specialisation records.
+- Establish a temporary record for subsequent READ, UPDATE and DELETE testing.
+
+4. PRE-TEST DATABASE BASELINE
+
+Before controlled production API CRUD testing, the production specialisations table contained five existing active records.
+
+Original Specialisation Records:
+
+- Cardiology
+- Paediatrics
+- Dermatology
+- Neurology
+- General Medicine
+
+Initial Total Specialisation Count: 5
+Initial Active Specialisation Count: 5
+Initial Inactive Specialisation Count: 0
+
+The original records were required to remain preserved throughout controlled testing.
+
+5. DATABASE INSERT PERMISSION
+
+The application database role had the required INSERT privilege on the production specialisations table.
+
+Application Database Role: medichannel_app
+Target Table: public.specialisations
+INSERT Privilege: TRUE
+
+The verified INSERT privilege supported the database permission requirements for creating specialisation records through the backend application.
+
+Database INSERT Permission Verification: PASS
+
+6. TEMPORARY TEST RECORD INFORMATION
+
+A temporary fictional specialisation record was used during controlled production API CRUD testing.
+
+Temporary Specialisation Name: TEMP-CRUD-0911380439f8
+Reported Specialisation ID: 6
+Record Purpose: Controlled Production CRUD Testing
+
+The temporary record was distinguishable from the original five production specialisation records.
+
+The record was intended for controlled testing and subsequent cleanup.
+
+7. PRODUCTION CREATE API EXECUTION
+
+The backend team performed the CREATE operation through the deployed production backend application.
+
+The reported result was as follows:
+
+Operation: CREATE
+HTTP Method: POST
+HTTP Response Status: 201 Created
+Reported Created Record ID: 6
+Execution Environment: Production
+
+The reported HTTP 201 response indicated that the backend application reported successful creation of the requested temporary specialisation resource.
+
+Production CREATE API Result: PASS
+
+8. DATABASE INTEGRATION ASSESSMENT
+
+The reported successful CREATE operation was consistent with the previously verified database configuration.
+
+The relevant database requirements included:
+
+- Availability of the specialisations table.
+- Availability of the application database role.
+- Availability of the INSERT privilege.
+- Valid specialisation data.
+- Compliance with existing database constraints.
+
+The reported successful creation of the temporary specialisation supported the assessment that the deployed backend could perform the required specialisation creation operation.
+
+The API execution result was provided by the backend team.
+
+An independent database snapshot captured immediately after the CREATE operation is not reproduced in this document.
+
+9. EXPECTED DATABASE STATE AFTER CREATE
+
+Following successful creation of one temporary specialisation, the expected database state before subsequent CRUD operations was as follows:
+
+Original Specialisation Records: 5
+New Temporary Specialisation Records: 1
+Expected Total Specialisation Records: 6
+
+Expected Temporary Record ID: 6
+
+The original five specialisation records were expected to remain unchanged.
+
+These values describe the expected intermediate database state and are not presented as independently captured database query results.
+
+10. REFERENCE DATABASE VERIFICATION SQL
+
+The following read-only SQL queries can be used to inspect the relevant database configuration and temporary record when it exists.
+
+INSERT Permission Verification:
+
+    SELECT
+        has_table_privilege(
+            'medichannel_app',
+            'public.specialisations',
+            'INSERT'
+        ) AS can_insert;
+
+Temporary Specialisation Record Inspection:
+
+    SELECT
+        specialisation_id,
+        name,
+        description,
+        is_active,
+        created_at,
+        updated_at
+    FROM public.specialisations
+    WHERE specialisation_id = 6
+      AND name = 'TEMP-CRUD-0911380439f8';
+
+Specialisation Record Count:
+
+    SELECT
+        COUNT(*) AS total_specialisations
+    FROM public.specialisations;
+
+These queries are provided as reference verification queries.
+
+They are not presented as an exact historical SQL execution transcript.
+
+After temporary record cleanup, the record inspection query is expected to return no matching record, provided that the test record has not been recreated.
+
+11. DATABASE CONSTRAINT AND SECURITY CONSIDERATIONS
+
+The CREATE operation was subject to the existing database constraints.
+
+The relevant specialisation table protections included:
+
+- Primary key protection.
+- Required specialisation name.
+- Non-blank specialisation name validation.
+- Normalized specialisation name uniqueness.
+
+The controlled CREATE operation did not require disabling database constraints or granting additional database privileges.
+
+The reported successful CREATE operation does not independently establish that every invalid input or constraint violation was tested through the production API.
+
+12. ORIGINAL PRODUCTION DATA PRESERVATION
+
+The temporary specialisation was created for controlled testing instead of modifying the original production specialisation records.
+
+The data preservation requirements included:
+
+- Retaining the original five specialisation records.
+- Avoiding unnecessary modifications to existing production records.
+- Maintaining the existing database constraints.
+- Maintaining the required application database role permissions.
+- Removing the temporary record after completion of controlled testing.
+
+Final production data preservation and temporary record cleanup were assessed separately following completion of the CRUD testing sequence.
+
+13. CREATE API VERIFICATION SUMMARY
+
+Initial Production Specialisation Count: 5
+
+Database INSERT Permission: PASS
+
+Temporary Test Record Identification: PASS
+
+Reported CREATE API HTTP Response: 201 Created
+
+Reported Temporary Specialisation ID: 6
+
+Reported CREATE API Execution: PASS
+
+Independent Intermediate Database Snapshot: NOT DOCUMENTED
+
+Production Specialisation CREATE API Verification: COMPLETED BASED ON REPORTED API EVIDENCE
+
+14. SCOPE AND SECURITY NOTE
+
+This document records the production specialisation CREATE API verification based on the backend team's reported execution results and previously verified database configuration.
+
+The document distinguishes reported API results from independently verified database metadata and expected intermediate database states.
+
+The exact API endpoint, complete request payload and complete response body are not reproduced in this document.
+
+The subsequent READ, UPDATE and DELETE operations, temporary record cleanup and final production database integrity verification are documented separately.
+
+Database passwords, connection strings, authentication tokens, personal information and other sensitive credentials are excluded from this documentation.

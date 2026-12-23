@@ -1,0 +1,183 @@
+MEDICHANNEL – PRODUCTION CUSTOMER LOGIN VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Hosting Platform: Railway
+Verification Date: 14 December 2026
+Time Zone: Sri Lanka Standard Time (UTC+05:30)
+
+2. VERIFICATION BACKGROUND
+
+Following the successful customer registration verification, additional production authentication checks were conducted to inspect customer login operations.
+
+The investigation included backend HTTP responses, database authentication audit records and customer account status information.
+
+3. VERIFICATION OBJECTIVES
+
+The verification focused on the following areas:
+
+- Successful customer login responses.
+- Failed login responses.
+- Successful authentication audit records.
+- Failed authentication audit records.
+- Customer account status.
+- Backend and database event correlation.
+
+4. SUCCESSFUL BACKEND LOGIN RESPONSES
+
+The following successful login responses were observed in the production backend logs:
+
+Login Event 01
+
+Response Time: 00:42:28
+HTTP Status: 200 OK
+
+Login Event 02
+
+Response Time: 01:23:33
+HTTP Status: 200 OK
+
+The backend successfully processed the observed login operations.
+
+Verification Result: PASS
+
+5. SUCCESSFUL LOGIN AUDIT RECORDS
+
+The following successful authentication events were identified in the production database audit logs:
+
+Audit Event 01
+
+Event Time: 00:42:27
+Audit Action: LOGIN_SUCCESS
+Audit Outcome: SUCCESS
+Target Identifier: Present
+Associated Account Role: CUSTOMER
+
+Audit Event 02
+
+Event Time: 01:23:32
+Audit Action: LOGIN_SUCCESS
+Audit Outcome: SUCCESS
+Target Identifier: Present
+Associated Account Role: CUSTOMER
+
+Both successful login audit records were associated with an active customer account.
+
+Verification Result: PASS
+
+6. FAILED BACKEND LOGIN RESPONSES
+
+The following failed login responses were observed in the production backend logs:
+
+- 01:34:36 - HTTP 401 Unauthorized.
+- 01:42:32 - HTTP 401 Unauthorized.
+- 01:43:17 - HTTP 401 Unauthorized.
+
+These responses indicated that the corresponding authentication requests were not accepted.
+
+The specific causes of these failed login requests were not independently established through the database-side investigation.
+
+Observation Result: CONFIRMED
+
+7. FAILED LOGIN AUDIT RECORDS
+
+Failed authentication events were also identified in the production database audit logs.
+
+Selected failed authentication event times included:
+
+- 00:49:19
+- 00:49:56
+- 00:51:46
+- 00:54:17
+
+Audit Action: LOGIN_FAILED
+Audit Outcome: FAILURE
+
+These records confirmed that failed authentication events were being recorded in the production database.
+
+The selected audit events were not individually matched to the HTTP 401 responses listed in the previous section.
+
+Observation Result: CONFIRMED
+
+8. CUSTOMER ACCOUNT STATUS VERIFICATION
+
+The registered customer account was inspected during the production authentication investigation.
+
+Account Role: CUSTOMER
+Account Active: True
+Account Locked: No
+Failed Login Attempts: 0
+Must Change Password: False
+Associated Patient Profile: Present
+
+The inspected customer account was active and was not locked at the time of verification.
+
+Verification Result: PASS
+
+9. BACKEND AND DATABASE EVENT CORRELATION
+
+Successful Login Event 01
+
+Database Audit Event: 00:42:27
+Backend HTTP 200 Response: 00:42:28
+Observed Time Difference: 1 second
+
+Successful Login Event 02
+
+Database Audit Event: 01:23:32
+Backend HTTP 200 Response: 01:23:33
+Observed Time Difference: 1 second
+
+The successful backend login responses were consistent with the corresponding successful database authentication audit events.
+
+The available failed login records were insufficient to establish an individual correlation with every observed HTTP 401 response.
+
+Successful Login Event Correlation: PASS
+
+10. VERIFICATION FINDINGS
+
+The production authentication investigation confirmed the following observations:
+
+- Successful customer login responses were observed.
+- Successful login audit records were present.
+- Successful login audit records were associated with an active customer account.
+- Failed authentication responses were observed in the backend logs.
+- Failed authentication events were recorded in the production database.
+- The inspected customer account was active and not locked.
+- Successful backend login responses were consistent with the corresponding database audit records.
+
+The definitive causes of all failed authentication requests were not established.
+
+11. VERIFICATION SUMMARY
+
+Successful Backend Login Responses: PASS
+Successful Login Audit Records: PASS
+Failed Backend Login Responses: CONFIRMED
+Failed Login Audit Records: CONFIRMED
+Customer Account Status: PASS
+Successful Login Event Correlation: PASS
+
+Observed Successful Customer Login Events: 2
+
+Observed Customer Login Functionality: SUCCESSFUL
+
+Failed Login Root Cause Investigation: NOT CONCLUSIVE
+
+12. SCOPE AND SECURITY NOTE
+
+This document records the observed customer authentication results obtained during the production investigation on 14 December 2026.
+
+The successful login events confirmed that customer authentication was functioning for the observed operations.
+
+These findings do not establish that every authentication scenario was functioning correctly or that all previously reported authentication issues had been resolved.
+
+Failed authentication events require additional investigation when their specific causes cannot be established from the available evidence.
+
+Administrator and doctor authentication findings are documented separately.
+
+Customer email addresses, personal information, database passwords, connection strings, password hashes, authentication tokens and other sensitive information are excluded from this documentation.

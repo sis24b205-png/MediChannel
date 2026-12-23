@@ -1,0 +1,605 @@
+MEDICHANNEL – PRODUCTION USER ACCOUNT DEACTIVATION API VERIFICATION
+
+1. VERIFICATION INFORMATION
+
+Project Name: MediChannel
+Database Provider: Neon
+Database Technology: PostgreSQL
+Database Name: medichannel_db
+Database Branch: production
+Backend Deployment Platform: Railway
+Application Database Role: medichannel_app
+Verification Date: 18 December 2026
+Verification Environment: Production
+Verification Type: User Account Deactivation API Verification
+
+2. VERIFICATION BACKGROUND
+
+A controlled temporary doctor registration test was previously completed in the production environment.
+
+The registration operation created a temporary doctor user account and an associated doctor profile.
+
+Following successful registration verification, the database and backend teams coordinated an approved cleanup procedure.
+
+The agreed procedure involved deactivating the temporary user account through the existing backend API before performing a separate database-side doctor profile deactivation.
+
+Permanent deletion was avoided to preserve existing records, relationships and historical audit information.
+
+3. VERIFICATION OBJECTIVES
+
+The objectives of this verification were to:
+
+- Document the reported production user deactivation API results.
+- Verify the identity of the deactivated user account.
+- Confirm the current user account status in the production database.
+- Verify that the user account was preserved.
+- Inspect the current token version.
+- Inspect the token version column configuration.
+- Verify the associated doctor profile status.
+- Confirm the requirement for separate doctor profile deactivation.
+- Preserve existing database security and integrity configurations.
+- Identify any remaining verification limitations.
+
+4. RELATED DOCUMENTATION
+
+This verification follows the previously completed production doctor registration and trigger verification activities.
+
+Related documentation files:
+
+- production_doctor_registration_pre_test_verification.txt
+- production_doctor_registration_api_verification.txt
+- production_doctor_account_profile_mapping_verification.txt
+- production_doctor_registration_audit_log_verification.txt
+- production_doctor_dependency_and_cleanup_readiness_verification.txt
+- production_doctor_deactivation_trigger_verification.txt
+
+These documents establish the temporary doctor registration results, database relationships, historical audit records and cleanup requirements.
+
+5. TEMPORARY USER ACCOUNT IDENTIFICATION
+
+The temporary user account was identified using the following information:
+
+User ID: 4
+User Role: DOCTOR
+Associated Doctor ID: 1
+Doctor Name: Temporary Test Doctor
+Specialisation ID: 4
+Specialisation Name: Neurology
+
+The account was created specifically for controlled production testing.
+
+The approved cleanup procedure required the account to be maintained in an inactive state rather than permanently deleted.
+
+6. BACKEND DEACTIVATION MECHANISM
+
+The backend team reviewed the existing Java service responsible for user account status management.
+
+The backend team reported support for:
+
+- User account deactivation.
+- JWT token revocation.
+- Prevention of further login.
+- Rejection of existing JWT access for inactive accounts.
+- USER_DEACTIVATED audit logging.
+- Doctor directory cache eviction.
+- Exclusion of doctors associated with inactive user accounts from the customer doctor directory.
+
+The existing backend service does not explicitly deactivate the associated doctor profile.
+
+These capabilities were reported following backend source code verification.
+
+Independent runtime verification of all authentication and directory behaviours remained outside the scope of this database verification.
+
+7. APPROVED DEACTIVATION PROCEDURE
+
+The agreed cleanup procedure required the backend team to perform user account deactivation through the supported production API.
+
+The database team was responsible for verifying the resulting database state.
+
+The procedure included:
+
+- Backend user account deactivation.
+- Database account status verification.
+- Token version inspection.
+- Audit event verification.
+- Doctor profile relationship verification.
+- Dependency verification.
+- Approved database-side doctor profile deactivation.
+- Final database integrity and security verification.
+
+No permanent deletion was authorised as part of this procedure.
+
+8. PRODUCTION API ENDPOINT
+
+The backend team reported using the following endpoint:
+
+PATCH /api/admin/users/4/status
+
+HTTP Method: PATCH
+Target User ID: 4
+Operation: User Account Deactivation
+Deployment Environment: Production
+
+The endpoint belongs to the existing administrative user account management functionality.
+
+The database team did not independently execute the API request.
+
+Authentication credentials, request headers and access tokens are intentionally excluded from this document.
+
+9. REPORTED API DEACTIVATION RESULTS
+
+The backend team reported the following production test results:
+
+HTTP Status: 200 OK
+User ID: 4
+Doctor ID: 1
+Role: DOCTOR
+Previous Account Status: Active
+Current Account Status: Inactive
+User Deactivation Test: PASSED
+
+The reported HTTP 200 response indicates that the backend reported successful completion of the requested account status operation.
+
+A subsequent GET request also confirmed that the user account was inactive, according to the backend team.
+
+The exact GET endpoint and complete response payload were not supplied as part of the database verification evidence.
+
+10. API RESPONSE INTERPRETATION
+
+The reported successful HTTP response provided application-level evidence of the deactivation operation.
+
+However, an HTTP 200 response alone does not independently establish:
+
+- Successful database persistence.
+- Correct account identification.
+- Token version modification.
+- Rejection of previously issued JWT tokens.
+- Prevention of subsequent login.
+- Doctor profile deactivation.
+- Public doctor directory exclusion.
+
+Additional database verification was therefore performed to confirm the persisted account status.
+
+Backend runtime security behaviours require separate application-level verification.
+
+11. PRODUCTION DATABASE VERIFICATION METHOD
+
+The database verification was performed using the Neon SQL Editor.
+
+Selected environment:
+
+Project: MediChannel
+Branch: production
+Database: medichannel_db
+
+Read-only SELECT queries were executed to inspect the temporary user account and its associated doctor profile.
+
+The verification avoided retrieving sensitive authentication information.
+
+No user account update or deletion was performed by the database team during this API verification.
+
+12. USER ACCOUNT VERIFICATION QUERY
+
+The following read-only query was executed:
+
+SELECT
+    user_id,
+    role,
+    is_active,
+    token_version,
+    failed_login_attempts,
+    locked_until,
+    must_change_password,
+    created_at,
+    updated_at
+FROM public.users
+WHERE user_id = 4;
+
+The query was used to inspect:
+
+- User account identity.
+- Assigned user role.
+- Current account status.
+- Current token version.
+- Failed login attempt counter.
+- Account lock status.
+- Password change requirement.
+- Account timestamps.
+
+Password hashes, encrypted email values and other sensitive authentication fields were excluded.
+
+13. OBSERVED USER ACCOUNT RESULTS
+
+The production database returned the following account information:
+
+User ID: 4
+Role: DOCTOR
+Active Status: FALSE
+Token Version: 1
+Failed Login Attempts: 0
+Locked Until: NULL
+Must Change Password: TRUE
+
+Matching User Records: 1
+
+The account remained present in the users table.
+
+The observed inactive status was consistent with the backend team's reported successful deactivation operation.
+
+Database User Account Deactivation Verification: PASS
+
+14. BEFORE AND AFTER ACCOUNT STATUS COMPARISON
+
+Before Backend Deactivation:
+
+User ID: 4
+Role: DOCTOR
+Active Status: TRUE
+Account Record: PRESENT
+
+After Backend Deactivation:
+
+User ID: 4
+Role: DOCTOR
+Active Status: FALSE
+Account Record: PRESENT
+
+The account identity and assigned role remained consistent.
+
+The observed active status changed from TRUE to FALSE.
+
+The temporary user account was not permanently deleted.
+
+The comparison is based on previously observed registration verification results and the subsequent account deactivation verification.
+
+15. USER ACCOUNT PRESERVATION
+
+The production database verification confirmed that User ID 4 remained present following the backend deactivation operation.
+
+The account retained its DOCTOR role.
+
+The inactive account remained available for historical relationship and audit references.
+
+This approach supports the preservation of:
+
+- User account identity.
+- Associated doctor profile relationships.
+- Historical audit information.
+- Existing foreign key relationships.
+
+Account Record Preservation: PASS
+
+16. TOKEN VERSION INSPECTION
+
+The current token version was retrieved from the users table during the account verification.
+
+Observed result:
+
+User ID: 4
+Current Token Version: 1
+
+The backend team reported that the existing deactivation mechanism supports JWT token revocation.
+
+The observed token version was therefore inspected as part of the database verification.
+
+The current token version alone does not independently establish whether previously issued JWT tokens are rejected by the running backend application.
+
+17. TOKEN VERSION COLUMN CONFIGURATION QUERY
+
+The following read-only metadata query was executed:
+
+SELECT
+    column_name,
+    data_type,
+    column_default,
+    is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'public'
+    AND table_name = 'users'
+    AND column_name = 'token_version';
+
+The query was used to verify:
+
+- Column existence.
+- PostgreSQL data type.
+- Configured default value.
+- Nullability configuration.
+
+No schema modification was performed.
+
+18. TOKEN VERSION COLUMN CONFIGURATION RESULTS
+
+Observed column configuration:
+
+Column Name: token_version
+Data Type: bigint
+Default Value: 0
+Is Nullable: NO
+
+Verification results:
+
+Column Existence: PASS
+Data Type Configuration: PASS
+Default Value Configuration: PASS
+Nullability Configuration: PASS
+
+Total Configuration Checks: 4
+Successful Configuration Checks: 4
+
+The production users table contains a non-nullable bigint token_version column with a configured default value of zero.
+
+19. TOKEN VERSION INCREMENT ANALYSIS
+
+Configured Default Token Version: 0
+Observed Current Token Version: 1
+
+The current value is consistent with a token version increment from zero to one.
+
+However, the actual token version of User ID 4 immediately before deactivation was not captured in the available database evidence.
+
+The configured default value does not independently prove that the account's actual previous token version was zero.
+
+Therefore:
+
+Current Token Version Verification: PASS
+
+Token Version Column Configuration Verification: PASS
+
+Independent Before-and-After Increment Verification: NOT FULLY CONFIRMED
+
+Additional backend evidence or a reliable historical account snapshot is required to independently establish the exact increment.
+
+20. ACCOUNT LOCK AND PASSWORD STATUS
+
+The following additional account information was observed:
+
+Failed Login Attempts: 0
+Locked Until: NULL
+Must Change Password: TRUE
+
+The account had no recorded failed login attempts in its current counter.
+
+The locked_until value was NULL.
+
+The account retained its password change requirement.
+
+These values were inspected without modifying the account.
+
+The inactive account status was the primary deactivation verification criterion.
+
+The observed values do not independently establish the complete authentication history of the account.
+
+21. ASSOCIATED DOCTOR PROFILE VERIFICATION QUERY
+
+The following read-only query was executed after user account deactivation and before the separate doctor profile deactivation:
+
+SELECT
+    u.user_id,
+    u.role,
+    u.is_active AS user_active,
+    u.token_version,
+    d.doctor_id,
+    d.user_id AS doctor_user_id,
+    d.full_name,
+    d.is_active AS doctor_active,
+    d.specialisation_id,
+    s.name AS specialisation_name,
+    s.is_active AS specialisation_active
+FROM public.users u
+JOIN public.doctors d
+    ON d.user_id = u.user_id
+JOIN public.specialisations s
+    ON s.specialisation_id = d.specialisation_id
+WHERE u.user_id = 4
+    AND d.doctor_id = 1;
+
+The query was used to inspect the relationship between the deactivated user account and its associated doctor profile.
+
+22. ASSOCIATED DOCTOR PROFILE RESULTS
+
+Observed account and profile information:
+
+User ID: 4
+User Role: DOCTOR
+User Active Status: FALSE
+Token Version: 1
+Doctor ID: 1
+Associated User ID: 4
+Doctor Name: Temporary Test Doctor
+Doctor Active Status: TRUE
+Specialisation ID: 4
+
+The associated doctor profile remained active immediately following the backend user account deactivation.
+
+The doctor-to-user relationship remained intact.
+
+The specialisation name and active status were subsequently reconfirmed during the pre-cleanup safety verification:
+
+Specialisation Name: Neurology
+Specialisation Active Status: TRUE
+
+The observed difference between user and doctor active statuses was consistent with the previously inspected backend and database trigger configurations.
+
+23. AUTOMATIC STATUS SYNCHRONISATION FINDINGS
+
+The previously completed trigger inspection established that both the users and doctors tables contain the trg_set_updated_at trigger.
+
+Both triggers execute the public.set_updated_at() function.
+
+The function refreshes the updated_at timestamp.
+
+It does not automatically synchronise user and doctor active statuses.
+
+Following backend account deactivation, the observed database state was:
+
+User ID 4:
+
+is_active = FALSE
+
+Doctor ID 1:
+
+is_active = TRUE
+
+The observed results were consistent with the earlier trigger inspection.
+
+A separate authorised doctor profile deactivation was therefore required.
+
+The subsequent doctor profile update is documented separately.
+
+24. USER DEACTIVATION AUDIT EVENT
+
+The production audit_logs table was inspected as part of the coordinated cleanup verification.
+
+The following successful audit event was identified:
+
+Audit Log ID: 78
+Actor User ID: 1
+Action: USER_DEACTIVATED
+Target Type: USER
+Target ID: 4
+Outcome: SUCCESS
+
+Occurrence Date: 18 December 2026
+Occurrence Time: 21:40:02.785816
+Time Zone: Asia/Colombo
+
+The event was consistent with the reported user account deactivation operation.
+
+Detailed audit event verification and preservation requirements are covered in the separate production user deactivation audit log documentation.
+
+25. BACKEND SECURITY VERIFICATION LIMITATIONS
+
+The backend team reported that the existing account deactivation mechanism supports:
+
+- Prevention of further login.
+- JWT token revocation.
+- Rejection of existing JWT access.
+- Doctor directory cache eviction.
+- Exclusion from the customer doctor directory.
+
+The database verification confirmed the persisted inactive user account status.
+
+However, database status inspection alone does not independently establish successful runtime enforcement of all reported backend security behaviours.
+
+The following runtime verification areas require supporting backend evidence:
+
+- Login attempts using the inactive account.
+- Access attempts using a previously issued JWT.
+- Token version increment confirmation.
+- Public doctor directory exclusion.
+
+These limitations do not invalidate the confirmed database account deactivation result.
+
+26. CLEANUP SAFETY REQUIREMENTS
+
+The coordinated cleanup procedure required the preservation of:
+
+- User ID 4.
+- Doctor ID 1.
+- Existing doctor-to-user relationships.
+- Existing doctor-to-specialisation relationships.
+- Existing specialisation records.
+- Historical audit records.
+- Foreign key constraints.
+- Database triggers.
+- Database functions.
+- Application database role permissions.
+
+No permanent deletion was required.
+
+The separate doctor profile deactivation was subject to appropriate approval and pre-cleanup safety verification.
+
+27. DATABASE VERIFICATION SECURITY
+
+The account deactivation verification used read-only database queries.
+
+The verification did not require:
+
+- Updating the users table directly.
+- Deleting user accounts.
+- Deleting doctor profiles.
+- Modifying audit records.
+- Disabling database triggers.
+- Modifying foreign key constraints.
+- Granting additional database privileges.
+- Retrieving confidential authentication credentials.
+
+The user account status change was performed through the supported backend API.
+
+The database team independently inspected the resulting persisted account state.
+
+28. VERIFICATION SUMMARY
+
+Production Environment: VERIFIED
+
+Backend API Endpoint: REPORTED
+
+Backend HTTP Response: 200 OK
+
+Backend User Deactivation Test: REPORTED PASS
+
+Subsequent GET Account Status Verification: REPORTED PASS
+
+Target User Account: VERIFIED
+
+User Role: VERIFIED
+
+Inactive User Account Status: VERIFIED
+
+User Account Preservation: VERIFIED
+
+Current Token Version: VERIFIED AS 1
+
+Token Version Column Configuration: VERIFIED
+
+Exact Before-and-After Token Version Increment: NOT FULLY CONFIRMED
+
+Associated Doctor Profile Relationship: VERIFIED
+
+Doctor Profile Active Status Before Separate Cleanup: VERIFIED AS TRUE
+
+USER_DEACTIVATED Audit Event: VERIFIED
+
+Separate Doctor Profile Deactivation Requirement: CONFIRMED
+
+Production Database Modifications During Read-Only Verification: NONE
+
+Overall Database User Account Deactivation Verification: PASS
+
+29. CONCLUSION
+
+The backend team reported successful production user account deactivation through the existing administrative API.
+
+The reported operation returned HTTP 200 OK for User ID 4.
+
+Subsequent read-only production database verification confirmed that the account remained present with the DOCTOR role and an inactive status.
+
+The current token version was verified as one.
+
+The token_version column configuration was confirmed as a non-nullable bigint with a default value of zero.
+
+Although the current value is consistent with a token version increment, the actual pre-deactivation value was not available for independent comparison.
+
+The associated doctor profile remained active following user account deactivation.
+
+This behaviour was consistent with the previously inspected backend service and database trigger configurations.
+
+The results established the requirement for a separate approved doctor profile deactivation.
+
+The database account deactivation verification was successfully completed without permanently deleting records or modifying database security configurations.
+
+30. DOCUMENTATION SCOPE AND SECURITY NOTE
+
+This document covers the reported backend user account deactivation operation and the subsequent database verification.
+
+The reported HTTP response and subsequent GET result were supplied by the backend team.
+
+The database team did not independently reproduce these API requests.
+
+The exact token version increment and complete runtime authentication enforcement require additional supporting evidence.
+
+The detailed audit event verification, approved doctor profile deactivation and final post-cleanup database integrity checks are documented separately.
+
+This document contains controlled temporary test record identifiers, database metadata, verification queries and observed results.
+
+It does not contain database passwords, connection credentials, authentication tokens, password hashes, encrypted email values or other confidential authentication information.
