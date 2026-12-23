@@ -1,0 +1,15 @@
+target/
+.git/
+.idea/
+.vscode/
+.settings/
+*.iml
+*.log
+*.hprof
+*.key
+*.pem
+*.p12
+*.jks
+.env*
+hs_err_pid*
+replay_pid*
